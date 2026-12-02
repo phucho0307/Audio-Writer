@@ -51,10 +51,10 @@ export const DEFAULT_TRACK_ID = 'zWbpgD8m4RM'; // Bóng lá rơi
 const EVENT = 'aw-music-change';
 /**
  * Under a voice, music wants to be heard, not listened to. Both sliders read
- * 100% by default, but music at "100%" plays at a tenth of full level while
+ * 100% by default, but music at "100%" plays at 15% of full level while
  * the voice plays at full. The listener never sees this number.
  */
-export const MUSIC_CEILING = 0.1;
+export const MUSIC_CEILING = 0.15;
 
 export interface MusicChoice {
   /** What is playing: the chosen track while music is on, otherwise null. */

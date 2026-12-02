@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { isNarrating, onNarrating } from '@/lib/ambience';
 import { useMusicChoice } from '@/lib/background-music';
 import { pageVolumeIgnored } from '@/lib/page-volume';
+import { decodeTrack, wavAt } from '@/lib/quiet-music';
 
 /**
  * The chosen music, playing whenever a story is being read aloud.
@@ -24,76 +25,10 @@ const FADE_OUT_MS = 1_200;
 /** Out on a pause: quick enough to feel like the same button, not a cut. */
 const PAUSE_FADE_MS = 200;
 
-/**
- * On iPhone the page cannot set `audio.volume`, so the music would play as
- * loud as the voice with the slider doing nothing. There, the element is
- * routed through Web Audio and its level set on a gain node, which iOS does
- * honour.
- *
- * Only the music goes this way, never the voice: iOS may suspend Web Audio
- * behind a locked screen, and losing the music there is acceptable where
- * losing the narration is not. It needs the files served with CORS (the R2
- * bucket allows this site), or the routed element plays silence.
- *
- * The AudioContext is created on the first tap anywhere, because iOS only
- * lets one start running inside a user gesture; the music itself starts
- * later, from the narration signal, outside any gesture.
- */
-interface Graph {
-  ctx: AudioContext;
-  gain: GainNode | null;
-  el: HTMLAudioElement | null;
-}
-
-export default function BackgroundMusic() {
-  const { track, output: level } = useMusicChoice();
-  const ref = useRef<HTMLAudioElement>(null);
+/** Whether a story is being read aloud, and how gently to stop when it ends. */
+function useLive() {
   const [live, setLive] = useState(false);
-  // How much of the music level is let through: ramps to 0 before a pause and back up after a play.
-  const gain = useRef(0);
-  const ramp = useRef(0);
   const fadeOut = useRef(FADE_OUT_MS);
-  const [routed] = useState(pageVolumeIgnored);
-  const graph = useRef<Graph | null>(null);
-
-  useEffect(() => {
-    if (!routed) return;
-    const unlock = () => {
-      const Ctx =
-        window.AudioContext ??
-        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!Ctx) return;
-      if (!graph.current) graph.current = { ctx: new Ctx(), gain: null, el: null };
-      else if (graph.current.ctx.state !== 'running') void graph.current.ctx.resume();
-    };
-    document.addEventListener('pointerdown', unlock, { capture: true, passive: true });
-    document.addEventListener('touchend', unlock, { capture: true, passive: true });
-    return () => {
-      document.removeEventListener('pointerdown', unlock, { capture: true });
-      document.removeEventListener('touchend', unlock, { capture: true });
-    };
-  }, [routed]);
-
-  /** Sets the music's level, through the gain node where the page cannot set it directly. */
-  function setLevel(el: HTMLAudioElement, v: number) {
-    if (!routed) {
-      el.volume = v;
-      return;
-    }
-    const g = graph.current;
-    if (!g) return; // No tap yet, so no music either.
-    // An element can be connected to Web Audio once in its life; a new
-    // element (the track was cleared and chosen again) needs a new source.
-    if (g.el !== el) {
-      const gain = g.ctx.createGain();
-      g.ctx.createMediaElementSource(el).connect(gain).connect(g.ctx.destination);
-      g.gain = gain;
-      g.el = el;
-    }
-    if (g.ctx.state !== 'running') void g.ctx.resume();
-    g.gain!.gain.value = v;
-  }
-
   useEffect(() => {
     setLive(isNarrating());
     let linger: ReturnType<typeof setTimeout> | undefined;
@@ -115,18 +50,34 @@ export default function BackgroundMusic() {
       stop();
     };
   }, []);
+  return { live, fadeOut };
+}
+
+export default function BackgroundMusic() {
+  // Decided after mount: the server cannot know, and its markup has to match.
+  const [quiet, setQuiet] = useState<boolean | null>(null);
+  useEffect(() => setQuiet(pageVolumeIgnored()), []);
+  if (quiet === null) return null;
+  return quiet ? <QuietMusic /> : <Music />;
+}
+
+function Music() {
+  const { track, output: level } = useMusicChoice();
+  const ref = useRef<HTMLAudioElement>(null);
+  const { live, fadeOut } = useLive();
+  // How much of the music level is let through: ramps to 0 before a pause and back up after a play.
+  const gain = useRef(0);
+  const ramp = useRef(0);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    // On iPhone, no music until the gain node exists: unrouted, it would play
-    // at full volume over the voice.
-    const want = live && track !== null && (!routed || graph.current !== null);
+    const want = live && track !== null;
     const target = want ? 1 : 0;
     clearInterval(ramp.current);
     if (want && el.paused) {
       gain.current = 0;
-      setLevel(el, 0);
+      el.volume = 0;
       void el.play().catch(() => {});
     }
     const from = gain.current;
@@ -138,7 +89,7 @@ export default function BackgroundMusic() {
     const step = () => {
       const t = Math.min(1, (performance.now() - start) / ms);
       gain.current = from + (target - from) * t;
-      setLevel(el, Math.max(0, Math.min(1, level * gain.current)));
+      el.volume = Math.max(0, Math.min(1, level * gain.current));
       if (t < 1) return;
       clearInterval(ramp.current);
       if (!want) el.pause();
@@ -146,20 +97,84 @@ export default function BackgroundMusic() {
     ramp.current = window.setInterval(step, 30);
     step();
     return () => clearInterval(ramp.current);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- setLevel reads refs only
-  }, [live, track, level, routed]);
+  }, [live, track, level, fadeOut]);
 
   if (!track) return null;
-  return (
-    <audio
-      ref={ref}
-      src={track.url}
-      loop
-      preload="none"
-      // Required for Web Audio to hear a file from another origin; without
-      // it the routed element would play silence.
-      crossOrigin={routed ? 'anonymous' : undefined}
-      aria-hidden
-    />
-  );
+  return <audio ref={ref} src={track.url} loop preload="none" aria-hidden />;
+}
+
+/** Half a second of nothing, at the rate the real thing uses. */
+const silence = () => URL.createObjectURL(wavAt(new Int16Array(11_025), 0));
+const RELEVEL_MS = 200;
+
+/**
+ * The iPhone version: a plain element playing a file that is already quiet,
+ * because that is what goes on playing behind a locked screen. See
+ * lib/quiet-music. No fades, since there is no volume to move.
+ *
+ * iPhone lets an element start by itself only after it has once started
+ * inside a tap. So the first tap on a button, on a page with a narrator,
+ * plays a moment of silence through this one, and it is kept for good after.
+ */
+function QuietMusic() {
+  const { track, output: level } = useMusicChoice();
+  const ref = useRef<HTMLAudioElement>(null);
+  const { live } = useLive();
+  const wanted = useRef(false);
+  /** What the element holds, as "track url|level". */
+  const holds = useRef({ track: '', level: -1, src: '' });
+
+  useEffect(() => {
+    let done = false;
+    const unlock = (e: Event) => {
+      const el = ref.current;
+      if (done || !el || !(e.target as Element | null)?.closest?.('button')) return;
+      if (!document.querySelector('audio:not([aria-hidden])')) return;
+      if (!el.src) el.src = silence();
+      el.play().then(
+        () => {
+          done = true;
+          if (!wanted.current) el.pause();
+        },
+        () => {},
+      );
+    };
+    document.addEventListener('click', unlock, true);
+    return () => document.removeEventListener('click', unlock, true);
+  }, []);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const url = live && level > 0 ? track?.url : undefined;
+    wanted.current = Boolean(url);
+    if (!url) {
+      el.pause();
+      return;
+    }
+    let dropped = false;
+    const start = () => {
+      decodeTrack(url).then((samples) => {
+        if (dropped) return;
+        const now = holds.current;
+        if (now.track !== url || now.level !== level) {
+          const at = now.track === url ? el.currentTime : 0;
+          const src = URL.createObjectURL(wavAt(samples, level));
+          el.src = src;
+          el.currentTime = at;
+          if (now.src) URL.revokeObjectURL(now.src);
+          holds.current = { track: url, level, src };
+        }
+        void el.play().catch(() => {});
+      }, () => {});
+    };
+    // A slider being dragged asks for many levels; only the last is made.
+    const timer = setTimeout(start, holds.current.track === url && holds.current.level !== level ? RELEVEL_MS : 0);
+    return () => {
+      dropped = true;
+      clearTimeout(timer);
+    };
+  }, [live, track, level]);
+
+  return <audio ref={ref} loop aria-hidden />;
 }

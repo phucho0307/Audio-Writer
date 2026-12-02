@@ -625,10 +625,10 @@ export default function ChapterNarration({
               <span className="flex-none text-[11.5px] tabular-nums text-[var(--color-muted)]">
                 {mmss(heardAt)} / {mmss(heardLength)}
               </span>
-              <button onClick={() => skip(-SKIP_SECONDS)} aria-label="Lùi 15 giây" className="btn btn-quiet hidden px-1.5 text-[11.5px] sm:inline-flex">
+              <button onClick={() => skip(-SKIP_SECONDS)} aria-label="Lùi 15 giây" className="btn btn-quiet !hidden px-1.5 text-[11.5px] sm:!inline-flex">
                 −15s
               </button>
-              <button onClick={() => skip(SKIP_SECONDS)} aria-label="Tới 15 giây" className="btn btn-quiet hidden px-1.5 text-[11.5px] sm:inline-flex">
+              <button onClick={() => skip(SKIP_SECONDS)} aria-label="Tới 15 giây" className="btn btn-quiet !hidden px-1.5 text-[11.5px] sm:!inline-flex">
                 +15s
               </button>
             </div>
@@ -704,7 +704,9 @@ export default function ChapterNarration({
       />
 
       {url ? (
-        <div className="flex items-center gap-3.5">
+        // On a phone the timeline has a line to itself: sharing one with the
+        // buttons squeezed it until the two times ran into each other.
+        <div className="flex flex-wrap items-center justify-between gap-x-3.5 gap-y-2 sm:flex-nowrap">
           <button
             onClick={toggle}
             aria-label={playing ? 'Tạm dừng' : 'Phát'}
@@ -720,13 +722,13 @@ export default function ChapterNarration({
             onClick={() => skip(-SKIP_SECONDS)}
             aria-label="Lùi 15 giây"
             title="Lùi 15 giây (phím ←)"
-            className="btn btn-quiet hidden px-1.5 text-[11.5px] sm:inline-flex"
+            className="btn btn-quiet px-1.5 text-[11.5px]"
           >
             −15s
           </button>
 
-          <div className="flex min-w-0 flex-1 items-center gap-2.5">
-            <span className="w-[38px] flex-none text-right text-[11.5px] tabular-nums text-[var(--color-muted)]">
+          <div className="order-last flex min-w-0 flex-none basis-full items-center gap-2.5 sm:order-none sm:flex-1 sm:basis-0">
+            <span className="min-w-[38px] flex-none whitespace-nowrap text-right text-[11.5px] tabular-nums text-[var(--color-muted)]">
               {mmss(heardAt)}
             </span>
             <input
@@ -742,12 +744,12 @@ export default function ChapterNarration({
                 if (el) el.currentTime = Number(e.target.value);
                 setAt(Number(e.target.value));
               }}
-              className="scrub min-w-0 flex-1"
+              className="scrub w-0 min-w-0 flex-1"
               style={{
                 ['--pct' as string]: `${length ? (at / length) * 100 : 0}%`,
               }}
             />
-            <span className="w-[38px] flex-none text-[11.5px] tabular-nums text-[var(--color-muted)]">
+            <span className="min-w-[38px] flex-none whitespace-nowrap text-[11.5px] tabular-nums text-[var(--color-muted)]">
               {mmss(heardLength)}
             </span>
           </div>
@@ -756,7 +758,7 @@ export default function ChapterNarration({
             onClick={() => skip(SKIP_SECONDS)}
             aria-label="Tới 15 giây"
             title="Tới 15 giây (phím →)"
-            className="btn btn-quiet hidden px-1.5 text-[11.5px] sm:inline-flex"
+            className="btn btn-quiet px-1.5 text-[11.5px]"
           >
             +15s
           </button>
