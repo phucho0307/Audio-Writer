@@ -593,6 +593,18 @@ phiên đăng nhập đúng, nhưng ghép lại thì kẻ xấu ở lại trong 
 - **Góp ý:** trang `/gop-y`, link ở chân trang và menu tài khoản. Không cần đăng nhập, vì người không đăng
   nhập được mới là người cần báo. Admin đọc trong `/quan-tri`.
 
+## 11i. Số người online và số người đã vào (2/12/2026)
+
+- **Heartbeat, không WebSocket:** trang đang mở báo về mỗi 60 giây. Redis giữ giờ báo cuối của từng người
+  (sorted set), ai im quá 150 giây thì coi như đã rời đi. Chỉ cần một con số trễ 2 phút thì WebSocket
+  chỉ thêm kết nối phải giữ và code nối lại, mà vẫn cần ping để biết ai mất mạng.
+- **Tab bị quên không tính**, trừ khi đang phát audio: nghe lúc tắt màn hình vẫn là đang dùng.
+- **Đếm người, không đếm lượt:** tài khoản tính theo tài khoản. Khách tính theo mã ngẫu nhiên của trình
+  duyệt. Khách đăng nhập thì chuyển nhóm, nên tổng không đếm hai lần. Database chỉ ghi một lần mỗi người
+  mỗi ngày, dù báo cả nghìn lần.
+- **Chống bơm số:** tối đa 50 khách mỗi mạng mỗi ngày. Đổi lại, mạng đông người sẽ bị đếm thiếu.
+- **Bảng số liệu** cần cả quyền admin lẫn đúng `ADMIN_EMAIL`. Bỏ trống biến này thì không ai xem được.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.

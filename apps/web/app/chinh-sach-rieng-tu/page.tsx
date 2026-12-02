@@ -35,6 +35,11 @@ export default function PrivacyPage() {
           bạn theo dõi, và vị trí đang nghe/đọc dở để bạn nghe tiếp trên thiết bị khác.
         </li>
         <li>
+          <strong>Đếm lượt người vào:</strong> trình duyệt giữ một mã ngẫu nhiên và báo về máy chủ khi bạn đang mở trang,
+          để biết bao nhiêu người đang online và đã ghé. Chúng tôi lưu mã đó (hoặc tài khoản của bạn nếu đã đăng
+          nhập) và ngày ghé, không kèm IP hay trang bạn xem.
+        </li>
+        <li>
           <strong>Góp ý:</strong> nội dung bạn gửi, trang bạn đang xem, và email nếu bạn để lại. Chỉ quản trị viên
           đọc được.
         </li>

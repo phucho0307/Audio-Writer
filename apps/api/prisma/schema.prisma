@@ -719,6 +719,22 @@ model Comment {
   @@map("comments")
 }
 
+/// One row per person who has opened the site. USER rows carry the account's
+/// id; ANON rows a random id the browser made up. `claimed` marks a browser
+/// whose owner has signed in: they are counted as an account from then on.
+model Visitor {
+  kind      String // USER | ANON
+  id        String   @db.Uuid
+  claimed   Boolean  @default(false)
+  firstSeen DateTime @default(now())
+  /// Moved once a day, not on every heartbeat.
+  lastSeen  DateTime @default(now())
+
+  @@id([kind, id])
+  @@index([lastSeen])
+  @@map("visitors")
+}
+
 /// What readers tell us through the "Góp ý" page. Signed out is fine, so the
 /// account is optional; deleting an account keeps its messages, unlinked.
 model Feedback {

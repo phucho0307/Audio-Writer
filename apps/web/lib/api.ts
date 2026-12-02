@@ -436,7 +436,9 @@ async function call<T>(
 ): Promise<T> {
   const method = (init?.method ?? 'GET').toUpperCase();
   if (method !== 'GET' && /^\/(stories|branches)/.test(path) && !path.endsWith('/view')) shelf = null;
-  if (method !== 'GET') forgetChangedBy(path);
+  // A heartbeat changes nothing a page shows; without this it would empty the
+  // read cache every minute.
+  if (method !== 'GET' && path !== '/presence') forgetChangedBy(path);
   await ensureSession();
   const res = await fetch(API + path, {
     ...init,
@@ -536,6 +538,9 @@ export type PremiumOrder = {
   bank: { code: string; account: string; name: string };
   premiumUntil: string | null;
 };
+
+export interface VisitorCount { guests: number; members: number; total: number }
+export interface AdminVisitors { today: VisitorCount; week: VisitorCount; month: VisitorCount; all: VisitorCount }
 
 export type FeedbackKind = 'BUG' | 'IDEA' | 'OTHER';
 
@@ -778,6 +783,8 @@ export const api = {
   adminStats: () => call<AdminStats>('/admin/stats'),
   sendFeedback: (f: { kind: FeedbackKind; body: string; contact?: string; page?: string }) =>
     call<{ ok: true }>('/feedback', { method: 'POST', body: JSON.stringify(f) }),
+  beat: (id: string) => call<{ online: number | null }>('/presence', { method: 'POST', body: JSON.stringify({ id }) }),
+  adminVisitors: () => call<AdminVisitors>('/admin/visitors'),
   adminFeedback: () => call<AdminFeedback[]>('/admin/feedback'),
   adminFeedbackDone: (id: string) => call<{ ok: true }>(`/admin/feedback/${id}/done`, { method: 'POST' }),
   adminPayments: () => call<AdminPayments>('/admin/payments'),

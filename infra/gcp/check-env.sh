@@ -14,7 +14,7 @@ notdev() { case "$(val "$1")" in ""|change-me*) echo "WEAK     $1 still the exam
 
 for k in DOMAIN MEDIA_BASE DATABASE_URL GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET \
          R2_ACCOUNT_ID R2_BUCKET R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_PUBLIC_BASE \
-         GEMINI_API_KEY RESEND_API_KEY MAIL_FROM; do need "$k"; done
+         GEMINI_API_KEY RESEND_API_KEY MAIL_FROM ADMIN_EMAIL; do need "$k"; done
 for k in JWT_ACCESS_SECRET JWT_REFRESH_SECRET BYOK_ENCRYPTION_KEY; do notdev "$k"; done
 if [ -n "$(val BANK_ACCOUNT_NO)" ]; then
   need BANK_CODE; need BANK_ACCOUNT_NAME

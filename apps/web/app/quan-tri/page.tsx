@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { api, type AdminFeedback, type AdminPayments, type AdminStats } from '@/lib/api';
+import { api, type AdminFeedback, type AdminPayments, type AdminStats, type AdminVisitors } from '@/lib/api';
 import { useAuth } from '@/lib/useAuth';
 
 /**
@@ -36,6 +36,8 @@ export default function AdminPage() {
         <h1 className="display text-3xl">Quản trị</h1>
         <p className="text-[13px] text-[var(--color-muted)]">Không tính tài khoản admin và tài khoản mẫu.</p>
       </header>
+
+      <Visitors />
 
       <section className="card flex flex-col gap-3 p-6">
         <div className="flex items-baseline justify-between gap-4">
@@ -97,6 +99,57 @@ export default function AdminPage() {
 
       <Payments />
     </div>
+  );
+}
+
+const PERIODS: { key: keyof AdminVisitors; label: string }[] = [
+  { key: 'today', label: 'Hôm nay' },
+  { key: 'week', label: '7 ngày' },
+  { key: 'month', label: '30 ngày' },
+  { key: 'all', label: 'Từ trước tới nay' },
+];
+const GROUPS = [
+  { key: 'guests', label: 'Chưa đăng nhập' },
+  { key: 'members', label: 'Đã đăng nhập' },
+  { key: 'total', label: 'Tổng' },
+] as const;
+
+/** How many people have been here. The server shows it to the owner's address only. */
+function Visitors() {
+  const [data, setData] = useState<AdminVisitors | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    api.adminVisitors().then(setData, () => setFailed(true));
+  }, []);
+
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-[14px] font-medium">Số người đã vào web</h2>
+      {failed && <p className="text-[13px] text-[var(--color-son)]">Không xem được. Kiểm tra ADMIN_EMAIL trong .env của máy chủ.</p>}
+      {data && (
+        <div className="card overflow-x-auto">
+          <table className="w-full min-w-[460px] text-right text-[13px] tabular-nums">
+            <thead className="text-[12px] text-[var(--color-muted)]">
+              <tr>
+                <th className="px-4 py-2.5" />
+                {PERIODS.map((p) => <th key={p.key} scope="col" className="px-4 py-2.5 font-normal">{p.label}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {GROUPS.map((g) => (
+                <tr key={g.key} className={`border-t border-[var(--color-line)] ${g.key === 'total' ? 'font-semibold' : ''}`}>
+                  <th scope="row" className="px-4 py-2.5 text-left font-[inherit]">{g.label}</th>
+                  {PERIODS.map((p) => <td key={p.key} className="px-4 py-2.5">{data[p.key][g.key].toLocaleString('vi-VN')}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="text-[12.5px] text-[var(--color-muted)]">
+        Mỗi người tính một lần. Khách chưa đăng nhập đếm theo trình duyệt, từ ngày 2/12/2026.
+      </p>
+    </section>
   );
 }
 

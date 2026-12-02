@@ -19,6 +19,7 @@ import { UsersModule } from './users/users.module';
 import { RatingsModule } from './ratings/ratings.module';
 import { AdminModule } from './admin/admin.module';
 import { FeedbackModule } from './feedback/feedback.module';
+import { PresenceModule } from './presence/presence.module';
 import { PremiumModule } from './premium/premium.module';
 
 @Module({
@@ -49,6 +50,7 @@ import { PremiumModule } from './premium/premium.module';
     ReadingModule,
     CommentsModule,
     FeedbackModule,
+    PresenceModule,
   ],
 })
 export class AppModule {}

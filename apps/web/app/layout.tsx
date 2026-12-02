@@ -10,6 +10,7 @@ import MobileTabs from './MobileTabs';
 import AuthDialog from './AuthDialog';
 import FeedbackLink from './FeedbackLink';
 import VerifyBanner from './VerifyBanner';
+import Heartbeat from './Heartbeat';
 import FollowBell from './FollowBell';
 import './globals.css';
 
@@ -130,6 +131,7 @@ export default function RootLayout({
         </footer>
         <MobileTabs />
         <AuthDialog />
+        <Heartbeat />
         {/* Cloudflare Web Analytics: page views without cookies, so no consent
             banner. Off unless a token is compiled in. */}
         {CF_BEACON && (

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import type { HomeTotals, Story } from '@/lib/api';
 import { calm, gsap, useGSAP } from '@/lib/motion';
 import SpiritText from '../SpiritText';
+import OnlineNow from './OnlineNow';
 import Magnetic from './Magnetic';
 import Waveform from './Waveform';
 import { BRAND } from '@/lib/brand';
@@ -150,10 +151,13 @@ export default function Hero({ stories, totals }: { stories: Story[]; totals?: H
       />
 
       <div data-hero-copy className="relative flex flex-col items-start gap-7">
-        <span className="label label-accent flex items-center gap-2">
-          <span className="dot dot-live" aria-hidden />
-          Đọc · Nghe · Viết
-        </span>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <span className="label label-accent flex items-center gap-2">
+            <span className="dot dot-live" aria-hidden />
+            Đọc · Nghe · Viết
+          </span>
+          <OnlineNow />
+        </div>
 
         <h1 className="display flex flex-col text-[clamp(2.6rem,6.4vw,5.4rem)] leading-[0.98]">
           <SpiritText as="span" text="Đọc và nghe truyện." className="block" />
