@@ -47,7 +47,7 @@ test('a person beating all day is one online and one write', async () => {
 test('silence takes a person offline', async () => {
   const w = world();
   await w.svc.beat(uuid(1), 'ip');
-  w.z.set(`a:${uuid(1)}`, Date.now() - 151_000);
+  w.z.set(`a:${uuid(1)}`, Date.now() - 15 * 60_000 - 1000);
   assert.equal((await w.svc.beat(uuid(2), 'ip')).online, 1);
 });
 
@@ -72,11 +72,11 @@ test('one account on two devices is one person', async () => {
 
 test('one network cannot inflate the count, and bots are not people', async () => {
   const w = world();
-  for (let i = 0; i < 80; i++) await w.svc.beat(uuid(i), 'ip');
-  assert.equal((await w.svc.beat(uuid(1), 'ip')).online, 50);
-  assert.equal(w.rows.size, 50);
+  for (let i = 0; i < 330; i++) await w.svc.beat(uuid(i), 'ip');
+  assert.equal((await w.svc.beat(uuid(1), 'ip')).online, 300);
+  assert.equal(w.rows.size, 300);
   await w.svc.beat(uuid(500), 'ip2', 'Googlebot/2.1');
-  assert.equal(w.rows.size, 50);
+  assert.equal(w.rows.size, 300);
 });
 
 test('the table is for the owner: admin and the right address, or 404', async () => {

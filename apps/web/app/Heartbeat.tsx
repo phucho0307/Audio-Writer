@@ -7,12 +7,7 @@ import { useAuth } from '@/lib/useAuth';
 
 const EVERY_MS = 60_000;
 
-/** Reading, or listening with the screen off. A forgotten background tab is neither. */
-function here(): boolean {
-  return document.visibilityState === 'visible' || [...document.querySelectorAll('audio')].some((a) => !a.paused);
-}
-
-/** Says "still here" once a minute while the site is in use. Draws nothing. */
+/** Says "still here" once a minute for as long as a tab is open, in front or not. Draws nothing. */
 export default function Heartbeat() {
   const { user, ready } = useAuth();
   const who = user?.id ?? null;
@@ -24,7 +19,6 @@ export default function Heartbeat() {
     let alive = true;
     let last = 0;
     const beat = () => {
-      if (!here()) return;
       last = Date.now();
       api.beat(id).then((r) => alive && r.online !== null && setOnline(r.online), () => {});
     };

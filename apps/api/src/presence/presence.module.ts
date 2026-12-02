@@ -10,10 +10,13 @@ import { PrismaService } from '../prisma/prisma.service';
 import { RedisService } from '../redis/redis.service';
 
 const ONLINE = 'presence:online';
-/** Two missed beats and a little slack. */
-const ONLINE_MS = 150_000;
+/**
+ * "Online" is the last fifteen minutes, as forums count it. Phones freeze
+ * background tabs, so a short window would drop people who still have it open.
+ */
+const ONLINE_MS = 15 * 60_000;
 /** Signed-out browsers one network may add in a day, so nobody can inflate the count. */
-const ANON_PER_IP_DAY = 50;
+const ANON_PER_IP_DAY = 300;
 const DAY_MS = 86_400_000;
 /** Vietnam is UTC+7 all year. */
 const VN_MS = 7 * 3_600_000;
