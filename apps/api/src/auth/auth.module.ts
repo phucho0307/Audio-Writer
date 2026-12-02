@@ -10,6 +10,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { AuthFailureLimiter } from './auth-failure.limiter';
 import { LoginLimiter } from './login-limiter';
+import { SignupService } from './signup.service';
 import { EmailFlowsService } from './email-flows.service';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
@@ -60,6 +61,7 @@ const GOOGLE_STRATEGY = {
     AuthFailureLimiter,
     LoginLimiter,
     EmailFlowsService,
+    SignupService,
     AuthService,
     OAuthFailureFilter,
     SessionCleanupService,

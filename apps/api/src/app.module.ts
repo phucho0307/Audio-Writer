@@ -18,6 +18,7 @@ import { TtsModule } from './tts/tts.module';
 import { UsersModule } from './users/users.module';
 import { RatingsModule } from './ratings/ratings.module';
 import { AdminModule } from './admin/admin.module';
+import { FeedbackModule } from './feedback/feedback.module';
 import { PremiumModule } from './premium/premium.module';
 
 @Module({
@@ -47,6 +48,7 @@ import { PremiumModule } from './premium/premium.module';
     DiscoveryModule,
     ReadingModule,
     CommentsModule,
+    FeedbackModule,
   ],
 })
 export class AppModule {}

@@ -8,6 +8,7 @@ import BackgroundMusic from './BackgroundMusic';
 import MotionToggle from './MotionToggle';
 import MobileTabs from './MobileTabs';
 import AuthDialog from './AuthDialog';
+import FeedbackLink from './FeedbackLink';
 import VerifyBanner from './VerifyBanner';
 import FollowBell from './FollowBell';
 import './globals.css';
@@ -120,6 +121,7 @@ export default function RootLayout({
               <a href="/chinh-sach-rieng-tu" className="text-[12.5px] text-[var(--color-faint)] underline-offset-4 hover:text-[var(--color-ink)] hover:underline">
                 Quyền riêng tư
               </a>
+              <FeedbackLink className="text-[12.5px] text-[var(--color-faint)] underline-offset-4 hover:text-[var(--color-ink)] hover:underline" />
             </div>
             <p className="max-w-[46ch] text-[12.5px] leading-relaxed text-[var(--color-faint)]">
               Bạn có thể xem tác giả và nguồn trong từng truyện.

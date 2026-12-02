@@ -39,7 +39,7 @@ hết tín dụng hoặc hết 90 ngày thì máy dừng, trừ khi tự bấm n
      tạo bằng `openssl rand -base64 48 | tr -d '/+=' | head -c 64`
    - `DATABASE_URL` (Supabase session pooler, `&connection_limit=5`), khoá R2, Gemini
    - `GOOGLE_CALLBACK_URL=https://nhipbut.duckdns.org/api/auth/google/callback`
-   - `SMTP_URL` + `MAIL_FROM` bằng App password của Gmail (xem `.env.example`)
+   - `RESEND_API_KEY` + `MAIL_FROM="Nhịp Bút <no-reply@nhipbut.com>"` (tên miền phải Verified trong Resend trước)
 
    Rồi `bash infra/gcp/check-env.sh .env` cho tới khi in `env OK`. File này chỉ nằm
    trên máy chủ, không bao giờ commit.

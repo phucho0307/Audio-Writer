@@ -537,6 +537,19 @@ export type PremiumOrder = {
   premiumUntil: string | null;
 };
 
+export type FeedbackKind = 'BUG' | 'IDEA' | 'OTHER';
+
+export interface AdminFeedback {
+  id: string;
+  kind: FeedbackKind;
+  body: string;
+  contact: string | null;
+  page: string | null;
+  createdAt: string;
+  doneAt: string | null;
+  user: { handle: string; displayName: string; email: string } | null;
+}
+
 export interface AdminPayments {
   active: number;
   paidCount: number;
@@ -763,6 +776,10 @@ export const api = {
 
   /** The owner's usage numbers. 404 for anyone who is not an admin. */
   adminStats: () => call<AdminStats>('/admin/stats'),
+  sendFeedback: (f: { kind: FeedbackKind; body: string; contact?: string; page?: string }) =>
+    call<{ ok: true }>('/feedback', { method: 'POST', body: JSON.stringify(f) }),
+  adminFeedback: () => call<AdminFeedback[]>('/admin/feedback'),
+  adminFeedbackDone: (id: string) => call<{ ok: true }>(`/admin/feedback/${id}/done`, { method: 'POST' }),
   adminPayments: () => call<AdminPayments>('/admin/payments'),
   adminActivatePremium: (code: string, transferId?: string) =>
     call<{ ok: true }>(`/admin/premium/${encodeURIComponent(code)}/activate`, {

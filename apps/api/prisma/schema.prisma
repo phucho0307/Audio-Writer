@@ -69,6 +69,7 @@ model User {
   ledger         LedgerEntry[]
   collaborations BranchCollaborator[]
   premiumOrders  PremiumOrder[]
+  feedback       Feedback[]
 
   @@map("users")
 }
@@ -716,6 +717,26 @@ model Comment {
   @@index([contributionId, createdAt])
   @@index([userId, createdAt])
   @@map("comments")
+}
+
+/// What readers tell us through the "Góp ý" page. Signed out is fine, so the
+/// account is optional; deleting an account keeps its messages, unlinked.
+model Feedback {
+  id     String  @id @default(uuid()) @db.Uuid
+  userId String? @db.Uuid
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  kind      String // BUG | IDEA | OTHER
+  body      String
+  /// How to answer someone who is signed out, if they left it.
+  contact   String?
+  /// The page they came from: a path on this site.
+  page      String?
+  createdAt DateTime  @default(now())
+  doneAt    DateTime?
+
+  @@index([doneAt, createdAt])
+  @@map("feedback")
 }
 
 model StoryUnlock {

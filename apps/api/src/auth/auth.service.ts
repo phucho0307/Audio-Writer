@@ -43,6 +43,12 @@ function safeName(name: string | undefined, email: string): string {
   return 'Người đọc';
 }
 
+export interface PreparedSignup {
+  email: string;
+  displayName: string;
+  passwordHash: string;
+}
+
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
@@ -120,39 +126,55 @@ export class AuthService {
 
   // -------------------------------------------------------------- password
 
-  /** New account from email and password. */
-  async register(input: { email: string; password: string; displayName: string }): Promise<User> {
+  /**
+   * Checks a sign-up and hashes its password, without creating anything. The
+   * account is made by `createAccount` once the address has been proven.
+   */
+  async prepareSignup(input: { email: string; password: string; displayName: string }): Promise<PreparedSignup> {
     const email = normaliseEmail(input.email);
-    const existing = await this.prisma.user.findUnique({
-      where: { email },
-      select: { passwordHash: true, googleSub: true },
-    });
-    if (existing) {
-      // Sign-up has to say the address is taken - there is nothing else it
-      // can usefully do - so it says which door to use.
-      throw new ConflictException({
-        code: existing.passwordHash ? 'EMAIL_TAKEN' : 'EMAIL_USES_GOOGLE',
-        message: existing.passwordHash
-          ? 'Email này đã có tài khoản. Hãy đăng nhập.'
-          : 'Email này đã đăng ký bằng Google. Hãy bấm "Tiếp tục với Google".',
-      });
-    }
-
+    await this.assertEmailFree(email);
     if (looksOfficial(input.displayName)) {
       throw new BadRequestException({
         code: 'NAME_RESERVED',
         message: 'Tên này dễ bị nhầm là tài khoản chính thức của Nhịp Bút. Hãy chọn tên khác.',
       });
     }
-    const displayName = safeName(input.displayName, email);
+    return {
+      email,
+      displayName: safeName(input.displayName, email),
+      passwordHash: await argon2.hash(input.password, { type: argon2.argon2id }),
+    };
+  }
+
+  /** The account itself. Only for a sign-up whose emailed code was typed back. */
+  async createAccount(p: PreparedSignup): Promise<User> {
+    // Someone may have taken the address (Google, another tab) in the meantime.
+    await this.assertEmailFree(p.email);
     return this.prisma.user.create({
       data: {
-        email,
-        handle: await this.freeHandle(email, displayName),
-        displayName,
-        passwordHash: await argon2.hash(input.password, { type: argon2.argon2id }),
+        email: p.email,
+        handle: await this.freeHandle(p.email, p.displayName),
+        displayName: p.displayName,
+        passwordHash: p.passwordHash,
         locale: 'vi',
+        emailVerifiedAt: new Date(),
       },
+    });
+  }
+
+  private async assertEmailFree(email: string): Promise<void> {
+    const existing = await this.prisma.user.findUnique({
+      where: { email },
+      select: { passwordHash: true, googleSub: true },
+    });
+    if (!existing) return;
+    // Sign-up has to say the address is taken - there is nothing else it
+    // can usefully do - so it says which door to use.
+    throw new ConflictException({
+      code: existing.passwordHash ? 'EMAIL_TAKEN' : 'EMAIL_USES_GOOGLE',
+      message: existing.passwordHash
+        ? 'Email này đã có tài khoản. Hãy đăng nhập.'
+        : 'Email này đã đăng ký bằng Google. Hãy bấm "Tiếp tục với Google".',
     });
   }
 

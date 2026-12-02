@@ -28,6 +28,11 @@ test('handles: the exact list and anything official-looking', () => {
   for (const h of ['lan', 'ho_trong', 'badminton']) assert.equal(reservedHandle(h), false, h);
 });
 
+/** What the two sign-up steps do together. */
+async function signUp(svc, input) {
+  return svc.createAccount(await svc.prepareSignup(input));
+}
+
 function world() {
   const rows = [];
   const match = (where) => rows.find((r) => Object.entries(where).every(([k, v]) => r[k] === v));
@@ -44,13 +49,13 @@ function world() {
 
 test('signing up as "Admin" is refused', async () => {
   await assert.rejects(
-    world().register({ email: 'x@example.com', password: 'mat-khau-dai', displayName: 'Admin' }),
+    signUp(world(), { email: 'x@example.com', password: 'mat-khau-dai', displayName: 'Admin' }),
     (e) => e.getResponse().code === 'NAME_RESERVED',
   );
 });
 
 test('an official-looking email does not become the handle either', async () => {
-  const u = await world().register({ email: 'admin@example.com', password: 'mat-khau-dai', displayName: '' });
+  const u = await signUp(world(), { email: 'admin@example.com', password: 'mat-khau-dai', displayName: '' });
   assert.notEqual(u.handle, 'admin');
   assert.equal(reservedHandle(u.handle), false);
 });

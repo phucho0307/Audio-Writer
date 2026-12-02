@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { api, type AdminPayments, type AdminStats } from '@/lib/api';
+import { api, type AdminFeedback, type AdminPayments, type AdminStats } from '@/lib/api';
 import { useAuth } from '@/lib/useAuth';
 
 /**
@@ -93,8 +93,52 @@ export default function AdminPage() {
         )}
       </section>
 
+      <FeedbackList />
+
       <Payments />
     </div>
+  );
+}
+
+const KIND: Record<AdminFeedback['kind'], string> = { BUG: 'Lỗi', IDEA: 'Ý tưởng', OTHER: 'Khác' };
+
+/** What people sent through Góp ý. Unread first; ticking one moves it down. */
+function FeedbackList() {
+  const [rows, setRows] = useState<AdminFeedback[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const load = () => api.adminFeedback().then(setRows, () => setFailed(true));
+  useEffect(() => {
+    void load();
+  }, []);
+
+  const open = rows?.filter((r) => !r.doneAt).length ?? 0;
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-[14px] font-medium">Góp ý{open > 0 && ` (${open} chưa xử lý)`}</h2>
+      {failed && <p className="text-[13px] text-[var(--color-son)]">Không tải được góp ý.</p>}
+      {rows?.length === 0 && <p className="text-[13px] text-[var(--color-muted)]">Chưa có góp ý nào.</p>}
+      {rows && rows.length > 0 && (
+        <ul className="card max-h-[520px] divide-y divide-[var(--color-line)] overflow-y-auto">
+          {rows.map((r) => (
+            <li key={r.id} className={`flex flex-col gap-1.5 px-4 py-3 text-[13px] ${r.doneAt ? 'opacity-50' : ''}`}>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[var(--color-muted)]">
+                <span className="font-medium text-[var(--color-accent)]">{KIND[r.kind]}</span>
+                <span className="break-all">{r.user ? `@${r.user.handle} · ${r.user.email}` : r.contact ?? 'Khách'}</span>
+                <time dateTime={r.createdAt}>{new Date(r.createdAt).toLocaleString('vi-VN')}</time>
+                {r.page && <a href={r.page} className="break-all underline underline-offset-2">{r.page}</a>}
+                <button
+                  onClick={() => void api.adminFeedbackDone(r.id).then(load, () => setFailed(true))}
+                  className="ml-auto text-[var(--color-accent)] hover:underline"
+                >
+                  {r.doneAt ? 'Mở lại' : 'Xong'}
+                </button>
+              </div>
+              <p className="whitespace-pre-wrap break-words leading-relaxed">{r.body}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 

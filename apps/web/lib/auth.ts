@@ -202,6 +202,7 @@ type AuthBody = {
   expiresIn?: number;
   user?: AuthUser;
   email?: string;
+  ticket?: string;
   message?: string | string[];
   code?: string;
 };
@@ -263,8 +264,20 @@ export function signInWithPassword(email: string, password: string): Promise<voi
   return passwordCall('login', { email, password });
 }
 
-export function signUpWithPassword(email: string, password: string, displayName: string): Promise<void> {
-  return passwordCall('register', { email, password, displayName });
+/** Step one: a code goes to the address. The ticket ties the code to this browser. */
+export async function startSignUp(email: string, password: string, displayName: string): Promise<{ ticket: string; email: string }> {
+  const json = await authPost('register', { email, password, displayName });
+  if (!json.ticket || !json.email) throw new AuthError('Có lỗi xảy ra. Thử lại sau.');
+  return { ticket: json.ticket, email: json.email };
+}
+
+/** Step two: the account is made now, and signed in. */
+export function confirmSignUp(ticket: string, code: string): Promise<void> {
+  return passwordCall('register/confirm', { ticket, code });
+}
+
+export async function resendSignUpCode(ticket: string): Promise<void> {
+  await authPost('register/resend', { ticket });
 }
 
 /** Full-page navigation, not fetch: the browser has to follow Google's redirects. */

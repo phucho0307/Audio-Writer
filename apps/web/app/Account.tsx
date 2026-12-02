@@ -1,5 +1,6 @@
 'use client';
 
+import FeedbackLink from './FeedbackLink';
 import PremiumBadge from './PremiumBadge';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/lib/useAuth';
@@ -153,6 +154,10 @@ export default function Account() {
           >
             Cài đặt
           </a>
+          {/* A plain wrapper closes the menu: this link does not reload the page. */}
+          <div onClick={() => setOpen(false)}>
+            <FeedbackLink className="block px-3.5 py-2.5 text-[13px] text-[var(--color-muted)] transition-colors hover:bg-[var(--color-raised)] hover:text-[var(--color-ink)]" />
+          </div>
           <button
             role="menuitem"
             onClick={() => {

@@ -35,6 +35,10 @@ export default function PrivacyPage() {
           bạn theo dõi, và vị trí đang nghe/đọc dở để bạn nghe tiếp trên thiết bị khác.
         </li>
         <li>
+          <strong>Góp ý:</strong> nội dung bạn gửi, trang bạn đang xem, và email nếu bạn để lại. Chỉ quản trị viên
+          đọc được.
+        </li>
+        <li>
           <strong>Phiên đăng nhập:</strong> một cookie <em>httpOnly</em> giữ bạn đăng nhập. Đây là cookie duy
           nhất, chỉ dùng để đăng nhập.
         </li>
@@ -58,7 +62,7 @@ export default function PrivacyPage() {
           <strong>Cloudflare Web Analytics</strong>: đếm lượt xem trang, không dùng cookie và không theo dõi
           từng người.
         </li>
-        <li><strong>Gmail</strong>: gửi email xác minh và đặt lại mật khẩu.</li>
+        <li><strong>Resend</strong>: gửi mã xác nhận và email đặt lại mật khẩu.</li>
         <li>
           <strong>Dịch vụ AI</strong> (Google Gemini, Groq, OpenRouter): khi bạn dùng tính năng AI viết cùng
           hoặc tìm truyện bằng AI, đoạn văn hoặc câu tìm kiếm liên quan được gửi tới dịch vụ đó để tạo câu trả
@@ -79,8 +83,8 @@ export default function PrivacyPage() {
 
       <h2>Xoá dữ liệu</h2>
       <p>
-        Muốn xoá tài khoản và toàn bộ dữ liệu, hãy trả lời bất kỳ email nào Nhịp Bút đã gửi cho bạn (hoặc gửi
-        tới địa chỉ đó) từ chính email của tài khoản. Chúng tôi xoá trong vòng 30 ngày. Bản sao lưu cũ tự hết
+        Muốn xoá tài khoản và toàn bộ dữ liệu, hãy đăng nhập rồi gửi yêu cầu ở trang{' '}
+        <a href="/gop-y">Góp ý</a>. Chúng tôi xoá trong vòng 30 ngày. Bản sao lưu cũ tự hết
         hạn sau 7 ngày.
       </p>
 

@@ -581,6 +581,18 @@ Không có SQL ghép chuỗi. Tải ảnh chỉ từ `images.pexels.com`, có tr
 **Bài học:** lỗ nguy hiểm nằm ở chỗ nối giữa hai tính năng đúng. Liên kết tài khoản Google đúng,
 phiên đăng nhập đúng, nhưng ghép lại thì kẻ xấu ở lại trong tài khoản người khác.
 
+## 11h. Email riêng, mã xác nhận khi đăng ký, và góp ý (2/12/2026)
+
+- **Người gửi:** có khoá Resend thì chỉ gửi qua Resend (`no-reply@nhipbut.com`). Bỏ đường dự phòng
+  Gmail của bản trước, vì nó để lộ email cá nhân. Đổi lại, Resend hỏng thì mail không đi và form báo lỗi.
+- **Email chế đại:** trước đây bấm đăng ký là có tài khoản ngay. Giờ web gửi mã 6 số, nhập đúng mới tạo
+  tài khoản. Đăng ký đang chờ nằm trong Redis 30 phút rồi tự mất, nên database không có tài khoản rác.
+- **Mã gắn với một vé ngẫu nhiên trong trình duyệt, không gắn với email.** Nếu gắn với email, kẻ xấu đăng
+  ký đè ngay sau chủ email. Chủ email nhập mã mới nhất và nhận tài khoản mang mật khẩu của kẻ xấu.
+- **Giới hạn:** 5 lần đoán mỗi mã, 5 mã mỗi giờ cho một email, 20 mã mỗi ngày cho một mạng.
+- **Góp ý:** trang `/gop-y`, link ở chân trang và menu tài khoản. Không cần đăng nhập, vì người không đăng
+  nhập được mới là người cần báo. Admin đọc trong `/quan-tri`.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.

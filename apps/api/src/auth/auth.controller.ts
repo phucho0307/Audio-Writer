@@ -18,7 +18,8 @@ import type { Role } from '@prisma/client';
 import { AuthFailureLimiter, clientIp } from './auth-failure.limiter';
 import { AuthService, normaliseEmail, type GoogleProfile } from './auth.service';
 import { LoginLimiter } from './login-limiter';
-import { EmailDto, LoginDto, RegisterDto, ResetDto, TokenDto } from './password.dto';
+import { ConfirmSignupDto, EmailDto, LoginDto, RegisterDto, ResetDto, TicketDto, TokenDto } from './password.dto';
+import { SignupService } from './signup.service';
 import { EmailFlowsService } from './email-flows.service';
 import { CurrentUserService } from './current-user.service';
 import { OAuthFailureFilter } from './oauth-failure.filter';
@@ -47,6 +48,7 @@ export class AuthController {
     private readonly failures: AuthFailureLimiter,
     private readonly logins: LoginLimiter,
     private readonly emails: EmailFlowsService,
+    private readonly signups: SignupService,
     private readonly config: ConfigService,
   ) {}
 
@@ -130,23 +132,27 @@ export class AuthController {
     }
   }
 
-  /**
-   * Email sign-up. Signs the new account straight in: same cookie and same
-   * body as a refresh, so the client handles both one way.
-   */
+  /** Email sign-up, step one: mails a code. Nothing is created yet. */
   @Post('register')
-  async register(@Body() dto: RegisterDto, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+  async register(@Body() dto: RegisterDto, @Req() req: Request) {
     await this.logins.assertMayRegister(clientIp(req));
-    const user = await this.auth.register(dto);
+    return this.signups.start(dto, clientIp(req));
+  }
+
+  @Post('register/resend')
+  resendCode(@Body() dto: TicketDto, @Req() req: Request) {
+    return this.signups.resend(dto.ticket, clientIp(req));
+  }
+
+  /** Step two: the code makes the account and signs it in, same body as a refresh. */
+  @Post('register/confirm')
+  async confirmSignup(@Body() dto: ConfirmSignupDto, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    await this.logins.assertMayRegister(clientIp(req));
+    const user = await this.signups.confirm(dto.ticket, dto.code);
     await this.logins.countRegistration(clientIp(req));
     const tokens = await this.tokens.issue(user, this.meta(req));
     this.setRefreshCookie(res, tokens.refreshToken);
     this.logger.log(`Registered @${user.handle}`);
-    // The account works straight away; the email only proves the address.
-    // A mail that fails to go out must not fail the sign-up - "gửi lại" exists.
-    await this.emails.sendVerification(user).catch((err: Error) =>
-      this.logger.warn(`verification mail for @${user.handle} not sent: ${err.message}`),
-    );
     return this.body(tokens, user);
   }
 

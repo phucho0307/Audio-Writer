@@ -10,7 +10,9 @@ import {
   setSignInMode,
   signInWithGoogle,
   signInWithPassword,
-  signUpWithPassword,
+  startSignUp,
+  confirmSignUp,
+  resendSignUpCode,
   subscribeDialog,
 } from '@/lib/auth';
 import { useProviders } from '@/lib/useAuth';
@@ -39,10 +41,16 @@ export default function AuthDialog() {
   const signup = d.mode === 'signup';
   const forgot = d.mode === 'forgot';
   const [sentTo, setSentTo] = useState<string | null>(null);
+  // A sign-up waiting for its code. Kept when the dialog is closed, so going
+  // off to read the email does not lose it.
+  const [pending, setPending] = useState<{ ticket: string; email: string } | null>(null);
+  const [code, setCode] = useState('');
+  const [note, setNote] = useState<string | null>(null);
 
   useEffect(() => {
     if (!d.open) return;
     setError(null);
+    setNote(null);
     setSentTo(null);
     const t = setTimeout(() => first.current?.focus(), 30);
     const prev = document.body.style.overflow;
@@ -79,14 +87,54 @@ export default function AuthDialog() {
         setSentTo(email.trim());
         return;
       }
-      if (signup) await signUpWithPassword(email, password, name);
-      else await signInWithPassword(email, password);
+      if (signup) {
+        setPending(await startSignUp(email, password, name));
+        setCode('');
+      } else await signInWithPassword(email, password);
       setPassword('');
     } catch (err) {
       const ae = err as AuthError;
       setError(ae.message);
       // "Already registered" is not a dead end: offer the other tab.
       if (ae.code === 'EMAIL_TAKEN') setSignInMode('signin');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submitCode(e: React.FormEvent) {
+    e.preventDefault();
+    if (busy || !pending) return;
+    setBusy(true);
+    setError(null);
+    setNote(null);
+    try {
+      await confirmSignUp(pending.ticket, code);
+      setPending(null);
+      setCode('');
+    } catch (err) {
+      const ae = err as AuthError;
+      setError(ae.message);
+      setCode('');
+      // This code can no longer work: back to the form, with the reason.
+      if (ae.code === 'SIGNUP_EXPIRED') setPending(null);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function resend() {
+    if (busy || !pending) return;
+    setBusy(true);
+    setError(null);
+    setNote(null);
+    try {
+      await resendSignUpCode(pending.ticket);
+      setNote('Đã gửi mã mới.');
+    } catch (err) {
+      const ae = err as AuthError;
+      setError(ae.message);
+      if (ae.code === 'SIGNUP_EXPIRED') setPending(null);
     } finally {
       setBusy(false);
     }
@@ -121,16 +169,47 @@ export default function AuthDialog() {
 
         <div className="flex flex-col gap-1.5 pr-8">
           <h2 id="auth-title" className="display text-[1.7rem] leading-tight">
-            {forgot ? 'Quên mật khẩu' : signup ? 'Tạo tài khoản' : `Đăng nhập ${BRAND}`}
+            {forgot ? 'Quên mật khẩu' : signup && pending ? 'Nhập mã xác nhận' : signup ? 'Tạo tài khoản' : `Đăng nhập ${BRAND}`}
           </h2>
           <p className="text-[13.5px] leading-relaxed text-[var(--color-muted)]">
-            {forgot
+            {signup && pending
+              ? 'Chúng tôi vừa gửi mã 6 số tới email của bạn.'
+              : forgot
               ? 'Nhập email của tài khoản. Chúng tôi gửi một liên kết để bạn đặt mật khẩu mới.'
               : (signup ? d.reason?.replace(/^Đăng nhập để/, 'Tạo tài khoản để') : d.reason) ?? (signup ? 'Để chấm sao, rẽ nhánh và viết truyện của riêng bạn.' : 'Chào mừng bạn quay lại.')}
           </p>
         </div>
 
-        {forgot && sentTo ? (
+        {signup && pending ? (
+          <form onSubmit={submitCode} className="flex flex-col gap-3" noValidate>
+            <p className="text-[13.5px] leading-relaxed text-[var(--color-muted)]">
+              Mã đã gửi tới <strong className="break-all text-[var(--color-ink)]">{pending.email}</strong>. Nhớ xem cả mục Spam.
+            </p>
+            <input
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              aria-label="Mã xác nhận 6 số"
+              placeholder="000000"
+              autoFocus
+              className="field text-center text-[22px] tracking-[0.35em] tabular-nums"
+            />
+            {error && <p role="alert" className="text-[12.5px] text-[var(--color-son)]">{error}</p>}
+            {note && <p role="status" className="text-[12.5px] text-[var(--color-muted)]">{note}</p>}
+            <button type="submit" disabled={busy || code.length !== 6} className="btn btn-primary mt-1 w-full justify-center">
+              {busy ? 'Đang xử lý…' : 'Xác nhận'}
+            </button>
+            <div className="flex justify-between text-[12.5px]">
+              <button type="button" onClick={() => { setPending(null); setError(null); }} className="text-[var(--color-muted)] hover:text-[var(--color-ink)]">
+                Đổi email
+              </button>
+              <button type="button" onClick={resend} disabled={busy} className="text-[var(--color-accent)] hover:underline">
+                Gửi lại mã
+              </button>
+            </div>
+          </form>
+        ) : forgot && sentTo ? (
           <div className="flex flex-col gap-4">
             <p className="rounded-md border border-[var(--color-accent-line)] bg-[var(--color-accent-soft)] p-4 text-[14px] leading-relaxed">
               Nếu <strong>{sentTo}</strong> có tài khoản, liên kết đặt lại mật khẩu đã được gửi tới đó. Liên kết có hiệu lực 1 giờ. Nhớ xem cả mục Spam.

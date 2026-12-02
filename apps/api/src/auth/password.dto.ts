@@ -1,4 +1,4 @@
-import { IsEmail, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsEmail, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 
 export class RegisterDto {
   @IsEmail({}, { message: 'Email không hợp lệ.' })
@@ -15,6 +15,17 @@ export class RegisterDto {
   @MinLength(1, { message: 'Hãy nhập tên hiển thị.' })
   @MaxLength(40, { message: 'Tên hiển thị tối đa 40 ký tự.' })
   displayName!: string;
+}
+
+export class TicketDto {
+  @IsString()
+  @MaxLength(64)
+  ticket!: string;
+}
+
+export class ConfirmSignupDto extends TicketDto {
+  @Matches(/^\d{6}$/, { message: 'Mã gồm 6 chữ số.' })
+  code!: string;
 }
 
 export class EmailDto {

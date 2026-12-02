@@ -12,8 +12,8 @@ export interface Mail {
 
 /**
  * Outgoing email, through Resend's HTTP API from the site's own domain
- * (no-reply@nhipbut.com), with SMTP (SMTP_URL, a Gmail app password) as the
- * fallback.
+ * (no-reply@nhipbut.com). SMTP (SMTP_URL, a Gmail app password) is used only
+ * when there is no Resend key.
  *
  * SMTP came first while the site lived on a free DuckDNS subdomain: Resend
  * delivers to strangers only from a verified domain, and that one could not
@@ -51,19 +51,16 @@ export class MailService {
   }
 
   /**
-   * Resend first, from the site's own domain; Gmail SMTP when Resend is not
-   * configured or refuses, so a Resend outage or a spent daily allowance still
-   * gets a password-reset mail out. Resolves false when nothing would take it.
+   * Resend whenever it is configured, and then nothing else: falling back to
+   * a personal Gmail would show readers that address. SMTP is only for a
+   * server with no Resend key. Resolves false when the mail did not go out.
    */
   async send(mail: Mail): Promise<boolean> {
-    if (this.key && (await this.viaResend(mail))) return true;
+    if (this.key) return this.viaResend(mail);
     if (this.smtp) return this.viaSmtp(mail);
-    if (!this.key) {
-      this.logger.log(`[mail not sent] to ${mail.to}: ${mail.subject}
-${mail.text}`);
-      return true;
-    }
-    return false;
+    this.logger.log(`[mail not sent] to ${mask(mail.to)}: ${mail.subject}${this.production ? '' : `\n${mail.text}`}`);
+    // On a laptop the log is the inbox. In production nobody will get it.
+    return !this.production;
   }
 
   private async viaSmtp(mail: Mail): Promise<boolean> {
@@ -104,6 +101,17 @@ export function mask(email: string): string {
 }
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+/** The sign-up code. Nothing the person typed is in it, so it cannot carry someone's message. */
+export function codeMail(to: string, code: string) {
+  const note = 'Mã có hiệu lực trong 30 phút. Đừng đưa mã này cho ai. Nếu bạn không đăng ký Nhịp Bút, cứ bỏ qua email này.';
+  return {
+    to,
+    subject: `${code} là mã xác nhận Nhịp Bút`,
+    text: `Chào bạn,\n\nMã xác nhận để tạo tài khoản Nhịp Bút: ${code}\n\n${note}\n\n— Nhịp Bút`,
+    html: `<div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:28px;color:#2b2620"><p style="font-size:20px;font-weight:700;margin:0 0 16px">Nhịp Bút</p><p style="font-size:15px;line-height:1.6;margin:0 0 16px">Chào bạn,<br>Nhập mã này để tạo tài khoản:</p><p style="font-size:34px;font-weight:700;letter-spacing:8px;margin:0 0 16px;color:#8a6420">${code}</p><p style="font-size:12.5px;line-height:1.5;color:#6b6358;margin:0">${note}</p></div>`,
+  };
+}
 
 /** One plain, readable layout for every message: a line, a button, the link spelled out. */
 export function actionMail(opts: {
