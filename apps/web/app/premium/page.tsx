@@ -59,7 +59,7 @@ export default function PremiumPage() {
       <header className="flex flex-col gap-3">
         <PremiumBadge size="md" />
         <h1 className="display text-[2.2rem] leading-tight sm:text-[2.8rem]" style={{ textWrap: 'balance' }}>
-          Nghe và viết nhiều hơn, với giá một ly trà đá.
+          Nghe và viết nhiều hơn, với giá 1 ổ bánh mì cho admin ăn sáng
         </h1>
         <p className="max-w-[60ch] text-[14.5px] leading-relaxed text-[var(--color-muted)]">
           <strong className="font-semibold text-[var(--color-ink)]">{vnd(status.price)}</strong> cho {status.days} ngày.
