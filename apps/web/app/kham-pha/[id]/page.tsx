@@ -51,7 +51,7 @@ export default function ForkPicker({
         const s = await api.getStory(id);
         setStory(s);
         const root = mainBranch(s);
-        if (root) setRead(await api.readBranch(root.id));
+        if (root) setRead(await api.readContents(root.id));
       } catch (e) {
         setError((e as Error).message);
       }

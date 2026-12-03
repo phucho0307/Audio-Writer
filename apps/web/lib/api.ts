@@ -648,6 +648,14 @@ export const api = {
   readBranch: (id: string, fresh = false) =>
     remembered(`branch:${id}`, () => call<BranchRead>(`/branches/${id}`), fresh),
 
+  /** A branch with the text of one chapter only (0-based). */
+  readChapter: (id: string, depth: number) =>
+    remembered(`branch:${id}:${depth}`, () => call<BranchRead>(`/branches/${id}?only=${depth}`)),
+
+  /** A branch's chapter list, with no text. */
+  readContents: (id: string) =>
+    remembered(`branch:${id}:none`, () => call<BranchRead>(`/branches/${id}?only=none`)),
+
   /** An editable copy of the published version. */
   revise: (storyId: string, name?: string) =>
     call<BranchSummary>(`/stories/${storyId}/revise`, {

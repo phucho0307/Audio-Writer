@@ -7,10 +7,10 @@ const FRESH_MS = 60_000;
 const WAIT_MS = 1_500;
 
 /** The value if it comes in time, otherwise null. */
-export function within<T>(value: Promise<T>): Promise<T | null> {
+export function within<T>(value: Promise<T>, ms = WAIT_MS): Promise<T | null> {
   return Promise.race([
     value.catch(() => null),
-    new Promise<null>((r) => setTimeout(() => r(null), WAIT_MS)),
+    new Promise<null>((r) => setTimeout(() => r(null), ms)),
   ]);
 }
 

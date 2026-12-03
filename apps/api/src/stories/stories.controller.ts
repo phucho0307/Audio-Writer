@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -148,8 +149,12 @@ export class StoriesController {
   }
 
   @Get('branches/:id')
-  readBranch(@Param('id', ParseUUIDPipe) id: string) {
-    return this.stories.readBranch(id);
+  readBranch(@Param('id', ParseUUIDPipe) id: string, @Query('only') only?: string) {
+    // `only=3`: the text of that chapter alone (0-based). `only=none`: no text.
+    if (only === undefined) return this.stories.readBranch(id);
+    if (only === 'none') return this.stories.readBranch(id, null);
+    if (!/^\d{1,5}$/.test(only)) throw new BadRequestException('only must be a chapter number or "none"');
+    return this.stories.readBranch(id, Number(only));
   }
 
   @Post('branches/:id/contributions')

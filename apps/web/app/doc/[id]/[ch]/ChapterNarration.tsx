@@ -434,7 +434,7 @@ export default function ChapterNarration({
     preparedFor.current = ahead;
     router.prefetch(next.href);
     void api.getStory(story.id).catch(() => {});
-    void api.readBranch(branchId).catch(() => {});
+    void api.readChapter(branchId, depth + 1).catch(() => {});
     void (async () => {
       try {
         const all = await api.chapterAudio(branchId, voice);

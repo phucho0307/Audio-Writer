@@ -931,7 +931,16 @@ export class StoriesService {
    * `lineage` nearest-first and narrowing the depth cutoff at each step gives
    * the full chain without recursion.
    */
-  async readBranch(branchId: string) {
+  /**
+   * A branch as it reads. `only` limits the text sent to one chapter (by
+   * depth), or to none at all when null: the reading page shows one chapter
+   * and used to download every chapter of a story to do it. What a reader may
+   * see is decided the same way whichever is asked for.
+   */
+  async readBranch(branchId: string, only?: number | null) {
+    const light = only !== undefined;
+    // `undefined` leaves a column in; `true` in `omit` leaves it out.
+    const omit = { content: light, textPlain: light };
     const branch = await this.prisma.branch.findUnique({
       where: { id: branchId },
       include: { story: true },
@@ -960,6 +969,7 @@ export class StoriesService {
       user?.id ?? null,
     );
 
+    // With `omit` the text columns are absent until filled in below.
     const inherited: Contribution[] = [];
     let cutoff = branch.forkedAtDepth;
 
@@ -969,9 +979,10 @@ export class StoriesService {
       const rows = await this.prisma.contribution.findMany({
         where: { branchId: ancestorId, depth: { lte: cutoff } },
         orderBy: { depth: 'asc' },
+        omit,
         include: { author: { select: { handle: true, displayName: true } } },
       });
-      inherited.unshift(...rows);
+      inherited.unshift(...(rows as Contribution[]));
 
       const ancestor = await this.prisma.branch.findUnique({
         where: { id: ancestorId },
@@ -980,11 +991,12 @@ export class StoriesService {
       cutoff = ancestor?.forkedAtDepth ?? null;
     }
 
-    const own = await this.prisma.contribution.findMany({
+    const own = (await this.prisma.contribution.findMany({
       where: { branchId },
       orderBy: { depth: 'asc' },
+      omit,
       include: { author: { select: { handle: true, displayName: true } } },
-    });
+    })) as Contribution[];
 
     // A branch overrides its ancestors at any depth it has written itself.
     const ownDepths = new Set(own.map((c) => c.depth));
@@ -996,14 +1008,32 @@ export class StoriesService {
     // The gate is applied here rather than in the query, because the same
     // resolution runs for the owner, and because the client needs to know how
     // many chapters exist beyond the wall in order to offer the unlock.
-    const contributions = resolved.filter((c) => c.depth <= maxDepth);
+    let contributions = resolved.filter((c) => c.depth <= maxDepth);
     const hiddenCount = resolved.length - contributions.length;
+
+    if (light) {
+      // Only rows already past the gate are asked for: the one being read in
+      // full, and the opening of those with no title to be listed by.
+      const wanted = contributions.filter((c) => c.depth === only || !c.title).map((c) => c.id);
+      const texts = wanted.length
+        ? await this.prisma.contribution.findMany({
+            where: { id: { in: wanted } },
+            select: { id: true, depth: true, content: true, textPlain: true },
+          })
+        : [];
+      const byId = new Map(texts.map((t) => [t.id, t]));
+      contributions = contributions.map((c) => {
+        const t = byId.get(c.id);
+        if (t && c.depth === only) return { ...c, content: t.content, textPlain: t.textPlain };
+        return { ...c, textPlain: t ? t.textPlain.split('\n')[0].slice(0, 80) : '' };
+      });
+    }
 
     return {
       branch,
       contributions,
       ownedCount: own.filter((c) => c.depth <= maxDepth).length,
-      text: contributions.map((c) => c.textPlain).join('\n\n'),
+      text: light ? '' : contributions.map((c) => c.textPlain).join('\n\n'),
       access: { ...access, lockedCount: hiddenCount },
     };
   }

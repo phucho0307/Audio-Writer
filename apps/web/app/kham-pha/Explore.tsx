@@ -4,7 +4,8 @@ import { thumbUrl } from '@/lib/thumb';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Reveal from '../Reveal';
-import AiFinder from './AiFinder';
+import dynamic from 'next/dynamic';
+import Safe from '../Safe';
 import ContinueShelf from './ContinueShelf';
 import ListeningPerks from './ListeningPerks';
 import SpiritText from '../SpiritText';
@@ -16,6 +17,8 @@ import Handle from '@/app/Handle';
 import ShelfCard from './ShelfCard';
 import type { Shelf, ShelfFeature, ShelfItem, ShelfPage, SortBy } from '@/lib/shelf';
 import { BRAND } from '@/lib/brand';
+
+const AiFinder = dynamic(() => import('./AiFinder'));
 
 type SearchMode = 'plain' | 'ai';
 
@@ -242,7 +245,7 @@ export default function Explore({
           ))}
         </div>
 
-        {mode === 'ai' ? <AiFinder /> : (<>
+        {mode === 'ai' ? <Safe what="tìm bằng AI"><AiFinder /></Safe> : (<>
         <div className="flex flex-col gap-4 rounded-lg border border-[var(--color-line)] bg-[var(--color-surface)] p-4 sm:p-5">
           <div className="flex flex-wrap gap-2" role="group" aria-label="Lọc thư viện">
             {([{ id: 'all', label: 'Tất cả' },

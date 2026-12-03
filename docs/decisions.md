@@ -633,6 +633,10 @@ phiên đăng nhập đúng, nhưng ghép lại thì kẻ xấu ở lại trong 
 - **Sửa tiếp trang chủ và Khám phá:** server gửi sẵn truyện trong HTML (trước đó ảnh phải chờ code, đăng nhập rồi danh sách).
   Phần dưới trang chủ để sau khi đầu trang hiện xong mới xếp chữ. Trung vị 5 lượt: chữ 4,5 → 2,4 giây,
   ảnh bìa từ khoảng 10 giây trở lên → 2,4 giây. Khám phá: khoảng 13,5 → 2,1 giây.
+- **Trang đọc:** `GET /branches/:id?only=<chương>` chỉ trả chữ của một chương, quyền đọc xét y như cũ (có test).
+  Server gửi khung trang ngay, chữ theo sau trong cùng phản hồi. Server hỏi API không kèm danh tính, và chỉ dùng kết quả
+  cho truyện công khai không khoá chương, nên không thể lộ chương khoá. Chữ hiện: 5,4 → 3,2 giây (trung vị 5 lượt).
+- **Font** tự phục vụ, bỏ các biến thể không dùng: 716 KB → khoảng 230 KB. Lỗi ở một phần không làm hỏng cả trang.
 
 ## 12. Làm việc với hai AI agent trong cùng một repo
 

@@ -12,6 +12,8 @@ import FeedbackLink from './FeedbackLink';
 import VerifyBanner from './VerifyBanner';
 import Heartbeat from './Heartbeat';
 import FollowBell from './FollowBell';
+import Safe from './Safe';
+import './fonts.css';
 import './globals.css';
 
 const CF_BEACON = process.env.NEXT_PUBLIC_CF_BEACON_TOKEN;
@@ -48,21 +50,14 @@ export default function RootLayout({
     <html lang="vi" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin=""
-        />
-        {/* Fraunces for display (the SOFT and WONK axes are what give the
-            headings their character), Be Vietnam Pro for the interface - it is
+        {/* Fraunces for display, Be Vietnam Pro for the interface - it is
             drawn for Vietnamese diacritics, which most grotesques are not -
-            and Newsreader for prose. All three ship a Vietnamese subset;
-            a display face without one drops every dấu on the page. */}
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
-        />
+            and Newsreader for prose. All three have a Vietnamese subset; a
+            display face without one drops every dấu on the page. Served from
+            here, cut down to what is used: see tools/fonts/fetch-fonts.py.
+            The two every first screen needs are asked for early. */}
+        <link rel="preload" href="/fonts/be-vietnam-pro-400-latin.woff2" as="font" type="font/woff2" crossOrigin="" />
+        <link rel="preload" href="/fonts/be-vietnam-pro-400-vietnamese.woff2" as="font" type="font/woff2" crossOrigin="" />
       </head>
       {/* Extensions - Grammarly is the common one - stamp attributes onto
           <body> before React hydrates, which React then reports as a mismatch
@@ -74,8 +69,8 @@ export default function RootLayout({
             no WebGL or no JavaScript sees, and the shader draws over the top
             of it for everyone else. */}
         <div className="vignette" aria-hidden />
-        <Atmosphere />
-        <BackgroundMusic />
+        <Safe><Atmosphere /></Safe>
+        <Safe><BackgroundMusic /></Safe>
         <div className="grain" aria-hidden />
 
         {/* Sticky, because the player and the nav are both things you reach
@@ -102,14 +97,14 @@ export default function RootLayout({
             <div className="flex items-center gap-1 sm:gap-4">
               <Nav />
               <div className="flex items-center">
-                <FollowBell />
+                <Safe><FollowBell /></Safe>
                 <MotionToggle />
                 <ThemeToggle />
               </div>
             </div>
           </div>
         </header>
-        <VerifyBanner />
+        <Safe><VerifyBanner /></Safe>
 
         <div className="relative z-10">{children}</div>
 
@@ -122,7 +117,7 @@ export default function RootLayout({
               <a href="/chinh-sach-rieng-tu" className="text-[12.5px] text-[var(--color-faint)] underline-offset-4 hover:text-[var(--color-ink)] hover:underline">
                 Quyền riêng tư
               </a>
-              <FeedbackLink className="text-[12.5px] text-[var(--color-faint)] underline-offset-4 hover:text-[var(--color-ink)] hover:underline" />
+              <Safe><FeedbackLink className="text-[12.5px] text-[var(--color-faint)] underline-offset-4 hover:text-[var(--color-ink)] hover:underline" /></Safe>
             </div>
             <p className="max-w-[46ch] text-[12.5px] leading-relaxed text-[var(--color-faint)]">
               Bạn có thể xem tác giả và nguồn trong từng truyện.
@@ -131,7 +126,7 @@ export default function RootLayout({
         </footer>
         <MobileTabs />
         <AuthDialog />
-        <Heartbeat />
+        <Safe><Heartbeat /></Safe>
         {/* Cloudflare Web Analytics: page views without cookies, so no consent
             banner. Off unless a token is compiled in. */}
         {CF_BEACON && (
