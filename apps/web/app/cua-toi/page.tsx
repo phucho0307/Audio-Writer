@@ -3,7 +3,7 @@
 import { thumbUrl } from '@/lib/thumb';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { api, type MyBranch, type Story } from '@/lib/api';
+import { api, type MyBranch, type MyStoriesPage, type Story } from '@/lib/api';
 import SignInWall from '../SignInWall';
 import Reveal from '../Reveal';
 import SpiritText from '../SpiritText';
@@ -23,6 +23,10 @@ import AuthorByline from '@/app/AuthorByline';
  */
 function MyStories() {
   const [stories, setStories] = useState<Story[] | null>(null);
+  const [sums, setSums] = useState<Omit<MyStoriesPage, 'items'> | null>(null);
+  const [page, setPage] = useState(1);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [moreFailed, setMoreFailed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [visibility, setVisibility] = useState<'PRIVATE' | 'PUBLIC'>('PRIVATE');
@@ -34,11 +38,33 @@ function MyStories() {
   useEffect(() => {
     api
       .myStories()
-      .then(setStories)
+      .then(({ items, ...rest }) => {
+        setStories(items);
+        setSums(rest);
+      })
       .catch((e: Error) => setError(e.message));
     // Separate and quiet: a shelf without its branches is still a shelf.
     api.myBranches().then(setBranches).catch(() => {});
   }, []);
+
+  async function more() {
+    setLoadingMore(true);
+    setMoreFailed(false);
+    try {
+      const { items, ...rest } = await api.myStories(page + 1);
+      // A story edited meanwhile moves up a page: shown once.
+      setStories((had) => {
+        const seen = new Set((had ?? []).map((s) => s.id));
+        return [...(had ?? []), ...items.filter((s) => !seen.has(s.id))];
+      });
+      setSums(rest);
+      setPage(page + 1);
+    } catch {
+      setMoreFailed(true);
+    } finally {
+      setLoadingMore(false);
+    }
+  }
 
   async function create(e: React.FormEvent) {
     e.preventDefault();
@@ -58,9 +84,6 @@ function MyStories() {
     }
   }
 
-  const words = (stories ?? []).reduce((n, s) => n + s.wordCount, 0);
-  const chapters = (stories ?? []).reduce((n, s) => n + s.contributionCount, 0);
-
   return (
     <main className="mx-auto flex max-w-[1180px] flex-col gap-10 px-5 py-10 sm:px-8 sm:py-14">
       <Reveal as="header" className="flex flex-wrap items-end justify-between gap-6">
@@ -77,11 +100,11 @@ function MyStories() {
 
         {/* Shown only once there is something to count. On an empty shelf a row
             of zeroes is a worse first impression than no row at all. */}
-        {stories && stories.length > 0 && (
+        {sums && sums.total > 0 && (
           <dl className="flex gap-7">
-            <Stat n={stories.length} unit="truyện" />
-            <Stat n={chapters} unit="chương" />
-            <Stat n={words} unit="từ" />
+            <Stat n={sums.total} unit="truyện" />
+            <Stat n={sums.chapters} unit="chương" />
+            <Stat n={sums.words} unit="từ" />
           </dl>
         )}
       </Reveal>
@@ -173,7 +196,7 @@ function MyStories() {
         <Reveal
           childrenStagger
           stagger={0.05}
-          deps={[stories.length]}
+          deps={[stories.length > 0]}
           className="grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 lg:grid-cols-4"
         >
           {stories.map((s) => (
@@ -212,6 +235,15 @@ function MyStories() {
             </article>
           ))}
         </Reveal>
+      )}
+
+      {stories && sums && page * 24 < sums.total && (
+        <div className="flex flex-col items-center gap-2">
+          <button type="button" onClick={() => void more()} disabled={loadingMore} className="btn btn-ghost">
+            {loadingMore ? 'Đang tải…' : 'Xem thêm'}
+          </button>
+          {moreFailed && <p className="text-[12.5px] text-[var(--color-son)]">Không tải được. Bấm lại để thử.</p>}
+        </div>
       )}
 
       {branches.length > 0 && <MyBranches branches={branches} />}

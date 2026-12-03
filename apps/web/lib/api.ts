@@ -534,6 +534,9 @@ export interface AdminWriting {
   }[];
 }
 
+/** One page of your own stories, and what they add up to. */
+export type MyStoriesPage = { items: Story[]; total: number; chapters: number; words: number };
+
 /** Catalogue-wide counts, for the front page. */
 export type HomeTotals = { stories: number; chapters: number; forks: number; words: number };
 
@@ -609,7 +612,7 @@ export const api = {
   },
 
   /** Your own workspace: every story you own, drafts included. */
-  myStories: () => call<Story[]>('/stories?mine=true'),
+  myStories: (page = 1) => call<MyStoriesPage>(`/stories?mine=true&page=${page}`),
 
   /** Branches I wrote in other people's stories. */
   myBranches: () => call<MyBranch[]>('/me/branches'),

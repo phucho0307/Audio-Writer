@@ -36,6 +36,9 @@ const VIEW_WINDOW_SECONDS = 30 * 60;
 /** Per account per day. See `assertDailyWrites`. */
 const DAILY_WRITES = { story: 20, chapter: 150, revise: 10 } as const;
 
+/** Stories per page of "Truyện của tôi". */
+const MINE_PAGE = 24;
+
 @Injectable()
 export class StoriesService {
   constructor(
@@ -206,6 +209,36 @@ export class StoriesService {
         },
       },
     });
+  }
+
+  /**
+   * One page of the caller's own stories. The library's owner has over a
+   * thousand; sending and drawing them all took the page many seconds.
+   */
+  async minePage(wanted: number) {
+    const page = Number.isInteger(wanted) && wanted > 0 && wanted <= 10_000 ? wanted : 1;
+    const user = await this.currentUser.current();
+    const where = this.listVisibility(user, true);
+    const [items, sums] = await Promise.all([
+      this.prisma.story.findMany({
+        where,
+        // The id settles ties, so no story is on two pages or on none.
+        orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
+        skip: (page - 1) * MINE_PAGE,
+        take: MINE_PAGE,
+        include: {
+          owner: { select: { handle: true, displayName: true } },
+          branches: { where: { isRoot: true }, select: { id: true }, take: 1 },
+        },
+      }),
+      this.prisma.story.aggregate({ where, _count: true, _sum: { contributionCount: true, wordCount: true } }),
+    ]);
+    return {
+      items,
+      total: sums._count,
+      chapters: sums._sum.contributionCount ?? 0,
+      words: sums._sum.wordCount ?? 0,
+    };
   }
 
   async get(id: string) {

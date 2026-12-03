@@ -39,8 +39,9 @@ export class StoriesController {
 
   /** The public shelf, or your own workspace with ?mine=true. */
   @Get('stories')
-  async list(@Res({ passthrough: true }) res: Response, @Query('mine') mine?: string) {
-    if (mine === 'true') return this.stories.list(true);
+  async list(@Res({ passthrough: true }) res: Response, @Query('mine') mine?: string, @Query('page') page?: string) {
+    // Without a page: every story at once, which tabs opened before paging still ask for.
+    if (mine === 'true') return page ? this.stories.minePage(Number(page)) : this.stories.list(true);
     // Already JSON: sent as it is rather than parsed only to be serialised again.
     res.type('application/json');
     return this.shelf.json();
