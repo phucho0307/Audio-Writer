@@ -9,7 +9,9 @@ import AudioPlayer from "./AudioPlayer";
 import PublishPanel from "./PublishPanel";
 import StoryCover from "../../StoryCover";
 import Chapter from "./Chapter";
-import RichEditor, { type RichEditorHandle } from "../../RichEditor";
+import type { RichEditorHandle } from "../../RichEditor";
+import DraftBox from "./DraftBox";
+import { draftKey } from "@/lib/autosave";
 import { concatDocs, docOf, textToDoc, type PMDoc } from "@/lib/prose";
 import { chapterSource, storyAuthorHandle } from "@/lib/chapter-author";
 import RevisePanel from "./RevisePanel";
@@ -57,7 +59,7 @@ export default function StoryPage({
   // rather than the original they just diverged from.
   const query = useSearchParams();
   const wanted = query.get("branch");
-  const { user } = useAuth();
+  const { user, ready } = useAuth();
   /**
    * Fork mode: the reader chose a chapter to diverge from, but no branch
    * exists yet. It is created by the first save, so leaving this page costs
@@ -156,6 +158,7 @@ export default function StoryPage({
           content: draftDoc ?? textToDoc(draft),
           authorType,
         });
+        editorRef.current?.clear();
         window.location.href = `/stories/${id}?branch=${branch.id}`;
         return;
       }
@@ -180,6 +183,7 @@ export default function StoryPage({
     setError(null);
     setNeedGenres(false);
     setPaywall(null);
+    const before = draft.trim() ? draftDoc : null;
     setDraft("");
     editorRef.current?.clear();
     let written = "";
@@ -190,6 +194,8 @@ export default function StoryPage({
       });
       editorRef.current?.focus();
     } catch (e) {
+      // The AI wrote nothing: give the writer their own words back.
+      if (!written && before) editorRef.current?.setDoc(before);
       handleAiError(e);
     } finally {
       setBusy(null);
@@ -425,6 +431,9 @@ export default function StoryPage({
 
   // Grey the AI out when it is spent, rather than letting a click fail. Writing
   // by hand stays available regardless - that is the point of the cap.
+  const keepAs = user
+    ? draftKey(user.id, forking ? `fork:${forkFrom}:${forkAt}` : `branch:${branchId}`)
+    : null;
   const aiSpent =
     quota !== null && !quota.unlimited && quota.totalRemaining === 0;
 
@@ -1071,9 +1080,11 @@ export default function StoryPage({
             your own. On anyone else's branch the box used to be there anyway,
             and its button posted a chapter onto their branch - which the
             server now refuses, so the honest offer is the one that works. */}
-        {ownsBranch || forking ? (
+        {ready && (ownsBranch || forking) ? (
         <section className="flex flex-col gap-3">
-          <RichEditor
+          <DraftBox
+            key={keepAs ?? "none"}
+            keepAs={keepAs}
             ref={editorRef}
             placeholder="Viết tiếp câu chuyện…"
             onChange={(doc, text) => {

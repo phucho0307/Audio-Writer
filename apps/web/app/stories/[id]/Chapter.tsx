@@ -5,6 +5,8 @@ import { ApiError, api, type Contribution, type TextSource } from '@/lib/api';
 import RichEditor, { type RichEditorHandle } from '@/app/RichEditor';
 import RichText from '@/app/RichText';
 import { docOf, type PMDoc } from '@/lib/prose';
+import { draftKey, keptDraft, savedLabel, useAutosave, type Kept } from '@/lib/autosave';
+import { useAuth } from '@/lib/useAuth';
 import { chapterAuthorHandle } from '@/lib/chapter-author';
 import AuthorByline from '@/app/AuthorByline';
 
@@ -52,14 +54,27 @@ export default function Chapter({
   const baseline = useRef<string | null>(null);
   const [docJson, setDocJson] = useState<string | null>(null);
 
-  // Reset from the server copy each time it opens, so a cancelled edit does
-  // not come back when the chapter is opened again.
+  const { user } = useAuth();
+  const keepAs = user && canEdit && !inherited ? draftKey(user.id, `chapter:${chapter.id}`) : null;
+  const { saved, keep, forget } = useAutosave(keepAs);
+  /** An edit left unsaved last time, put back when the editor opens. */
+  const [kept, setKept] = useState<Kept | null>(null);
+  useEffect(() => setKept(editing ? null : keptDraft(keepAs)), [keepAs, editing]);
+  // Read as the editor opens, before it mounts with its starting document.
+  const opening = useRef<Kept | null>(null);
+  const wasEditing = useRef(false);
+  if (editing && !wasEditing.current) opening.current = keptDraft(keepAs);
+  wasEditing.current = editing;
+
+  // Reset from the server copy each time it opens - cancelling throws the
+  // edit away, so it does not come back - unless one was left unsaved.
   useEffect(() => {
     if (!editing) return;
     setDraft(chapter.textPlain);
-    setTitleDraft(chapter.title ?? '');
+    setTitleDraft(opening.current?.title ?? chapter.title ?? '');
     setError(null);
-    baseline.current = null;
+    // Restored words differ from the saved chapter from the first moment.
+    baseline.current = opening.current ? '' : null;
     setDocJson(null);
     setTimeout(() => editorRef.current?.focus(), 0);
   }, [editing, chapter.textPlain, chapter.title]);
@@ -78,6 +93,8 @@ export default function Chapter({
         ...(doc ? { content: doc } : {}),
         title: titleDraft.trim() || undefined,
       });
+      forget();
+      opening.current = null;
       await onChange();
       onClose();
     } catch (e) {
@@ -92,6 +109,7 @@ export default function Chapter({
     setError(null);
     try {
       const res = await api.deleteChapter(chapter.id);
+      forget();
       onClose();
       // The branch went with its last chapter, so there is nothing left on
       // this page to show. Back to the story itself - dropping ?branch=.
@@ -131,6 +149,7 @@ export default function Chapter({
             <button onClick={onOpen} className="btn btn-quiet btn-sm">
               Sửa
             </button>
+            {kept && <span className="text-[12px] text-[var(--color-accent)]">có bản nháp chưa lưu</span>}
             {isLast &&
               (confirming ? (
                 <>
@@ -172,17 +191,22 @@ export default function Chapter({
         <div className="flex flex-col gap-2.5 rounded-[5px] border border-[var(--color-accent-line)] bg-[var(--color-surface)] p-3.5">
           <input
             value={titleDraft}
-            onChange={(e) => setTitleDraft(e.target.value)}
+            onChange={(e) => {
+              setTitleDraft(e.target.value);
+              if (doc) keep(doc, e.target.value);
+            }}
             placeholder="Tên chương (không bắt buộc)"
             className="field"
           />
           <RichEditor
             ref={editorRef}
-            initial={docOf(chapter)}
+            initial={opening.current?.doc ?? docOf(chapter)}
             minHeight="18rem"
             onChange={(d, text) => {
               const j = JSON.stringify(d);
               if (baseline.current === null) baseline.current = j;
+              // The first report is the starting document, not typing.
+              else if (docJson !== null && j !== docJson) keep(d, titleDraft);
               setDoc(d);
               setDocJson(j);
               setDraft(text);
@@ -196,13 +220,19 @@ export default function Chapter({
             >
               {busy ? 'đang lưu…' : 'lưu thay đổi'}
             </button>
-            <button onClick={onClose} className="btn btn-quiet btn-sm">
+            <button
+              onClick={() => {
+                forget();
+                onClose();
+              }}
+              className="btn btn-quiet btn-sm"
+            >
               Huỷ
             </button>
             {dirty && (
               <span className="flex items-center gap-1.5 text-[12px] text-[var(--color-accent)]">
                 <span className="dot dot-on" aria-hidden />
-                chưa lưu
+                {savedLabel(saved) ?? (opening.current ? 'bản nháp viết dở, chưa lưu vào chương' : 'chưa lưu')}
               </span>
             )}
             <span className="text-[11.5px] text-[var(--color-faint)]">

@@ -14,7 +14,7 @@ export default function PrivacyPage() {
     <article className="mx-auto flex w-full max-w-[68ch] flex-col gap-6 px-4 py-12 text-[14.5px] leading-relaxed text-[var(--color-muted)] sm:px-0 [&_h2]:mt-4 [&_h2]:text-[16px] [&_h2]:font-semibold [&_h2]:text-[var(--color-ink)] [&_li]:ml-5 [&_li]:list-disc [&_strong]:font-semibold [&_strong]:text-[var(--color-ink)] [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-1.5">
       <header className="flex flex-col gap-2">
         <h1 className="display text-[2.2rem] leading-tight text-[var(--color-ink)]">Quyền riêng tư</h1>
-        <p className="text-[13px] text-[var(--color-faint)]">Cập nhật ngày 19/11/2026</p>
+        <p className="text-[13px] text-[var(--color-faint)]">Cập nhật ngày 4/12/2026</p>
       </header>
 
       <p>
@@ -54,7 +54,7 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Trên trình duyệt của bạn</strong> (không gửi về máy chủ): giao diện sáng/tối, cài đặt đọc,
-          nhạc nền, hẹn giờ tắt.
+          nhạc nền, hẹn giờ tắt, và bản nháp bạn đang viết dở.
         </li>
       </ul>
 
@@ -83,7 +83,8 @@ export default function PrivacyPage() {
       <h2>Ai thấy được gì</h2>
       <p>
         Mọi người thấy tên hiển thị, @handle, ảnh đại diện, giới thiệu, truyện công khai và bình luận của bạn.
-        Email của bạn không bao giờ hiện cho người khác. Truyện để riêng tư chỉ bạn và người được bạn mời thấy.
+        Email của bạn không bao giờ hiện cho người khác. Truyện để riêng tư chỉ
+        bạn, người được bạn mời và quản trị viên thấy.
       </p>
 
       <h2>Xoá dữ liệu</h2>

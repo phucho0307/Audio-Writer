@@ -9,6 +9,8 @@ import { textToDoc, type PMDoc } from '@/lib/prose';
 export type RichEditorHandle = {
   /** Replace everything with plain text - used while the AI streams in. */
   setText: (text: string) => void;
+  /** Put a whole document back, formatting and all. */
+  setDoc: (doc: PMDoc) => void;
   clear: () => void;
   focus: () => void;
 };
@@ -63,6 +65,7 @@ const RichEditor = forwardRef<
     ref,
     () => ({
       setText: (text) => editor?.commands.setContent(textToDoc(text), { emitUpdate: true }),
+      setDoc: (doc) => editor?.commands.setContent(doc, { emitUpdate: true }),
       clear: () => editor?.commands.clearContent(true),
       focus: () => editor?.commands.focus('end'),
     }),

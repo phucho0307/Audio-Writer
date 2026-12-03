@@ -182,7 +182,7 @@ function Writing() {
       ) : (
         <ul className="card max-h-[420px] divide-y divide-[var(--color-line)] overflow-y-auto">
           {data.recent.map((s) => (
-            <WritingRow key={s.id} title={s.title} href={s.visible ? `/doc/${s.id}` : null} owner={s.owner} at={s.updatedAt}>
+            <WritingRow key={s.id} title={s.title} href={`/doc/${s.id}`} hidden={!s.visible} owner={s.owner} at={s.updatedAt}>
               {s.contributionCount === 0
                 ? 'Chưa có chương'
                 : `${s.contributionCount} chương · ${s.wordCount.toLocaleString('vi-VN')} chữ`}
@@ -200,7 +200,8 @@ function Writing() {
             <WritingRow
               key={b.id}
               title={`${b.name}, từ truyện ${b.story.title}`}
-              href={b.visible ? `/doc/${b.story.id}/${(b.forkedAtDepth ?? 0) + 2}?branch=${b.id}` : null}
+              href={`/doc/${b.story.id}/${(b.forkedAtDepth ?? 0) + 2}?branch=${b.id}`}
+              hidden={!b.visible}
               owner={b.owner}
               at={b.createdAt}
             >
@@ -213,16 +214,18 @@ function Writing() {
   );
 }
 
-/** One story or branch. A private one is named but not linked. */
+/** One story or branch, linked to its reading page. Admins may open private ones too. */
 function WritingRow({
   title,
   href,
+  hidden,
   owner,
   at,
   children,
 }: {
   title: string;
-  href: string | null;
+  href: string;
+  hidden: boolean;
   owner: { handle: string; displayName: string };
   at: string;
   children: React.ReactNode;
@@ -230,17 +233,13 @@ function WritingRow({
   return (
     <li className="flex flex-col gap-0.5 px-4 py-2.5 text-[13px]">
       <div className="flex items-baseline justify-between gap-3">
-        {href ? (
-          <a href={href} className="min-w-0 truncate font-medium hover:underline">{title}</a>
-        ) : (
-          <span className="min-w-0 truncate font-medium">{title}</span>
-        )}
+        <a href={href} className="min-w-0 truncate font-medium text-[var(--color-accent)] underline underline-offset-2">{title}</a>
         <time className="flex-none tabular-nums text-[var(--color-muted)]" dateTime={at}>
           {new Date(at).toLocaleDateString('vi-VN')}
         </time>
       </div>
       <p className="break-words text-[12px] text-[var(--color-muted)]">
-        {owner.displayName} @{owner.handle} · {children}{!href && ' · Riêng tư'}
+        {owner.displayName} <a href={`/u/${owner.handle}`} className="underline underline-offset-2">@{owner.handle}</a> · {children}{hidden && ' · Riêng tư'}
       </p>
     </li>
   );

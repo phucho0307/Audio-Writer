@@ -653,6 +653,13 @@ Trang quản trị có thêm: số truyện, chương, nhánh do người dùng 
 - Không tính admin, tài khoản mẫu và truyện nhập.
 - Bản sửa chép lại mọi chương, nên đếm theo (truyện hoặc nhánh, số chương) để không đếm hai lần.
 
+## 11n. Tự lưu nháp (4/12/2026)
+
+18 trên 30 truyện người dùng tạo không có chương nào. Trang viết không tự lưu: đóng tab là mất hết chữ.
+- Nháp nằm trong trình duyệt, tách theo tài khoản và theo nhánh/chương. Đánh đổi: không theo sang máy khác, đổi lại không tốn máy chủ.
+- Ghi sau nửa giây ngừng gõ, hoặc ngay khi rời trang. Chỉ xoá khi đã lưu thành chương hoặc người viết bỏ.
+- Trang quản trị có link tới cả truyện riêng tư; trang Quyền riêng tư ghi rõ quản trị viên thấy được.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.
