@@ -672,6 +672,12 @@ Trang quản trị có thêm: số truyện, chương, nhánh do người dùng 
 - Truyện từ 1/12/2026 ghi thời gian tạo thật. Truyện cũ nhập hàng loạt trong vài ngày, nên có ngày hiển thị giả cố định theo id (3 tuần đến 6 tháng trước 4/12/2026). Database không đổi.
 - "Mới nhất" xếp theo đúng ngày hiển thị.
 
+## 11q. Tắt HTTP/3 (4/12/2026)
+
+Bấm bộ lọc không có gì xảy ra. Trang hiện đủ chữ (server gửi sẵn) nhưng các file code tải qua HTTP/3 bị đứt giữa chừng, nên không nút nào chạy. Cùng trang đó, tắt HTTP/3 thì chạy đúng.
+- Caddy chỉ còn HTTP/1.1 và HTTP/2. Chưa tìm ra vì sao HTTP/3 đứt trên máy chủ này.
+- *Bài học:* gửi sẵn chữ từ server có thể che việc code không chạy.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.

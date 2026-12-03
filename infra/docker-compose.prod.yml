@@ -15,7 +15,6 @@ services:
     ports:
       - "${HTTP_PORT:-80}:80"
       - "${HTTPS_PORT:-443}:443"
-      - "${HTTPS_PORT:-443}:443/udp"
     environment:
       DOMAIN: ${DOMAIN:?set DOMAIN in .env, e.g. nhipbut.vn}
       # Names that redirect to DOMAIN, comma-separated (www, an old domain).
