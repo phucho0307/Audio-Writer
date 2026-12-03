@@ -173,7 +173,7 @@ async function shelf(): Promise<Loaded> {
 function sortKey(story: Story | undefined, by: SortBy): number {
   if (!story) return -1;
   if (by === 'popular') return story.viewCount;
-  if (by === 'latest') return postedAt(story) || 0;
+  if (by === 'latest') return postedAt(story) ?? 0;
   // The score the card shows, so the order matches the stars on screen;
   // the count breaks ties, so 4.8 from 300 readers leads 4.8 from 6.
   const r = storyRating(story);

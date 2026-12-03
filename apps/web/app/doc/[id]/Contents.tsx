@@ -115,6 +115,7 @@ export default function Contents({
   // and fork point live.
   const current = story.branches.find((b) => b.id === read.branch.id);
   const others = readableForks(story).filter((b) => b.id !== read.branch.id);
+  const posted = postedAt(story);
   const minutes = Math.round(
     audio.reduce((n, a) => n + (a.durationMs ?? 0), 0) / 1000 / rate / 60,
   );
@@ -184,8 +185,12 @@ export default function Contents({
               )}
               <Sep />
               <span>{story.viewCount.toLocaleString('vi-VN')} lượt xem</span>
-              <Sep />
-              <span suppressHydrationWarning>{postedAgo(postedAt(story))}</span>
+              {posted !== null && (
+                <>
+                  <Sep />
+                  <span suppressHydrationWarning>{postedAgo(posted)}</span>
+                </>
+              )}
               {storyAuthorHandle(story) && (
                 <>
                   <Sep />

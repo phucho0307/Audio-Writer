@@ -13,6 +13,8 @@
  * does not jump between reloads or between the list and its own page.
  */
 
+import { byFamousAuthor } from './posted';
+
 export const MIN_RATINGS_SHOWN = 5;
 
 export const DEMO_RATINGS = process.env.NEXT_PUBLIC_DEMO_RATINGS !== 'false';
@@ -54,9 +56,11 @@ const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n
  * into the hundreds. Capped under 500 - a new site with thousands of ratings
  * per story would not be believable.
  */
-function placeholderStory(storyId: string): Rating {
+function placeholderStory(storyId: string, famous: boolean): Rating {
   const r = seeded(hash(`story:${storyId}`));
   const score = round1(clamp(3.7 + r() * 1.2, 1, 5));
+  // Famous authors' works: 3 to 11, below every other story's.
+  if (famous) return { score, count: 3 + Math.floor(r() * 9) };
   // 12 to 492.
   const count = Math.round(12 + Math.pow(r(), 2.2) * 480);
   return { score, count };
@@ -97,7 +101,7 @@ export function storyRating(story: {
   if (count >= (real ? 1 : MIN_RATINGS_SHOWN)) {
     return { score: Math.round(((story.ratingSum ?? 0) / count) * 10) / 10, count };
   }
-  return DEMO_RATINGS && !real ? placeholderStory(story.id) : null;
+  return DEMO_RATINGS && !real ? placeholderStory(story.id, byFamousAuthor(story)) : null;
 }
 
 /** Branches have no real ratings yet; demo mode only. */

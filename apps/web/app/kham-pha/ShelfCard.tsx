@@ -95,7 +95,7 @@ export default function ShelfCard({
           {title}
         </h3>
         <p className="line-clamp-2 min-h-[2.9em] text-[13px] leading-relaxed text-[var(--color-muted)]">{synopsis}</p>
-        <p className="truncate text-[11.5px] text-[var(--color-faint)]">{genres.join(' · ')}</p>
+        <p className="min-h-[1.5em] truncate text-[11.5px] text-[var(--color-faint)]">{genres.join(' · ')}</p>
         {/* The line stays when there is no date, so cards line up. */}
         <p className="min-h-[1.5em] text-[11.5px] text-[var(--color-faint)]" suppressHydrationWarning>
           {posted !== null && postedAgo(posted)}

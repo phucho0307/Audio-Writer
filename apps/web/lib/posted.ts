@@ -18,7 +18,15 @@ function hash(s: string): number {
   return (h ^ (h >>> 16)) >>> 0;
 }
 
-export function postedAt(story: { id: string; createdAt: string }): number {
+/** An imported work by a famous author, rather than a Chinese novel or a story written here. */
+export function byFamousAuthor(story: { textSource?: unknown }): boolean {
+  const source = story.textSource as { collectionId?: string } | null | undefined;
+  return Boolean(source) && source!.collectionId !== 'chinese-drama';
+}
+
+/** Null for famous authors' works: they carry no date, and come last under "Mới nhất". */
+export function postedAt(story: { id: string; createdAt: string; textSource?: unknown }): number | null {
+  if (byFamousAuthor(story)) return null;
   const real = Date.parse(story.createdAt);
   if (real >= REAL_FROM) return real;
   return OLDEST + (hash(`posted:${story.id}`) / 2 ** 32) * (NEWEST - OLDEST);
