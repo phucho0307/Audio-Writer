@@ -14,7 +14,7 @@ import { useSearchParams } from 'next/navigation';
 import Reveal from '@/app/Reveal';
 import SpiritText from '@/app/SpiritText';
 import RatingBadge from '@/app/Rating';
-import { storyRating } from '@/lib/ratings';
+import { realRatingsOnly, storyRating } from '@/lib/ratings';
 import { chapterAuthorHandle, chapterSource, storyAuthorHandle } from '@/lib/chapter-author';
 import { BranchBanner, BranchLink, forksAt, readableForks } from '../Branches';
 import AuthorByline from '@/app/AuthorByline';
@@ -165,7 +165,7 @@ export default function Contents({
             />
 
             <RatingBadge rating={storyRating(story)} variant="full" />
-            <RateStory storyId={story.id} />
+            <RateStory storyId={story.id} fromFirst={realRatingsOnly(story)} />
 
             <p className="max-w-[52ch] text-[15px] leading-relaxed text-[var(--color-muted)]">
               {story.synopsis}
@@ -213,7 +213,7 @@ export default function Contents({
                   Đọc từ đầu
                 </Link>
               )}
-              <StoryActions storyId={story.id} title={story.title} />
+              <StoryActions storyId={story.id} />
             </div>
           </div>
         </Reveal>

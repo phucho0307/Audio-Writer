@@ -17,7 +17,14 @@ const WORDS = ['', 'Dở', 'Tạm', 'Được', 'Hay', 'Rất hay'];
  * yet, your own story - rather than showing stars that do nothing when
  * clicked.
  */
-export default function RateStory({ storyId }: { storyId: string }) {
+export default function RateStory({
+  storyId,
+  fromFirst = false,
+}: {
+  storyId: string;
+  /** The score shows from the first rating, not from the fifth. */
+  fromFirst?: boolean;
+}) {
   const { user } = useAuth();
   const [r, setR] = useState<RatingSummary | null>(null);
   const [hover, setHover] = useState(0);
@@ -135,7 +142,7 @@ export default function RateStory({ storyId }: { storyId: string }) {
           'Đọc hoặc nghe ít nhất một chương rồi hãy chấm sao.'
         ) : r.average === null ? (
           r.count > 0
-            ? `${r.count} người đã chấm. Đủ 5 lượt sẽ hiện điểm.`
+            ? `${r.count} người đã chấm.${fromFirst ? '' : ' Đủ 5 lượt sẽ hiện điểm.'}`
             : 'Chưa ai chấm. Hãy là người đầu tiên.'
         ) : null}
       </p>

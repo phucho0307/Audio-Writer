@@ -71,6 +71,17 @@ function placeholderBranch(branchId: string): Rating {
 }
 
 /**
+ * Stories people write here, from the day they began arriving: 1/12/2026 in
+ * Vietnam. Only real ratings, from the first one. Imported works and anything
+ * older keep what they had.
+ */
+const REAL_ONLY_FROM = Date.parse('2026-12-01T00:00:00+07:00');
+
+export function realRatingsOnly(story: { createdAt?: string; textSource?: unknown }): boolean {
+  return !story.textSource && Date.parse(story.createdAt ?? '') >= REAL_ONLY_FROM;
+}
+
+/**
  * What to show for a story: its real average once enough readers have
  * rated, a placeholder in demo mode, otherwise nothing.
  */
@@ -78,13 +89,15 @@ export function storyRating(story: {
   id: string;
   ratingCount?: number;
   ratingSum?: number;
+  createdAt?: string;
   textSource?: unknown;
 }): Rating | null {
   const count = story.ratingCount ?? 0;
-  if (count >= MIN_RATINGS_SHOWN) {
+  const real = realRatingsOnly(story);
+  if (count >= (real ? 1 : MIN_RATINGS_SHOWN)) {
     return { score: Math.round(((story.ratingSum ?? 0) / count) * 10) / 10, count };
   }
-  return DEMO_RATINGS ? placeholderStory(story.id) : null;
+  return DEMO_RATINGS && !real ? placeholderStory(story.id) : null;
 }
 
 /** Branches have no real ratings yet; demo mode only. */

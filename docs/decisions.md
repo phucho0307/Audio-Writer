@@ -662,6 +662,11 @@ Trang quản trị có thêm: số truyện, chương, nhánh do người dùng 
 - Ghi sau nửa giây ngừng gõ, hoặc ngay khi rời trang. Chỉ xoá khi đã lưu thành chương hoặc người viết bỏ.
 - Trang quản trị có link tới cả truyện riêng tư; trang Quyền riêng tư ghi rõ quản trị viên thấy được.
 
+## 11o. Sao thật cho truyện người dùng viết (4/12/2026)
+
+- Truyện người dùng tạo từ 1/12/2026 chỉ hiện sao thật, từ lượt chấm đầu tiên. Truyện nhập và truyện cũ giữ nguyên.
+- Số người theo dõi là công khai; không có chỗ nào cho tác giả xem ai theo dõi.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.

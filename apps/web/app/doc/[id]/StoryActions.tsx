@@ -7,13 +7,14 @@ import { followsChanged } from '@/lib/follows';
 import { useAuth } from '@/lib/useAuth';
 
 /**
- * Follow and share, beside the story's main button.
+ * Follow and copy the link, beside the story's main button.
  *
  * Following is how a reader hears about new chapters: the bell in the header
  * lights when a followed story has grown. Opening the story counts as having
- * seen what is there, which is what clears it.
+ * seen what is there, which is what clears it. The number of followers is
+ * public; who they are is shown to nobody, the author included.
  */
-export default function StoryActions({ storyId, title }: { storyId: string; title: string }) {
+export default function StoryActions({ storyId }: { storyId: string }) {
   const { user } = useAuth();
   const [state, setState] = useState<FollowState | null>(null);
   const [busy, setBusy] = useState(false);
@@ -61,19 +62,24 @@ export default function StoryActions({ storyId, title }: { storyId: string; titl
     }
   }
 
-  async function share() {
-    const url = window.location.origin + `/doc/${storyId}`;
+  async function copyLink() {
+    const url = `${window.location.origin}/doc/${storyId}`;
     try {
-      if (navigator.share) {
-        await navigator.share({ title, url });
-        return;
-      }
       await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
     } catch {
-      // Dismissed the share sheet, or the clipboard is blocked: nothing to say.
+      // Browsers inside other apps often block the clipboard API.
+      const box = document.createElement('textarea');
+      box.value = url;
+      box.style.position = 'fixed';
+      box.style.opacity = '0';
+      document.body.appendChild(box);
+      box.select();
+      const ok = document.execCommand('copy');
+      box.remove();
+      if (!ok) return;
     }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2200);
   }
 
   return (
@@ -92,17 +98,19 @@ export default function StoryActions({ storyId, title }: { storyId: string; titl
             <path d="M10 19a2 2 0 0 0 4 0" strokeLinecap="round" />
           </svg>
           {state.following ? 'Đang theo dõi' : 'Theo dõi'}
-          {state.followers > 0 && (
-            <span className="text-[11.5px] tabular-nums opacity-70">{state.followers.toLocaleString('vi-VN')}</span>
-          )}
         </button>
       )}
-      <button type="button" onClick={() => void share()} className="btn btn-ghost">
+      <button type="button" onClick={() => void copyLink()} className="btn btn-ghost">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" />
+          <path d="M9 9h11v11H9zM5 15H4V4h11v1" />
         </svg>
-        <span role="status">{copied ? 'Đã chép liên kết' : 'Chia sẻ'}</span>
+        <span role="status">{copied ? 'Đã chép link' : 'Chép link'}</span>
       </button>
+      {state && (
+        <span className="text-[12.5px] tabular-nums text-[var(--color-muted)]">
+          {state.followers.toLocaleString('vi-VN')} người theo dõi
+        </span>
+      )}
     </div>
   );
 }

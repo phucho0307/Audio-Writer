@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import type { BranchSummary, Story } from '@/lib/api';
 import RatingBadge from '@/app/Rating';
-import { branchRating } from '@/lib/ratings';
+import { branchRating, realRatingsOnly } from '@/lib/ratings';
 import { storyAuthorHandle } from '@/lib/chapter-author';
 
 /**
@@ -98,7 +98,7 @@ export function BranchLink({
           )}
         </span>
         <span className="flex flex-wrap items-center gap-x-2 text-[11.5px] text-[var(--color-faint)]">
-          <RatingBadge rating={branchRating(b.id)} className="text-[11.5px]" />
+          <RatingBadge rating={realRatingsOnly(story) ? null : branchRating(b.id)} className="text-[11.5px]" />
           <span>
             · rẽ sau chương {(b.forkedAtDepth ?? 0) + 1}
             {own > 0 && ` · ${own} chương riêng`}
