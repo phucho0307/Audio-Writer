@@ -646,6 +646,13 @@ phiên đăng nhập đúng, nhưng ghép lại thì kẻ xấu ở lại trong 
   cookie mới chưa ai dùng. Phát hiện trộm vẫn giữ, nhưng chỉ đóng lần đăng nhập đó (`familyId`), không đóng máy khác.
 - **Đánh đổi:** kẻ có cookie cũ chưa được thay thế có thể vào được cho tới khi chủ quay lại; lúc đó cả hai bị đăng xuất.
 
+## 11m. Ai đang viết truyện (4/12/2026)
+
+Trang quản trị có thêm: số truyện, chương, nhánh do người dùng tạo, và danh sách mới nhất.
+- Chỉ tên truyện, người viết và số đếm; không hiện nội dung. Truyện riêng tư không có link.
+- Không tính admin, tài khoản mẫu và truyện nhập.
+- Bản sửa chép lại mọi chương, nên đếm theo (truyện hoặc nhánh, số chương) để không đếm hai lần.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.

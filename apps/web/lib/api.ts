@@ -512,6 +512,28 @@ export interface AdminStats {
   signups: { handle: string; displayName: string; createdAt: string }[];
 }
 
+/** Who is writing (GET /admin/writing). `visible`: a reader could open it. */
+export interface AdminWriting {
+  stories: number;
+  newStories: number;
+  published: number;
+  chapters: number;
+  newChapters: number;
+  writers: number;
+  forks: number;
+  newForks: number;
+  recent: {
+    id: string; title: string; contributionCount: number; wordCount: number;
+    createdAt: string; updatedAt: string; visible: boolean;
+    owner: { handle: string; displayName: string };
+  }[];
+  recentForks: {
+    id: string; name: string; forkedAtDepth: number | null; createdAt: string; chapters: number; visible: boolean;
+    owner: { handle: string; displayName: string };
+    story: { id: string; title: string };
+  }[];
+}
+
 /** Catalogue-wide counts, for the front page. */
 export type HomeTotals = { stories: number; chapters: number; forks: number; words: number };
 
@@ -794,6 +816,7 @@ export const api = {
   sendFeedback: (f: { kind: FeedbackKind; body: string; contact?: string; page?: string }) =>
     call<{ ok: true }>('/feedback', { method: 'POST', body: JSON.stringify(f) }),
   beat: (id: string) => call<{ online: number | null }>('/presence', { method: 'POST', body: JSON.stringify({ id }) }),
+  adminWriting: () => call<AdminWriting>('/admin/writing'),
   adminVisitors: () => call<AdminVisitors>('/admin/visitors'),
   adminFeedback: () => call<AdminFeedback[]>('/admin/feedback'),
   adminFeedbackDone: (id: string) => call<{ ok: true }>(`/admin/feedback/${id}/done`, { method: 'POST' }),

@@ -9,4 +9,9 @@ export class AdminController {
   stats() {
     return this.admin.stats();
   }
+
+  @Get('writing')
+  writing() {
+    return this.admin.writing();
+  }
 }

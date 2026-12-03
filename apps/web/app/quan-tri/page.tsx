@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { api, type AdminFeedback, type AdminPayments, type AdminStats, type AdminVisitors } from '@/lib/api';
+import { api, type AdminFeedback, type AdminPayments, type AdminStats, type AdminVisitors, type AdminWriting } from '@/lib/api';
 import { useAuth } from '@/lib/useAuth';
 
 /**
@@ -74,6 +74,8 @@ export default function AdminPage() {
           <Stat label="Lượt chấm điểm" value={stats.week.ratings} />
         </div>
       </section>
+
+      <Writing />
 
       <section className="flex flex-col gap-3">
         <h2 className="text-[14px] font-medium">Đăng ký gần đây</h2>
@@ -150,6 +152,97 @@ function Visitors() {
         Mỗi người tính một lần. Khách chưa đăng nhập đếm theo trình duyệt, từ ngày 2/12/2026.
       </p>
     </section>
+  );
+}
+
+/** Who is writing stories or branching off someone's. Never the text itself. */
+function Writing() {
+  const [data, setData] = useState<AdminWriting | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    api.adminWriting().then(setData, () => setFailed(true));
+  }, []);
+
+  if (failed) return <p className="text-[13px] text-[var(--color-son)]">Không tải được phần truyện người dùng viết.</p>;
+  if (!data) return null;
+
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-[14px] font-medium">Người dùng viết truyện và rẽ nhánh</h2>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Stat label="Truyện đã tạo" value={data.stories} note={`+${data.newStories} trong 7 ngày · ${data.published} đã đăng`} />
+        <Stat label="Người đã viết chương" value={data.writers} />
+        <Stat label="Chương đã viết" value={data.chapters} note={`+${data.newChapters} trong 7 ngày`} />
+        <Stat label="Nhánh rẽ" value={data.forks} note={`+${data.newForks} trong 7 ngày`} />
+      </div>
+
+      <h3 className="text-[13px] font-medium">Truyện mới cập nhật</h3>
+      {data.recent.length === 0 ? (
+        <p className="text-[13px] text-[var(--color-muted)]">Chưa ai tạo truyện.</p>
+      ) : (
+        <ul className="card max-h-[420px] divide-y divide-[var(--color-line)] overflow-y-auto">
+          {data.recent.map((s) => (
+            <WritingRow key={s.id} title={s.title} href={s.visible ? `/doc/${s.id}` : null} owner={s.owner} at={s.updatedAt}>
+              {s.contributionCount === 0
+                ? 'Chưa có chương'
+                : `${s.contributionCount} chương · ${s.wordCount.toLocaleString('vi-VN')} chữ`}
+            </WritingRow>
+          ))}
+        </ul>
+      )}
+
+      <h3 className="text-[13px] font-medium">Nhánh rẽ mới</h3>
+      {data.recentForks.length === 0 ? (
+        <p className="text-[13px] text-[var(--color-muted)]">Chưa ai rẽ nhánh.</p>
+      ) : (
+        <ul className="card max-h-[420px] divide-y divide-[var(--color-line)] overflow-y-auto">
+          {data.recentForks.map((b) => (
+            <WritingRow
+              key={b.id}
+              title={`${b.name}, từ truyện ${b.story.title}`}
+              href={b.visible ? `/doc/${b.story.id}/${(b.forkedAtDepth ?? 0) + 2}?branch=${b.id}` : null}
+              owner={b.owner}
+              at={b.createdAt}
+            >
+              {`Rẽ sau chương ${(b.forkedAtDepth ?? 0) + 1} · ${b.chapters} chương`}
+            </WritingRow>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/** One story or branch. A private one is named but not linked. */
+function WritingRow({
+  title,
+  href,
+  owner,
+  at,
+  children,
+}: {
+  title: string;
+  href: string | null;
+  owner: { handle: string; displayName: string };
+  at: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <li className="flex flex-col gap-0.5 px-4 py-2.5 text-[13px]">
+      <div className="flex items-baseline justify-between gap-3">
+        {href ? (
+          <a href={href} className="min-w-0 truncate font-medium hover:underline">{title}</a>
+        ) : (
+          <span className="min-w-0 truncate font-medium">{title}</span>
+        )}
+        <time className="flex-none tabular-nums text-[var(--color-muted)]" dateTime={at}>
+          {new Date(at).toLocaleDateString('vi-VN')}
+        </time>
+      </div>
+      <p className="break-words text-[12px] text-[var(--color-muted)]">
+        {owner.displayName} @{owner.handle} · {children}{!href && ' · Riêng tư'}
+      </p>
+    </li>
   );
 }
 

@@ -1,9 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Role } from '@prisma/client';
+import { Prisma, Role, Visibility } from '@prisma/client';
 import { CurrentUserService } from '../auth/current-user.service';
 import { PrismaService } from '../prisma/prisma.service';
 
 const DAY = 86_400_000;
+/** Rows per list on the writing section. */
+const LATEST = 30;
 
 /** A person, not the owner and not a seeded account. */
 const REAL = { role: { not: Role.ADMIN }, NOT: { email: { endsWith: '.local' } } };
@@ -28,10 +30,81 @@ export class AdminService {
     private readonly currentUser: CurrentUserService,
   ) {}
 
-  async stats() {
+  private async assertAdmin(): Promise<void> {
     const me = await this.currentUser.current();
     // 404, not 403: the page should not announce that it exists.
     if (me.role !== Role.ADMIN) throw new NotFoundException();
+  }
+
+  /**
+   * Who is writing: the stories people started, the chapters in them, and the
+   * branches they made. Titles, names and counts only, never the text.
+   * Imported works (`textSource`) are not somebody writing.
+   */
+  async writing() {
+    await this.assertAdmin();
+    const week = new Date(Date.now() - 7 * DAY);
+    const storyWhere = { owner: REAL, textSource: { equals: Prisma.DbNull } };
+    const forkWhere = { owner: REAL, forkedFromBranchId: { not: null }, contributions: { some: {} } };
+    const author = { select: { handle: true, displayName: true } };
+
+    const [stories, newStories, published, forks, newForks, [chapters], recent, recentForks] = await Promise.all([
+      this.prisma.story.count({ where: storyWhere }),
+      this.prisma.story.count({ where: { ...storyWhere, createdAt: { gt: week } } }),
+      this.prisma.story.count({ where: { ...storyWhere, visibility: { not: Visibility.PRIVATE } } }),
+      this.prisma.branch.count({ where: forkWhere }),
+      this.prisma.branch.count({ where: { ...forkWhere, createdAt: { gt: week } } }),
+      // A revision copies every chapter of the story it revises. The same
+      // depth of the same story (or fork) is one chapter, dated from its first.
+      this.prisma.$queryRaw<{ all: number; week: number; writers: number }[]>`
+        SELECT COUNT(*)::int AS all, COUNT(*) FILTER (WHERE first > ${week})::int AS week,
+               COUNT(DISTINCT "authorId")::int AS writers
+        FROM (
+          SELECT c."authorId", MIN(c."createdAt") AS first
+          FROM contributions c
+          JOIN branches b ON b.id = c."branchId"
+          JOIN stories s ON s.id = b."storyId"
+          JOIN users u ON u.id = c."authorId"
+          WHERE u.role <> 'ADMIN' AND u.email NOT LIKE '%.local'
+            AND (s."textSource" IS NULL OR b."forkedFromBranchId" IS NOT NULL)
+          GROUP BY c."authorId", s.id, CASE WHEN b."forkedFromBranchId" IS NULL THEN s.id ELSE b.id END, c.depth
+        ) k`,
+      this.prisma.story.findMany({
+        where: storyWhere,
+        orderBy: { updatedAt: 'desc' },
+        take: LATEST,
+        select: {
+          id: true, title: true, visibility: true, contributionCount: true, wordCount: true,
+          createdAt: true, updatedAt: true, owner: author,
+        },
+      }),
+      this.prisma.branch.findMany({
+        where: forkWhere,
+        orderBy: { createdAt: 'desc' },
+        take: LATEST,
+        select: {
+          id: true, name: true, forkedAtDepth: true, isDraft: true, createdAt: true, owner: author,
+          _count: { select: { contributions: true } },
+          story: { select: { id: true, title: true, visibility: true } },
+        },
+      }),
+    ]);
+
+    return {
+      stories, newStories, published, forks, newForks,
+      chapters: chapters.all, newChapters: chapters.week, writers: chapters.writers,
+      recent: recent.map(({ visibility, ...s }) => ({ ...s, visible: visibility !== Visibility.PRIVATE })),
+      recentForks: recentForks.map(({ _count, story, isDraft, ...b }) => ({
+        ...b,
+        chapters: _count.contributions,
+        story: { id: story.id, title: story.title },
+        visible: !isDraft && story.visibility !== Visibility.PRIVATE,
+      })),
+    };
+  }
+
+  async stats() {
+    await this.assertAdmin();
 
     const now = Date.now();
     const since = (days: number) => new Date(now - days * DAY);
