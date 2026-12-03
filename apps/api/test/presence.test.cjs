@@ -39,23 +39,40 @@ function world(adminEmail = 'owner@x.vn') {
 
 test('a person beating all day is one online and one write', async () => {
   const w = world();
-  for (let i = 0; i < 5; i++) assert.deepEqual(await w.svc.beat(uuid(1), 'ip'), { online: 1 });
-  assert.equal((await w.svc.beat(uuid(2), 'ip')).online, 2);
+  for (let i = 0; i < 5; i++) {
+    await w.svc.beat(uuid(1), 'ip');
+    assert.equal(w.z.size, 1);
+  }
+  await w.svc.beat(uuid(2), 'ip');
+  assert.equal(w.z.size, 2);
   assert.equal(w.writes, 2);
+});
+
+test('only admins receive the real online count', async () => {
+  const w = world();
+  assert.deepEqual(await w.svc.beat(uuid(1), 'ip'), { online: null });
+  w.me = { id: uuid(9), role: 'USER' };
+  assert.deepEqual(await w.svc.beat(uuid(2), 'ip'), { online: null });
+  w.me = { id: uuid(10), role: 'ADMIN' };
+  assert.deepEqual(await w.svc.beat(uuid(3), 'ip'), { online: 3 });
+  w.me = null;
+  assert.deepEqual(await w.svc.beat(uuid(1), 'ip'), { online: null });
 });
 
 test('silence takes a person offline', async () => {
   const w = world();
   await w.svc.beat(uuid(1), 'ip');
   w.z.set(`a:${uuid(1)}`, Date.now() - 15 * 60_000 - 1000);
-  assert.equal((await w.svc.beat(uuid(2), 'ip')).online, 1);
+  await w.svc.beat(uuid(2), 'ip');
+  assert.equal(w.z.size, 1);
 });
 
 test('signing in moves a guest to the account, and back out does not count them again', async () => {
   const w = world();
   await w.svc.beat(uuid(1), 'ip');
   w.me = { id: uuid(9) };
-  assert.equal((await w.svc.beat(uuid(1), 'ip')).online, 1);
+  await w.svc.beat(uuid(1), 'ip');
+  assert.equal(w.z.size, 1);
   assert.equal(w.rows.get(`ANON:${uuid(1)}`).claimed, true);
   assert.ok(w.rows.get(`USER:${uuid(9)}`));
   w.me = null;
@@ -67,13 +84,15 @@ test('one account on two devices is one person', async () => {
   const w = world();
   w.me = { id: uuid(9) };
   await w.svc.beat(uuid(1), 'ip');
-  assert.equal((await w.svc.beat(uuid(2), 'ip')).online, 1);
+  await w.svc.beat(uuid(2), 'ip');
+  assert.equal(w.z.size, 1);
 });
 
 test('one network cannot inflate the count, and bots are not people', async () => {
   const w = world();
   for (let i = 0; i < 330; i++) await w.svc.beat(uuid(i), 'ip');
-  assert.equal((await w.svc.beat(uuid(1), 'ip')).online, 300);
+  await w.svc.beat(uuid(1), 'ip');
+  assert.equal(w.z.size, 300);
   assert.equal(w.rows.size, 300);
   await w.svc.beat(uuid(500), 'ip2', 'Googlebot/2.1');
   assert.equal(w.rows.size, 300);

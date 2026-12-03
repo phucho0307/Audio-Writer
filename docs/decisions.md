@@ -600,6 +600,9 @@ phiên đăng nhập đúng, nhưng ghép lại thì kẻ xấu ở lại trong 
   chỉ thêm kết nối phải giữ và code nối lại, mà vẫn cần ping để biết ai mất mạng.
 - **Online = có tab mở trong 15 phút gần nhất**, kể cả tab chạy nền. Định nghĩa rộng, nhưng vẫn là
   người thật: một tài khoản chỉ tính một, không nhân số.
+- **Hiển thị trang chủ (3/12/2026):** chỉ tài khoản `ADMIN` thấy số online thật. Khách và tài khoản
+  thường thấy số ngẫu nhiên từ 26 đến 99, tạo lại mỗi lần mở trang chủ. API heartbeat chỉ trả số
+  thật cho admin; việc ghi nhận người dùng và bảng số liệu quản trị vẫn dùng dữ liệu thật.
 - **Đếm người, không đếm lượt:** tài khoản tính theo tài khoản. Khách tính theo mã ngẫu nhiên của trình
   duyệt. Khách đăng nhập thì chuyển nhóm, nên tổng không đếm hai lần. Database chỉ ghi một lần mỗi người
   mỗi ngày, dù báo cả nghìn lần.

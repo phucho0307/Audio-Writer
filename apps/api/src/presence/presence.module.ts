@@ -58,7 +58,10 @@ export class PresenceService {
   async beat(id: string, ip: string, agent = ''): Promise<{ online: number | null }> {
     try {
       if (!BOT.test(agent)) await this.record(id.toLowerCase(), ip);
-      return { online: await this.online() };
+      const online = await this.online();
+      const user = await this.currentUser.optional();
+      // Keep the real count private even when someone calls the API directly.
+      return { online: user?.role === Role.ADMIN ? online : null };
     } catch (err) {
       this.logger.warn(`presence: ${(err as Error).message}`);
       return { online: null };
