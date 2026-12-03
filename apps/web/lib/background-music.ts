@@ -3,11 +3,10 @@
 import { useEffect, useState } from 'react';
 
 /**
- * Music under the narration: on by default with "Bóng lá rơi". It has a slider
- * of its own and also follows the voice's: turning the voice down turns the
- * music down with it, while the music slider leaves the voice alone. The listener can pick another track or
- * switch the music off; switching it off keeps the chosen track for when it
- * comes back on.
+ * Music under the narration: on by default with "Bóng lá rơi". Its level is
+ * fixed and follows the voice's: turning the voice down turns the music down
+ * with it. The listener can pick another track or switch the music off;
+ * switching it off keeps the chosen track for when it comes back on.
  *
  * The site owner's own tracks, stored on R2 (`background-music/`). Listed here
  * rather than fetched, so the picker shows at once and costs no request.
@@ -39,9 +38,6 @@ export const TRACKS: MusicTrack[] = [
 ];
 
 const TRACK_KEY = 'aw-music';
-/** The music slider, 0..1 of MUSIC_CEILING. A new key: the old one
- * (`aw-music-volume`) held absolute levels on a different scale. */
-const LEVEL_KEY = 'aw-music-level';
 /** Where the chapter player keeps the voice level. */
 const VOICE_KEY = 'aw-volume';
 /** '0' when the listener has switched music off. Absent means on. */
@@ -49,12 +45,16 @@ const ON_KEY = 'aw-music-on';
 /** What plays until the listener picks something else. */
 export const DEFAULT_TRACK_ID = 'zWbpgD8m4RM'; // Bóng lá rơi
 const EVENT = 'aw-music-change';
-/**
- * Under a voice, music wants to be heard, not listened to. Both sliders read
- * 100% by default, but music at "100%" plays at 15% of full level while
- * the voice plays at full. The listener never sees this number.
- */
+/** Under a voice, music wants to be heard, not listened to: 15% of full level. */
 export const MUSIC_CEILING = 0.15;
+
+/**
+ * The same track already turned down to MUSIC_CEILING, for iPhone, which
+ * ignores a page's volume. Made by apps/api/scripts/quiet-music.ts: run it
+ * after adding a track or changing the level.
+ */
+export const quietUrl = (t: MusicTrack): string =>
+  `${new URL(t.url).origin}/background-music/quiet-15/${t.id}.m4a`;
 
 export interface MusicChoice {
   /** What is playing: the chosen track while music is on, otherwise null. */
@@ -62,9 +62,7 @@ export interface MusicChoice {
   /** The chosen track, kept while music is off. */
   chosen: MusicTrack;
   on: boolean;
-  /** The music slider as the listener sees it, 0..1. */
-  level: number;
-  /** What the music element is actually set to: ceiling x music slider x voice. */
+  /** What the music element is actually set to: ceiling x voice. */
   output: number;
 }
 
@@ -87,17 +85,14 @@ function storedVoice(): number {
 
 function read(): MusicChoice {
   let id: string | null = null;
-  let level = 1;
   let on = true;
   try {
     id = localStorage.getItem(TRACK_KEY);
     on = localStorage.getItem(ON_KEY) !== '0';
-    const kept = Number(localStorage.getItem(LEVEL_KEY) ?? NaN);
-    if (kept >= 0 && kept <= 1) level = kept;
   } catch {}
   const chosen = TRACKS.find((t) => t.id === id) ?? fallback();
   const voice = voiceLevel ?? storedVoice();
-  return { track: on && chosen ? chosen : null, chosen, on, level, output: MUSIC_CEILING * level * voice };
+  return { track: on && chosen ? chosen : null, chosen, on, output: MUSIC_CEILING * voice };
 }
 
 function write(key: string, value: string | null) {
@@ -117,14 +112,9 @@ export function setMusicOn(on: boolean): void {
   write(ON_KEY, on ? null : '0');
 }
 
-export function chooseMusicLevel(level: number): void {
-  write(LEVEL_KEY, String(Math.max(0, Math.min(1, level))));
-}
-
 /**
  * The chapter player reports its voice level here, so the music turns down
- * with the voice: voice at 80% puts music at 80% of its own setting. It does
- * not move the music slider, and the music slider never moves the voice.
+ * with the voice: voice at 80% puts music at 80% of its level.
  */
 export function followVoice(level: number): void {
   const v = Math.max(0, Math.min(1, level));
@@ -135,7 +125,7 @@ export function followVoice(level: number): void {
 
 /** The current choice, kept in step across every component and tab that shows it. */
 export function useMusicChoice(): MusicChoice {
-  const [choice, setChoice] = useState<MusicChoice>(() => ({ track: null, chosen: fallback(), on: true, level: 1, output: MUSIC_CEILING }));
+  const [choice, setChoice] = useState<MusicChoice>(() => ({ track: null, chosen: fallback(), on: true, output: MUSIC_CEILING }));
   useEffect(() => {
     const sync = () => setChoice(read());
     sync();

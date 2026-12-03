@@ -37,7 +37,7 @@ export const metadata: Metadata = {
  * Night is the default, whatever the system says: the site is built for
  * reading and listening in the dark. Day is there for whoever picks it.
  */
-const THEME_BOOT = `(function(){try{var d=document.documentElement;var t=localStorage.getItem('aw-theme');d.setAttribute('data-theme',t==='light'?'light':'dark');var m=localStorage.getItem('aw-motion');if(m==='full'||m==='calm')d.setAttribute('data-motion',m)}catch(e){document.documentElement.setAttribute('data-theme','dark')}})()`;
+const THEME_BOOT = `(function(){try{var d=document.documentElement;var t=localStorage.getItem('aw-theme');d.setAttribute('data-theme',t==='light'?'light':'dark');var m=localStorage.getItem('aw-motion');var n=navigator,c=n.connection,a=/iP(hone|ad|od)|Mac/.test(n.platform||n.userAgent);if(localStorage.getItem('aw-weak')==='1'||n.deviceMemory<=4||(!a&&n.hardwareConcurrency<=4)||(c&&c.saveData))d.setAttribute('data-weak','');if(m==='full'||m==='calm')d.setAttribute('data-motion',m);else if(d.hasAttribute('data-weak'))d.setAttribute('data-motion','calm')}catch(e){document.documentElement.setAttribute('data-theme','dark')}})()`;
 
 export default function RootLayout({
   children,

@@ -260,7 +260,7 @@ function MyBranches({ branches }: { branches: MyBranch[] }) {
                 </Link>
                 <span className="truncate text-[12.5px] text-[var(--color-muted)]">
                   từ <span className="text-[var(--color-ink)]">{b.story.title}</span> của{' '}
-                  <AuthorByline storyId={b.story.id} handle={storyAuthorHandle(b.story)} />
+                  <AuthorByline source={b.story.textSource} handle={storyAuthorHandle(b.story)} />
                 </span>
                 <span className="text-[11.5px] text-[var(--color-faint)]">
                   rẽ sau chương {from} · {b._count.contributions} chương của bạn

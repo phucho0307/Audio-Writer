@@ -94,10 +94,13 @@ export default function Waveform({
       ctx.globalAlpha = 1;
     };
 
+    let drawn = 0;
     const still = calm();
     const loop = (t: number) => {
       raf = requestAnimationFrame(loop);
-      if (!visible || document.hidden) return;
+      // Thirty frames a second is plenty for this.
+      if (!visible || document.hidden || t - drawn < 30) return;
+      drawn = t;
       draw(t);
     };
 

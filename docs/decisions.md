@@ -619,6 +619,18 @@ phiên đăng nhập đúng, nhưng ghép lại thì kẻ xấu ở lại trong 
   Giờ hết giữa hai chương vẫn dừng đúng; trước đó bị bỏ qua.
 - **Chưa chắc:** mới thử bằng trình duyệt giả lập, chưa thử trên iPhone thật đang khoá.
 
+## 11k. Nhẹ cho máy yếu (3/12/2026)
+
+- **Đo trước khi sửa:** ảnh đã lazy load sẵn. Nặng là do danh sách truyện gắn trong code (1,2 MB), Khám phá tải cả
+  1.115 truyện, và thư viện 3D chỉ để vẽ sương mù.
+- **Khám phá lọc trên server:** route `/du-lieu/kham-pha` của Next trả 24 truyện một lần. Đặt ở web chứ không ở API
+  vì danh sách, tên tác giả và điểm đánh giá đang nằm ở web. Giữ bản sao 60 giây, giới hạn 120 lần/phút mỗi mạng.
+- **Tên tác giả** lấy từ `story.textSource`. Đã so 1.055 truyện với danh sách cũ: khớp hết.
+- **Sương mù** viết thẳng bằng WebGL, bỏ three.js. Vẽ dưới 15 hình/giây thì tự tắt và nhớ cho lần sau.
+- **Nhạc nền** cố định 15%, theo giọng đọc. iPhone phát bản đã làm nhỏ sẵn trên R2, không giải nén vào bộ nhớ nữa.
+- **Kết quả (Chrome, CPU chậm 4 lần, 4 lượt mỗi bản, trung vị):** code trang chương 619 → 246 KB. Nội dung chính
+  của Khám phá 14,2 → 6,1 giây, trang chương 8,0 → 6,0 giây. Trang chủ chưa thấy nhanh hơn.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.

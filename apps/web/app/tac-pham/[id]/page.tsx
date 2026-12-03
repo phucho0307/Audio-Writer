@@ -4,7 +4,8 @@ import { notFound, redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { DISCOVERED_WORKS, FAMOUS_WORKS, famousAuthor } from '@/lib/famous-catalog';
 import { NATIVE_WORKS } from '@/lib/native-catalog';
-import FamousWorkCard from '@/app/kham-pha/FamousWorkCard';
+import ShelfCard from '@/app/kham-pha/ShelfCard';
+import { famousCard } from '@/lib/shelf-server';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -73,7 +74,7 @@ export default async function FamousWorkPage({ params }: Props) {
           <h2 className="label">Cùng tác giả</h2>
           <Link href={`/kham-pha?tacgia=${author.id}`} className="text-[12px] text-[var(--color-accent)]">Xem tất cả →</Link>
         </div>
-        <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">{related.map((item) => <FamousWorkCard key={item.id} work={item} />)}</div>
+        <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">{related.map((item) => { const { id: key, author, forks, ...props } = famousCard(item); return <ShelfCard key={key} {...props} author={author.name} />; })}</div>
       </section>}
     </main>
   );

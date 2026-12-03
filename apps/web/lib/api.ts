@@ -177,6 +177,7 @@ export type MyBranch = {
     title: string;
     coverUrl: string | null;
     genres: string[];
+    textSource?: TextSource | null;
     owner: { handle: string; displayName: string };
   };
 };

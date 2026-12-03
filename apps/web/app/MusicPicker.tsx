@@ -1,17 +1,16 @@
 'use client';
 
-import { chooseMusicLevel, chooseTrack, setMusicOn, TRACKS, useMusicChoice } from '@/lib/background-music';
+import { chooseTrack, setMusicOn, TRACKS, useMusicChoice } from '@/lib/background-music';
 
 /**
- * Music under the voice, in the player's settings: a switch, the track, and
- * its level. On by default; the switch is how a listener who wants only the
+ * Music under the voice, in the player's settings: a switch and the
+ * track; the level follows the voice. On by default; the switch is how a listener who wants only the
  * voice turns it off, and the track they had stays selected for later.
  * A list rather than chips for the track: there are too many to lay out.
  */
 export default function MusicPicker() {
-  const { chosen, on, level } = useMusicChoice();
+  const { chosen, on } = useMusicChoice();
   if (!TRACKS.length) return null;
-  const pct = Math.round(level * 100);
 
   return (
     <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 text-[12.5px] text-[var(--color-muted)]">
@@ -62,24 +61,6 @@ export default function MusicPicker() {
           </option>
         ))}
       </select>
-
-      {on && (
-        <span className="flex flex-1 items-center gap-2">
-          <input
-            type="range"
-            min={0}
-            max={1}
-            step={0.05}
-            value={level}
-            aria-label="Âm lượng nhạc nền"
-            aria-valuetext={`${pct}%`}
-            onChange={(e) => chooseMusicLevel(Number(e.target.value))}
-            className="scrub w-full max-w-[160px]"
-            style={{ ['--pct' as string]: `${pct}%` }}
-          />
-          <span className="w-[4ch] text-right tabular-nums">{pct}%</span>
-        </span>
-      )}
     </div>
   );
 }

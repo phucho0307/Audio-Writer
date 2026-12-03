@@ -1,5 +1,4 @@
 import type { Story } from './api';
-import { nativeStory } from './native-catalog';
 
 /**
  * Today's recommended story: one of the stories written on Nhịp Bút, a
@@ -15,7 +14,7 @@ import { nativeStory } from './native-catalog';
  */
 export function dailyPick(stories: Story[], opened: (id: string) => boolean = () => false): Story | null {
   const pool = stories
-    .filter((s) => !s.textSource && !nativeStory(s.id) && s.coverUrl && s.contributionCount >= 5)
+    .filter((s) => !s.textSource && s.coverUrl && s.contributionCount >= 5)
     .sort((a, b) => (a.id < b.id ? -1 : 1));
   if (!pool.length) return null;
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());

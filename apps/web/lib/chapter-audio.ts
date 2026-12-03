@@ -1,7 +1,7 @@
 'use client';
 
 import { setNarrating } from './ambience';
-import { wavAt } from './quiet-music';
+import { silentWav } from './silence';
 
 /**
  * The one audio element that reads chapters, kept across page changes.
@@ -79,7 +79,7 @@ export function start(url: string, rate: number): void {
 export function hold(): void {
   const a = chapterAudio();
   if (holding) return;
-  silence ??= URL.createObjectURL(wavAt(new Int16Array(22_050 * 5), 0));
+  silence ??= URL.createObjectURL(silentWav(5));
   holding = true;
   src = silence;
   setNarrating(AMBIENCE, false, true);

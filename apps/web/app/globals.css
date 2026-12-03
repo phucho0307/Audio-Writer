@@ -839,3 +839,13 @@ body {
     backdrop-filter: none !important;
   }
 }
+
+/* A machine that struggles (see weak() in lib/motion.ts): no grain, no frosted
+   glass, unless effects were switched back on by hand. */
+:root[data-weak]:not([data-motion='full']) .grain {
+  display: none;
+}
+:root[data-weak]:not([data-motion='full']) :is(.backdrop-blur-sm, .backdrop-blur-md, .backdrop-blur-xl) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}

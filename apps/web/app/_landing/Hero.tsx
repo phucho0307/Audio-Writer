@@ -65,6 +65,7 @@ export default function Hero({ stories, totals }: { stories: Story[]; totals?: H
       // rigid block.
       cards.forEach((c, i) => {
         gsap.to(c, {
+          scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', toggleActions: 'play pause resume pause' },
           yPercent: i % 2 ? -4 : 4,
           duration: 2.6 + i * 0.45,
           ease: 'sine.inOut',

@@ -12,7 +12,7 @@ import { saveProgress, progressOf } from '@/lib/progress';
 import ReaderSettings from './ReaderSettings';
 import RichText from '@/app/RichText';
 import { docOf } from '@/lib/prose';
-import { chapterAuthorHandle } from '@/lib/chapter-author';
+import { chapterAuthorHandle, chapterSource } from '@/lib/chapter-author';
 import AuthorByline from '@/app/AuthorByline';
 import TextAttribution from '@/app/TextAttribution';
 import { BranchBanner, BranchLink, forksAt } from '../../Branches';
@@ -276,7 +276,7 @@ export default function Reader({
             {(authorHandle || story.textSource) && (
               <>
                 <span aria-hidden>·</span>
-                <AuthorByline branchId={chapter.branchId} handle={authorHandle} />
+                <AuthorByline source={chapterSource(story, chapter.branchId)} handle={authorHandle} />
               </>
             )}
           </p>

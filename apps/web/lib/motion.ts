@@ -59,7 +59,32 @@ export function motionPref(): MotionPref {
  */
 export function calm(): boolean {
   if (typeof window === 'undefined') return true;
-  return motionPref() === 'calm';
+  const pref = motionPref();
+  return pref === 'calm' || (pref === 'system' && weak());
+}
+
+/**
+ * A machine that struggles: little memory, few cores, data saver on, or one
+ * already caught drawing the fog too slowly (`markWeak`). It starts still; the
+ * header toggle turns effects on and that answer wins. Apple devices report
+ * made-up core counts, so there only the last test counts.
+ * The same test runs before first paint in app/layout.tsx.
+ */
+function weak(): boolean {
+  return document.documentElement.hasAttribute('data-weak');
+}
+
+const WEAK_KEY = 'aw-weak';
+
+/** Found out by drawing: too slow. Remembered for this browser. */
+export function markWeak(): void {
+  try {
+    localStorage.setItem(WEAK_KEY, '1');
+  } catch {}
+  const root = document.documentElement;
+  root.setAttribute('data-weak', '');
+  if (motionPref() === 'system') root.setAttribute('data-motion', 'calm');
+  window.dispatchEvent(new Event(MOTION_EVENT));
 }
 
 /**

@@ -1,9 +1,8 @@
 'use client';
 
 import { thumbUrl } from '@/lib/thumb';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { api, type Story } from '@/lib/api';
 import Reveal from '../Reveal';
 import AiFinder from './AiFinder';
 import ContinueShelf from './ContinueShelf';
@@ -11,29 +10,19 @@ import ListeningPerks from './ListeningPerks';
 import SpiritText from '../SpiritText';
 import Tilt, { Sheen } from '../Tilt';
 import RatingBadge from '../Rating';
-import { storyRating } from '@/lib/ratings';
-import { storyAuthorHandle } from '@/lib/chapter-author';
 import { calm, gsap, lowPower, useGSAP } from '@/lib/motion';
 import AuthorByline from '@/app/AuthorByline';
-import { nativeStory } from '@/lib/native-catalog';
-import FamousWorkCard from './FamousWorkCard';
-import ChineseWorkCard from './ChineseWorkCard';
+import Handle from '@/app/Handle';
 import ShelfCard from './ShelfCard';
-import { CHINESE_SHELF_NAME, CHINESE_WORKS, matchesChineseSearch, type ChineseWork } from '@/lib/chinese-catalog';
-import { FAMOUS_AUTHORS, FAMOUS_WORKS, foldSearch, matchesCatalogSearch, type FamousWork } from '@/lib/famous-catalog';
+import type { Shelf, ShelfFeature, ShelfItem, ShelfPage, SortBy } from '@/lib/shelf';
 import { BRAND } from '@/lib/brand';
 
-type Shelf = 'all' | 'library' | 'famous' | 'chinese';
-type SortBy = 'popular' | 'latest' | 'liked';
-
-/**
- * The story that leads Khám phá, chosen by hand. When it is not on the shelf
- * (unpublished, or the id is cleared) the most-listened story leads instead.
- * The label says which it is: a hand-picked story is never called the most
- * listened.
- */
-const PINNED_FEATURE = '883e085f-9658-4276-94f5-d6b564649904'; // Căn Hộ 704
 type SearchMode = 'plain' | 'ai';
+
+/** Same name as the collection in chinese-catalog.json. */
+const CHINESE_SHELF_NAME = 'Truyện Trung · Drama & Trùng sinh';
+/** Wait for a pause in typing before asking. */
+const TYPING_MS = 250;
 
 const SORTS: { id: SortBy; label: string }[] = [
   { id: 'popular', label: 'Phổ biến nhất' },
@@ -41,26 +30,12 @@ const SORTS: { id: SortBy; label: string }[] = [
   { id: 'liked', label: 'Được thích nhất' },
 ];
 
-/** The numbers a sort reads. Catalogue works sort by the story they are read as. */
-function sortKey(story: Story | undefined, by: SortBy): number {
-  if (!story) return -1;
-  if (by === 'popular') return story.viewCount;
-  if (by === 'latest') return Date.parse(story.createdAt ?? story.updatedAt) || 0;
-  // The score the card shows, so the order matches the stars on screen;
-  // the count breaks ties, so 4.8 from 300 readers leads 4.8 from 6.
-  const r = storyRating(story);
-  return r ? r.score * 1e6 + r.count : 0;
+async function fetchShelf(params: URLSearchParams, signal: AbortSignal): Promise<ShelfPage> {
+  const res = await fetch(`/du-lieu/kham-pha?${params}`, { signal });
+  const body = await res.json().catch(() => null);
+  if (!res.ok || !body) throw new Error(body?.message ?? 'Chưa tải được truyện. Thử lại sau ít phút.');
+  return body as ShelfPage;
 }
-
-/**
- * Written here - by the AI or by people on the site - rather than imported.
- * Imported texts (the Chinese shelf, famous authors) carry a `textSource`
- * and have their own shelves, so "Truyện trên Nhịp Bút" leaves them out.
- */
-function isOwnStory(story: Story): boolean {
-  return !story.textSource && !nativeStory(story.id);
-}
-type ShelfEntry = { kind: 'story'; story: Story } | { kind: 'famous'; work: FamousWork } | { kind: 'chinese'; work: ChineseWork };
 
 /**
  * The library.
@@ -71,14 +46,24 @@ type ShelfEntry = { kind: 'story'; story: Story } | { kind: 'famous'; work: Famo
  * thumbnail it was only a second button competing with the first.
  */
 export default function Explore() {
-  const [stories, setStories] = useState<Story[] | null>(null);
+  /** The filters' first page: its cards' totals, genres and lead story. */
+  const [head, setHead] = useState<ShelfPage | null>(null);
+  const [items, setItems] = useState<ShelfItem[]>([]);
+  const [more, setMore] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   /** Lower-cased genre keys; a work must carry every one of them. */
   const [picked, setPicked] = useState<string[]>([]);
   const [shelf, setShelf] = useState<Shelf>('all');
   const [authorId, setAuthorId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
-  const [page, setPage] = useState(1);
+  const [typed, setTyped] = useState('');
+  /** Nothing is asked until the address has been read. */
+  const [ready, setReady] = useState(false);
+  const page = useRef(1);
+  /** Dropped when the filters change, so a late answer is ignored. */
+  const asking = useRef<AbortController | null>(null);
   const [sortBy, setSortBy] = useState<SortBy>('popular');
   const [mode, setMode] = useState<SearchMode>('plain');
 
@@ -89,17 +74,90 @@ export default function Explore() {
     if (search.get('tim') === 'ai') setMode('ai');
     if (search.get('ke') === 'truyen-trung') {
       setShelf('chinese');
-    } else if (requested && FAMOUS_AUTHORS.some((author) => author.id === requested)) {
+    } else if (requested) {
       setShelf('famous');
       setAuthorId(requested);
     }
-    api
-      .listStories()
-      .then((all) => setStories(all.filter((s) => s.contributionCount > 0)))
-      .catch((e: Error) => setError(e.message));
+    setReady(true);
   }, []);
 
-  useEffect(() => setPage(1), [shelf, authorId, picked, query, sortBy]);
+  useEffect(() => {
+    const t = setTimeout(() => setQuery(typed), typed ? TYPING_MS : 0);
+    return () => clearTimeout(t);
+  }, [typed]);
+
+  const params = useCallback(
+    (n: number) => {
+      const p = new URLSearchParams({ ke: shelf, sap: sortBy, trang: String(n) });
+      if (authorId) p.set('tacgia', authorId);
+      if (query.trim()) p.set('tim', query.trim());
+      for (const g of picked) p.append('loai', g);
+      return p;
+    },
+    [shelf, sortBy, authorId, query, picked],
+  );
+
+  useEffect(() => {
+    if (!ready) return;
+    const ask = new AbortController();
+    asking.current = ask;
+    page.current = 1;
+    setLoading(true);
+    setLoadingMore(false);
+    fetchShelf(params(1), ask.signal)
+      .then((first) => {
+        setError(null);
+        setHead(first);
+        setItems(first.items);
+        setMore(first.more);
+        setLoading(false);
+        // An old link to an author who is no longer here.
+        if (authorId && !first.author) {
+          setAuthorId(null);
+          setShelf('all');
+        }
+      })
+      .catch((e: Error) => {
+        if (ask.signal.aborted) return;
+        setError(e.message);
+        setLoading(false);
+      });
+    return () => ask.abort();
+  }, [ready, params, authorId]);
+
+  const loadMore = useCallback(() => {
+    const ask = asking.current;
+    if (!ask || ask.signal.aborted) return;
+    setLoadingMore(true);
+    fetchShelf(params(page.current + 1), ask.signal)
+      .then((next) => {
+        page.current += 1;
+        // The shelf may have moved on between pages; no card twice.
+        setItems((cur) => {
+          const have = new Set(cur.map((i) => i.id));
+          return [...cur, ...next.items.filter((i) => !have.has(i.id))];
+        });
+        setMore(next.more);
+        setLoadingMore(false);
+      })
+      .catch((e: Error) => {
+        if (ask.signal.aborted) return;
+        setError(e.message);
+        // The button is there to try again; scrolling does not keep asking.
+        setMore(false);
+        setLoadingMore(false);
+      });
+  }, [params]);
+
+  // The next 24 as the end of the grid comes near.
+  const end = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = end.current;
+    if (!el || !more || loading || loadingMore) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && loadMore(), { rootMargin: '600px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [more, loading, loadingMore, loadMore, items.length]);
 
   function chooseShelf(next: Shelf) {
     setShelf(next);
@@ -123,89 +181,15 @@ export default function Explore() {
     window.history.replaceState(null, '', url);
   }
 
-  const publicStories = new Map((stories ?? []).map((story) => [story.id, story]));
-  const publicIds = new Set(publicStories.keys());
-  const availableFamous = FAMOUS_WORKS.filter((work) => !work.nativeStoryId || publicIds.has(work.nativeStoryId))
-    .map((work) => work.nativeStoryId ? { ...work, coverUrl: publicStories.get(work.nativeStoryId)!.coverUrl } : work);
-  const availableAuthors = FAMOUS_AUTHORS.filter((author) => availableFamous.some((work) => work.authorId === author.id));
-  const availableChinese = CHINESE_WORKS.filter((work) => publicIds.has(work.nativeStoryId))
-    .map((work) => ({ ...work, coverUrl: publicStories.get(work.nativeStoryId)!.coverUrl }));
-  const searchWords = foldSearch(query).split(/\s+/).filter(Boolean);
-  const matchingStories = shelf === 'famous' || shelf === 'chinese' ? [] : (stories ?? []).filter((story) => {
-    if (shelf === 'all' && nativeStory(story.id)) return false;
-    if (shelf === 'library' && !isOwnStory(story)) return false;
-    const text = foldSearch(`${story.title} ${story.synopsis ?? ''} ${story.textSource?.authorName ?? storyAuthorHandle(story) ?? ''} ${story.genres.join(' ')} ${(nativeStory(story.id)?.containedTitles ?? []).join(' ')}`);
-    return searchWords.every((word) => text.includes(word));
-  });
-  const matchingFamous = shelf === 'library' || shelf === 'chinese' ? [] : availableFamous.filter((work) =>
-    (!authorId || work.authorId === authorId) && matchesCatalogSearch(work, query),
-  );
-  const matchingChinese = shelf === 'library' || shelf === 'famous' ? [] : availableChinese.filter((work) =>
-    matchesChineseSearch(work, query),
-  );
-
-  // Derived from the content, so the filter never offers an empty genre or
-  // omits one a writer has just used. Multi-genre stories count under each.
-  // Tags are free text, so "Gia đình" and "gia đình" are one genre: grouped
-  // without case, shown under whichever spelling more stories use.
-  //
-  // Several genres narrow: a work must carry all of them ("trùng sinh" and
-  // "báo thù"), and each chip counts what would be left if it were added.
-  const lower = (list: string[]) => new Set(list.map((g) => g.toLocaleLowerCase('vi')));
-  const hasGenre = (list: string[]) => {
-    const own = lower(list);
-    return picked.every((g) => own.has(g));
-  };
-  const counts = new Map<string, number>();
-  const spellings = new Map<string, Map<string, number>>();
-  for (const s of [...matchingStories, ...matchingFamous, ...matchingChinese]) {
-    for (const g of s.genres) {
-      const key = g.toLocaleLowerCase('vi');
-      const m = spellings.get(key) ?? new Map<string, number>();
-      m.set(g, (m.get(g) ?? 0) + 1);
-      spellings.set(key, m);
-    }
-    if (!hasGenre(s.genres)) continue;
-    for (const g of lower(s.genres)) {
-      if (shelf === 'chinese' && g === 'truyện trung') continue;
-      counts.set(g, (counts.get(g) ?? 0) + 1);
-    }
-  }
-  const labelOf = (key: string) =>
-    [...(spellings.get(key) ?? new Map([[key, 1]])).entries()].sort((a, b) => b[1] - a[1])[0][0];
-  for (const g of picked) if (!counts.has(g)) counts.set(g, 0);
-  const genres = [...counts.entries()]
-    .map(([key, n]) => [key, n, labelOf(key)] as const)
-    .sort((a, b) => b[1] - a[1] || a[2].localeCompare(b[2], 'vi'));
+  const labels = head?.genreLabels ?? {};
+  const labelOf = (key: string) => labels[key] ?? key;
+  const genres = head?.genres ?? [];
   const toggleGenre = (g: string) =>
     setPicked((cur) => (cur.includes(g) ? cur.filter((x) => x !== g) : [...cur, g]));
 
-  const shown = matchingStories.filter((s) => hasGenre(s.genres));
-  const shownFamous = matchingFamous.filter((work) => hasGenre(work.genres));
-  const shownChinese = matchingChinese.filter((work) => hasGenre(work.genres));
-  const selectedAuthor = FAMOUS_AUTHORS.find((author) => author.id === authorId);
-
-  // The most-read story leads the page, and only while nothing is filtered -
-  // under a genre the grid is the answer to the question that was asked, and
-  // a hero would just be one of its own results, repeated at four times the
-  // size.
-  const leads = shelf === 'all' && sortBy === 'popular' && !authorId && !query.trim() && picked.length === 0 && stories && stories.length > 2;
-  const pinned = leads ? stories!.find((story) => story.id === PINNED_FEATURE) ?? null : null;
-  const featured = leads
-    ? pinned ?? [...stories!].filter((story) => !nativeStory(story.id)).sort((a, b) => b.viewCount - a.viewCount)[0]
-    : null;
-  const grid = featured ? shown.filter((s) => s.id !== featured.id) : shown;
-  const entries: ShelfEntry[] = [
-    ...grid.map((story) => ({ kind: 'story' as const, story })),
-    ...shownFamous.map((work) => ({ kind: 'famous' as const, work })),
-    ...shownChinese.map((work) => ({ kind: 'chinese' as const, work })),
-  ];
-  const storyOf = (e: ShelfEntry) =>
-    e.kind === 'story' ? e.story : e.work.nativeStoryId ? publicStories.get(e.work.nativeStoryId) : undefined;
-  // Stable sort, so equal keys keep their shelf order.
-  entries.sort((x, y) => sortKey(storyOf(y), sortBy) - sortKey(storyOf(x), sortBy));
-  const visible = entries.slice(0, page * 24);
-  const totalShown = shown.length + shownFamous.length + shownChinese.length;
+  const selectedAuthor = authorId ? head?.author ?? null : null;
+  const featured = !loading || head?.featured ? head?.featured ?? null : null;
+  const totalShown = head?.total ?? 0;
 
   return (
     <main className="mx-auto flex max-w-[1180px] flex-col gap-12 px-5 py-10 sm:px-8 sm:py-14">
@@ -213,9 +197,9 @@ export default function Explore() {
         <p className="panel text-sm text-[var(--color-son)]">{error}</p>
       )}
 
-      {featured && <Featured story={featured} pinned={featured === pinned} />}
+      {featured && <Featured story={featured} />}
 
-      {!featured && (
+      {!featured && head && (
         <Reveal as="header" className="flex max-w-[48ch] flex-col gap-3">
           <SpiritText
             text={shelf === 'chinese' ? CHINESE_SHELF_NAME : shelf === 'famous' ? 'Truyện của những tác giả bạn yêu thích.' : 'Tìm câu chuyện tiếp theo của bạn.'}
@@ -236,7 +220,7 @@ export default function Explore() {
           <h2 className="label">
             {mode === 'ai' ? 'Tìm truyện' : selectedAuthor ? selectedAuthor.name : picked.length ? `Thể loại · ${picked.map(labelOf).join(' + ')}` : shelf === 'chinese' ? 'Truyện Trung' : shelf === 'famous' ? 'Tác giả nổi tiếng' : shelf === 'library' ? `Truyện trên ${BRAND}` : 'Tất cả truyện'}
           </h2>
-          {mode === 'plain' && (stories || shelf === 'famous') && (
+          {mode === 'plain' && head && (
             <span className="text-[12.5px] text-[var(--color-faint)]">
               {totalShown} truyện / tác phẩm
             </span>
@@ -265,18 +249,18 @@ export default function Explore() {
         {mode === 'ai' ? <AiFinder /> : (<>
         <div className="flex flex-col gap-4 rounded-lg border border-[var(--color-line)] bg-[var(--color-surface)] p-4 sm:p-5">
           <div className="flex flex-wrap gap-2" role="group" aria-label="Lọc thư viện">
-            {([{ id: 'all', label: 'Tất cả', count: (stories?.filter((story) => !nativeStory(story.id)).length ?? 0) + availableFamous.length + availableChinese.length },
-              { id: 'library', label: `Truyện trên ${BRAND}`, count: stories?.filter(isOwnStory).length ?? 0 },
-              { id: 'chinese', label: 'Truyện Trung', count: availableChinese.length },
-              { id: 'famous', label: 'Tác giả nổi tiếng', count: availableFamous.length }] as const).map((option) => (
+            {([{ id: 'all', label: 'Tất cả' },
+              { id: 'library', label: `Truyện trên ${BRAND}` },
+              { id: 'chinese', label: 'Truyện Trung' },
+              { id: 'famous', label: 'Tác giả nổi tiếng' }] as const).map((option) => (
               <button key={option.id} type="button" onClick={() => chooseShelf(option.id)} aria-pressed={shelf === option.id} className={`chip ${shelf === option.id ? 'chip-on' : ''}`}>
-                {option.label}<span className="text-[10.5px] opacity-60">{option.count}</span>
+                {option.label}<span className="text-[10.5px] opacity-60">{head?.counts?.[option.id] ?? ''}</span>
               </button>
             ))}
           </div>
           <label className="flex flex-col gap-2">
             <span className="sr-only">Tìm truyện hoặc tác giả</span>
-            <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Tìm tên truyện, tác giả…" className="field" />
+            <input type="search" value={typed} maxLength={100} onChange={(event) => setTyped(event.target.value)} placeholder="Tìm tên truyện, tác giả…" className="field" />
           </label>
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Sắp xếp">
             <span className="label text-[10px]">Sắp xếp</span>
@@ -290,8 +274,8 @@ export default function Explore() {
             <span className="label text-[10px]">Tác giả</span>
             <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Lọc tác giả nổi tiếng">
               <button type="button" onClick={() => chooseAuthor(null)} aria-pressed={shelf === 'famous' && authorId === null} className={`chip shrink-0 ${shelf === 'famous' && authorId === null ? 'chip-on' : ''}`}>Tất cả tác giả</button>
-              {availableAuthors.map((author) => <button key={author.id} type="button" onClick={() => chooseAuthor(author.id)} aria-pressed={authorId === author.id} className={`chip shrink-0 ${authorId === author.id ? 'chip-on' : ''}`}>
-                {author.name}<span className="text-[10.5px] opacity-60">{availableFamous.filter((work) => work.authorId === author.id).length}</span>
+              {(head?.authors ?? []).map((author) => <button key={author.id} type="button" onClick={() => chooseAuthor(author.id)} aria-pressed={authorId === author.id} className={`chip shrink-0 ${authorId === author.id ? 'chip-on' : ''}`}>
+                {author.name}<span className="text-[10.5px] opacity-60">{author.n}</span>
               </button>)}
             </div>
           </div>}
@@ -330,32 +314,38 @@ export default function Explore() {
           </div>
         )}
 
-        {!stories && shelf !== 'famous' && <CoverSkeletons />}
+        {!head && loading && <CoverSkeletons />}
 
-        <div className="grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 lg:grid-cols-4">
-          {visible.map((entry, i) => (
+        <div
+          aria-busy={loading}
+          className={`grid grid-cols-2 gap-x-5 gap-y-9 transition-opacity sm:grid-cols-3 lg:grid-cols-4 ${loading && head ? 'opacity-50' : ''}`}
+        >
+          {items.map((item, i) => (
             <div
-              key={entry.kind === 'story' ? entry.story.id : entry.work.id}
+              key={item.id}
               className="card-in flex flex-col [&>*]:flex-1"
               // Staggered within each page of 24, capped so a long page
               // does not keep the last cards waiting.
               style={{ animationDelay: `${Math.min(i % 24, 11) * 45}ms` }}
             >
-              {entry.kind === 'story' ? <StoryCard story={entry.story} />
-                : entry.kind === 'chinese' ? <ChineseWorkCard work={entry.work} story={publicStories.get(entry.work.nativeStoryId)} />
-                : <FamousWorkCard work={entry.work} story={entry.work.nativeStoryId ? publicStories.get(entry.work.nativeStoryId) : undefined} />}
+              <ItemCard item={item} />
             </div>
           ))}
         </div>
 
-        {visible.length < entries.length && <button type="button" onClick={() => setPage((current) => current + 1)} className="btn btn-ghost self-center">Xem thêm {Math.min(24, entries.length - visible.length)} tác phẩm <span aria-hidden>↓</span></button>}
+        <div ref={end} aria-hidden />
+        {items.length > 0 && items.length < totalShown - (featured ? 1 : 0) && (
+          <button type="button" onClick={() => { setError(null); loadMore(); }} disabled={loadingMore} className="btn btn-ghost self-center">
+            {loadingMore ? 'Đang tải…' : <>Xem thêm <span aria-hidden>↓</span></>}
+          </button>
+        )}
 
-        {(stories || shelf === 'famous') && totalShown === 0 && (
+        {head && !loading && totalShown === 0 && (
           <p className="py-10 text-center text-sm text-[var(--color-muted)]">
             Chưa có kết quả phù hợp. Thử tên truyện, tác giả hoặc thể loại khác.
           </p>
         )}
-        {(query || picked.length > 0 || authorId) && <button type="button" onClick={() => { setQuery(''); setPicked([]); chooseShelf('all'); }} className="btn btn-quiet self-start">Xóa bộ lọc ×</button>}
+        {(typed || picked.length > 0 || authorId) && <button type="button" onClick={() => { setTyped(''); setQuery(''); setPicked([]); chooseShelf('all'); }} className="btn btn-quiet self-start">Xóa bộ lọc ×</button>}
         </>)}
       </section>
     </main>
@@ -370,7 +360,8 @@ export default function Explore() {
  * tinted by whatever is being featured rather than by a fixed brand gradient,
  * and a new cover redecorates it for free.
  */
-function Featured({ story, pinned }: { story: Story; pinned: boolean }) {
+function Featured({ story }: { story: ShelfFeature }) {
+  const { pinned } = story;
   const backdrop = useRef<HTMLDivElement>(null);
 
   /**
@@ -450,10 +441,10 @@ function Featured({ story, pinned }: { story: Story; pinned: boolean }) {
           </Link>
 
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <RatingBadge rating={storyRating(story)} variant="full" />
-            {storyAuthorHandle(story) && (
+            <RatingBadge rating={story.rating} variant="full" />
+            {story.handle && (
               <span className="text-[13px] text-[var(--color-muted)]">
-                · <AuthorByline storyId={story.id} handle={storyAuthorHandle(story)} />
+                · <AuthorByline source={story.source} handle={story.handle} />
               </span>
             )}
           </div>
@@ -504,28 +495,28 @@ function Featured({ story, pinned }: { story: Story; pinned: boolean }) {
   );
 }
 
-function StoryCard({ story: s }: { story: Story }) {
+function ItemCard({ item }: { item: ShelfItem }) {
   return (
     <ShelfCard
-      href={`/doc/${s.id}`}
-      title={s.title}
-      coverUrl={s.coverUrl}
-      coverLabel={BRAND}
-      chapters={s.contributionCount}
-      // `branchCount` includes the story itself, so the forks are one fewer.
+      href={item.href}
+      title={item.title}
+      coverUrl={item.coverUrl}
+      coverLabel={item.coverLabel}
+      chapters={item.chapters}
       // On the cover because it is what sets a story here apart from the same
       // story anywhere else: other people have taken it somewhere.
       badge={
-        s.branchCount > 1 ? (
+        item.forks > 0 ? (
           <span className="rounded-full bg-[var(--color-accent)] px-1.5 py-px text-[9.5px] text-[var(--color-on-accent)]">
-            ⑂ {s.branchCount - 1} nhánh
+            ⑂ {item.forks} nhánh
           </span>
         ) : null
       }
-      synopsis={s.synopsis}
-      genres={s.genres}
-      author={<AuthorByline storyId={s.id} handle={storyAuthorHandle(s)} nested />}
-      rating={storyRating(s)}
+      synopsis={item.synopsis}
+      genres={item.genres}
+      author={item.author.handle ? <Handle handle={item.author.handle} nested title="Tác giả" /> : item.author.name}
+      rating={item.rating}
+      frame={item.frame}
     />
   );
 }

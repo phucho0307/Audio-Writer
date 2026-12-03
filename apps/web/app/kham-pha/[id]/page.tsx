@@ -14,9 +14,8 @@ import { SignInPrompt } from '@/app/SignInWall';
 import { useAuth } from '@/lib/useAuth';
 import Reveal from '@/app/Reveal';
 import SpiritText from '@/app/SpiritText';
-import { chapterAuthorHandle, storyAuthorHandle } from '@/lib/chapter-author';
+import { chapterAuthorHandle, chapterSource, storyAuthorHandle } from '@/lib/chapter-author';
 import AuthorByline from '@/app/AuthorByline';
-import { nativeStory } from '@/lib/native-catalog';
 
 /**
  * Choosing where to diverge.
@@ -217,7 +216,7 @@ export default function ForkPicker({
                     <span className="line-clamp-2 font-serif text-[15.5px] leading-relaxed">
                       {c.title ?? c.textPlain.split('\n')[0]}
                     </span>
-                    <span className="text-[11px] text-[var(--color-faint)]"><AuthorByline branchId={c.branchId} handle={chapterAuthorHandle(c, story.owner)} nested /></span>
+                    <span className="text-[11px] text-[var(--color-faint)]"><AuthorByline source={chapterSource(story, c.branchId)} handle={chapterAuthorHandle(c, story.owner)} nested /></span>
                     {isPick && (
                       <span className="text-[12px] text-[var(--color-accent)]">
                         Nhánh của bạn bắt đầu ngay sau chương này
@@ -252,7 +251,7 @@ export default function ForkPicker({
               <strong className="font-medium text-[var(--color-ink)]">
                 chương {picked + 2}
               </strong>
-              . Bản gốc của {nativeStory(story.id)?.textSource.authorName ?? (storyAuthorHandle(story) ? `@${storyAuthorHandle(story)}` : 'tác giả')} không thay
+              . Bản gốc của {story.textSource?.authorName ?? (storyAuthorHandle(story) ? `@${storyAuthorHandle(story)}` : 'tác giả')} không thay
               đổi.
             </p>
           )}

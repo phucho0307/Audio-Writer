@@ -40,6 +40,11 @@ export default function Marquee() {
         trigger: el,
         start: 'top bottom',
         end: 'bottom top',
+        // Off screen it stands still.
+        onToggle: (self) => {
+          ta.paused(!self.isActive);
+          tb.paused(!self.isActive);
+        },
         onUpdate: (self) => {
           const v = self.getVelocity();
           const boost = 1 + Math.min(Math.abs(v) / 400, 5);

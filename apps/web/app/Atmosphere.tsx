@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { calm, lowPower, MOTION_EVENT } from '@/lib/motion';
+import { calm, lowPower, markWeak, MOTION_EVENT } from '@/lib/motion';
 import { isNarrating, onNarrating } from '@/lib/ambience';
 
 /**
@@ -21,10 +21,11 @@ import { isNarrating, onNarrating } from '@/lib/ambience';
  */
 
 const VERT = `
+  attribute vec2 position;
   varying vec2 vUv;
   void main() {
-    vUv = uv;
-    gl_Position = vec4(position.xy, 0.0, 1.0);
+    vUv = position * 0.5 + 0.5;
+    gl_Position = vec4(position, 0.0, 1.0);
   }
 `;
 
@@ -144,19 +145,50 @@ export default function Atmosphere() {
     let stop = false;
     let dispose: (() => void) | undefined;
 
-    // Imported here rather than at the top of the file so three.js is fetched
-    // only once the page is interactive, and never at all for a reader who
-    // has asked for stillness.
-    (async () => {
-      const THREE = await import('three');
-      if (stop || !host.current) return;
-
+    // Plain WebGL: one rectangle and one shader do not need a 3D library, and
+    // the one that was here cost every page 190 KB.
+    const begin = () => {
       const el = host.current;
-      const renderer = new THREE.WebGLRenderer({
+      if (stop || !el) return;
+      const canvas = document.createElement('canvas');
+      const gl = canvas.getContext('webgl', {
         alpha: true,
         antialias: false,
+        depth: false,
+        stencil: false,
         powerPreference: 'low-power',
       });
+      if (!gl) return;
+
+      const program = gl.createProgram()!;
+      for (const [type, code] of [
+        [gl.VERTEX_SHADER, VERT],
+        [gl.FRAGMENT_SHADER, FRAG],
+      ] as const) {
+        const shader = gl.createShader(type)!;
+        gl.shaderSource(shader, code);
+        gl.compileShader(shader);
+        gl.attachShader(program, shader);
+      }
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+      gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      // One triangle that covers the screen.
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const position = gl.getAttribLocation(program, 'position');
+      gl.enableVertexAttribArray(position);
+      gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+      // The colour is not multiplied by its alpha, so the blend does it.
+      gl.enable(gl.BLEND);
+      gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      const at = (name: string) => gl.getUniformLocation(program, name);
+      const uTime = at('uTime');
+      const uRes = at('uRes');
+      const uFade = at('uFade');
+      const uLive = at('uLive');
+      el.appendChild(canvas);
+
       // Capped: this is a background wash, and a 4K pass of five-octave fbm
       // every frame is a laptop fan for something nobody is looking at.
       //
@@ -164,46 +196,14 @@ export default function Atmosphere() {
       // pixel per CSS pixel looks the same once stretched, and it is a
       // quarter of the fragment work on a GPU that also has to scroll the page.
       const phone = lowPower();
-      renderer.setPixelRatio(phone ? 0.5 : Math.min(window.devicePixelRatio, 1.5));
-      // `false`: size the drawing buffer only. Letting three.js write an
-      // inline width from innerWidth (which includes the scrollbar) made
-      // the canvas 13px wider than the page it sits behind.
-      renderer.setSize(window.innerWidth, window.innerHeight, false);
-      el.appendChild(renderer.domElement);
-
-      const scene = new THREE.Scene();
-      const camera = new THREE.Camera();
-
-      const css = getComputedStyle(document.documentElement);
-      const pick = (name: string, fallback: string) =>
-        new THREE.Vector3(
-          ...toRgb(css.getPropertyValue(name).trim() || fallback),
-        );
-
-      const uniforms = {
-        uTime: { value: 0 },
-        uRes: {
-          value: new THREE.Vector2(window.innerWidth, window.innerHeight),
-        },
-        uGround: { value: pick('--color-ground', '#07080a') },
-        uMist: { value: pick('--color-mist', '#6f8a86') },
-        uAccent: { value: pick('--color-accent', '#c8a24e') },
-        uFade: { value: 0 },
-        uLive: { value: 0 },
+      const ratio = phone ? 0.5 : Math.min(window.devicePixelRatio, 1.5);
+      const size = () => {
+        canvas.width = Math.floor(window.innerWidth * ratio);
+        canvas.height = Math.floor(window.innerHeight * ratio);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.uniform2f(uRes, window.innerWidth, window.innerHeight);
       };
-
-      const mesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(2, 2),
-        new THREE.ShaderMaterial({
-          vertexShader: VERT,
-          fragmentShader: FRAG,
-          uniforms,
-          transparent: true,
-          depthTest: false,
-          depthWrite: false,
-        }),
-      );
-      scene.add(mesh);
+      size();
 
       // Mobile browsers fire `resize` throughout a scroll as the address bar
       // slides in and out. Reallocating the drawing buffer on each of those
@@ -213,21 +213,22 @@ export default function Atmosphere() {
       const onResize = () => {
         if (phone && window.innerWidth === sizedWidth) return;
         sizedWidth = window.innerWidth;
-        renderer.setSize(window.innerWidth, window.innerHeight, false);
-        uniforms.uRes.value.set(window.innerWidth, window.innerHeight);
+        size();
       };
       window.addEventListener('resize', onResize);
 
       // Re-read the palette when the reader switches night and day, so the fog
       // belongs to the theme it is sitting under.
-      const themes = new MutationObserver(() => {
-        const now = getComputedStyle(document.documentElement);
-        const re = (name: string, fallback: string) =>
-          toRgb(now.getPropertyValue(name).trim() || fallback);
-        uniforms.uGround.value.set(...re('--color-ground', '#07080a'));
-        uniforms.uMist.value.set(...re('--color-mist', '#6f8a86'));
-        uniforms.uAccent.value.set(...re('--color-accent', '#c8a24e'));
-      });
+      const palette = () => {
+        const css = getComputedStyle(document.documentElement);
+        const set = (uniform: string, name: string, fallback: string) =>
+          gl.uniform3f(at(uniform), ...toRgb(css.getPropertyValue(name).trim() || fallback));
+        set('uGround', '--color-ground', '#07080a');
+        set('uMist', '--color-mist', '#6f8a86');
+        set('uAccent', '--color-accent', '#c8a24e');
+      };
+      palette();
+      const themes = new MutationObserver(palette);
       themes.observe(document.documentElement, {
         attributes: true,
         attributeFilter: ['data-theme'],
@@ -243,10 +244,16 @@ export default function Atmosphere() {
       let raf = 0;
       let last = performance.now();
       const start = last;
+      let time = 0;
+      let live = 0;
       // A phone draws the fog at 30 frames a second: it drifts slowly enough
       // that nobody can tell, and it halves the GPU time taken from scrolling.
       const minGap = phone ? 1000 / 30 - 2 : 0;
       let drawn = 0;
+      // How fast this machine really draws it, judged over three seconds once
+      // the page has settled.
+      let frames = 0;
+      let judgedFrom = 0;
 
       const frame = (now: number) => {
         raf = requestAnimationFrame(frame);
@@ -257,22 +264,39 @@ export default function Atmosphere() {
         // scrolled the fog off screen.
         if (document.hidden || window.scrollY > window.innerHeight * 1.4) {
           last = now;
+          judgedFrom = 0;
           return;
         }
 
         // Time advances by elapsed seconds rather than frame count, so the
         // drift is the same speed on a 60Hz panel and a 144Hz one.
         const dt = Math.min((now - last) / 1000, 0.05);
-        uniforms.uTime.value += dt * (1 + uniforms.uLive.value * 0.35);
-        uniforms.uLive.value +=
-          (liveTarget - uniforms.uLive.value) * Math.min(dt * 1.2, 1);
+        time += dt * (1 + live * 0.35);
+        live += (liveTarget - live) * Math.min(dt * 1.2, 1);
         last = now;
 
+        gl.uniform1f(uTime, time);
+        gl.uniform1f(uLive, live);
         // Faded in over the first second: appearing at full strength in frame
         // one looks like a bug, drifting up out of black looks intended.
-        uniforms.uFade.value = Math.min(1, (now - start) / 1000);
+        gl.uniform1f(uFade, Math.min(1, (now - start) / 1000));
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-        renderer.render(scene, camera);
+        if (judgedFrom < 0 || now - start < 3000) return;
+        if (!judgedFrom) {
+          judgedFrom = now;
+          frames = 0;
+        } else {
+          frames++;
+          if (now - judgedFrom >= 3000) {
+            const fps = frames / ((now - judgedFrom) / 1000);
+            judgedFrom = -1;
+            // Below 15 the page itself is struggling: stop, here and on the
+            // next visit. The header toggle brings it back.
+            if (fps < 15) markWeak();
+          }
+        }
       };
       raf = requestAnimationFrame(frame);
 
@@ -281,15 +305,23 @@ export default function Atmosphere() {
         stopListening();
         window.removeEventListener('resize', onResize);
         themes.disconnect();
-        mesh.geometry.dispose();
-        (mesh.material as { dispose: () => void }).dispose();
-        renderer.dispose();
-        renderer.domElement.remove();
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
+        canvas.remove();
       };
-    })();
+    };
+
+    // After the page has shown: the fog is never what someone is waiting for.
+    let later: ReturnType<typeof setTimeout> | undefined;
+    const soon = () => {
+      later = setTimeout(begin, 600);
+    };
+    if (document.readyState === 'complete') soon();
+    else window.addEventListener('load', soon, { once: true });
 
     return () => {
       stop = true;
+      clearTimeout(later);
+      window.removeEventListener('load', soon);
       dispose?.();
     };
   }, [epoch]);

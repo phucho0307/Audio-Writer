@@ -1269,6 +1269,7 @@ export class StoriesService {
             title: true,
             coverUrl: true,
             genres: true,
+            textSource: true,
             owner: { select: { handle: true, displayName: true } },
           },
         },

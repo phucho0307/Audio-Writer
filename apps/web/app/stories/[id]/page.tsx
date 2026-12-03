@@ -11,7 +11,7 @@ import StoryCover from "../../StoryCover";
 import Chapter from "./Chapter";
 import RichEditor, { type RichEditorHandle } from "../../RichEditor";
 import { concatDocs, docOf, textToDoc, type PMDoc } from "@/lib/prose";
-import { storyAuthorHandle } from "@/lib/chapter-author";
+import { chapterSource, storyAuthorHandle } from "@/lib/chapter-author";
 import RevisePanel from "./RevisePanel";
 import Contents from "./Contents";
 import AuthorByline from '@/app/AuthorByline';
@@ -436,6 +436,7 @@ export default function StoryPage({
       <aside className="sticky top-6 hidden h-[calc(100vh-6rem)] w-56 shrink-0 overflow-y-auto lg:block">
         <Contents
           rail
+          story={story}
           chapters={shown}
           branchId={branchId}
           editable={chaptersEditable}
@@ -877,6 +878,7 @@ export default function StoryPage({
         )}
         <div className="lg:hidden">
           <Contents
+            story={story}
             chapters={shown}
             branchId={branchId}
             editable={chaptersEditable}
@@ -897,6 +899,7 @@ export default function StoryPage({
             <Chapter
               key={c.id}
               chapter={c}
+              source={chapterSource(story, c.branchId)}
               inherited={c.branchId !== branchId}
               isLast={i === shown.length - 1}
               // The fork's only chapter of its own: deleting it deletes the
@@ -1194,7 +1197,7 @@ export default function StoryPage({
             <span className="label">⑂ Viết theo hướng của bạn</span>
             <p className="max-w-[56ch] text-[14px] leading-relaxed text-[var(--color-muted)]">
               {currentBranch?.owner
-                ? <>Đây là {currentBranch.isRoot ? "truyện" : "nhánh"} của <AuthorByline storyId={currentBranch.isRoot ? story.id : undefined} handle={(currentBranch.isRoot ? storyAuthorHandle(story) : currentBranch.owner.handle) ?? currentBranch.owner.handle} className="text-[var(--color-ink)]" />, nên bạn không viết thêm vào đây được. </>
+                ? <>Đây là {currentBranch.isRoot ? "truyện" : "nhánh"} của <AuthorByline source={currentBranch.isRoot ? story.textSource : null} handle={(currentBranch.isRoot ? storyAuthorHandle(story) : currentBranch.owner.handle) ?? currentBranch.owner.handle} className="text-[var(--color-ink)]" />, nên bạn không viết thêm vào đây được. </>
                 : null}
               Rẽ nhánh từ chương cuối để viết tiếp theo cách của bạn. Bản này giữ nguyên.
             </p>

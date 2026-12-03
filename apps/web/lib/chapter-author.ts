@@ -1,4 +1,4 @@
-import type { Contribution } from './api';
+import type { Contribution, Story, TextSource } from './api';
 import chapterAuthors from './chapter-authors.json';
 import storyAuthors from './story-authors.json';
 
@@ -21,4 +21,15 @@ export function storyAuthorHandle(story: {
   owner?: { handle: string } | null;
 }): string | null {
   return storyBylines[story.id] ?? story.owner?.handle ?? null;
+}
+
+/** The imported author of a chapter: only those on the story's own line. A
+ * fork's chapters belong to whoever wrote them. */
+export function chapterSource(
+  story: Pick<Story, 'textSource' | 'mainBranchId' | 'branches'>,
+  branchId: string,
+): TextSource | null {
+  if (!story.textSource) return null;
+  const main = story.mainBranchId ?? story.branches.find((b) => b.isRoot)?.id;
+  return branchId === main ? story.textSource : null;
 }

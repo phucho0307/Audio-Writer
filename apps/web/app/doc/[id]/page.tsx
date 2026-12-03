@@ -12,7 +12,7 @@ import Reveal from '@/app/Reveal';
 import SpiritText from '@/app/SpiritText';
 import RatingBadge from '@/app/Rating';
 import { storyRating } from '@/lib/ratings';
-import { chapterAuthorHandle, storyAuthorHandle } from '@/lib/chapter-author';
+import { chapterAuthorHandle, chapterSource, storyAuthorHandle } from '@/lib/chapter-author';
 import { BranchBanner, BranchLink, forksAt, readableForks } from '../Branches';
 import AuthorByline from '@/app/AuthorByline';
 import TextAttribution from '@/app/TextAttribution';
@@ -198,7 +198,7 @@ export default function Contents({
               {storyAuthorHandle(story) && (
                 <>
                   <Sep />
-                  <AuthorByline storyId={story.id} handle={storyAuthorHandle(story)} className="text-[var(--color-muted)]" />
+                  <AuthorByline source={story.textSource} handle={storyAuthorHandle(story)} className="text-[var(--color-muted)]" />
                 </>
               )}
             </div>
@@ -260,7 +260,7 @@ export default function Contents({
                     </span>
                     <span className="min-w-0 flex-1 text-[15px] leading-snug transition-colors group-hover:text-[var(--color-accent)]">
                       <span className="block">{c.title ?? c.textPlain.split('\n')[0].slice(0, 60)}</span>
-                      {(authorHandle || story.textSource) && <span className="mt-1 block text-[11px] text-[var(--color-faint)]"><AuthorByline branchId={c.branchId} handle={authorHandle} nested /></span>}
+                      {(authorHandle || story.textSource) && <span className="mt-1 block text-[11px] text-[var(--color-faint)]"><AuthorByline source={chapterSource(story, c.branchId)} handle={authorHandle} nested /></span>}
                     </span>
 
                     {/* A narrated chapter says so with its running time - the

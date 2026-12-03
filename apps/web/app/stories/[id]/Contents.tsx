@@ -1,7 +1,7 @@
 'use client';
 
-import type { Contribution } from '@/lib/api';
-import { chapterAuthorHandle } from '@/lib/chapter-author';
+import type { Contribution, Story } from '@/lib/api';
+import { chapterAuthorHandle, chapterSource } from '@/lib/chapter-author';
 import AuthorByline from '@/app/AuthorByline';
 
 /**
@@ -12,6 +12,7 @@ import AuthorByline from '@/app/AuthorByline';
  * of markup, because the two would drift the moment either is touched.
  */
 export default function Contents({
+  story,
   chapters,
   branchId,
   editable,
@@ -20,6 +21,7 @@ export default function Contents({
   onPick,
   rail = false,
 }: {
+  story: Story;
   chapters: Contribution[];
   branchId: string | null;
   editable: boolean;
@@ -70,7 +72,7 @@ export default function Contents({
                   }`}
                 >
                   <span className="block truncate">{c.title ?? c.textPlain.split('\n')[0].slice(0, 60)}</span>
-                  <span className="block truncate pt-0.5 text-[11px] text-[var(--color-faint)]"><AuthorByline branchId={c.branchId} handle={authorHandle} nested /></span>
+                  <span className="block truncate pt-0.5 text-[11px] text-[var(--color-faint)]"><AuthorByline source={chapterSource(story, c.branchId)} handle={authorHandle} nested /></span>
                 </span>
 
                 {/* The rail is narrow enough that word counts crowd out the

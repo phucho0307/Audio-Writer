@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { isNarrating, onNarrating } from '@/lib/ambience';
-import { useMusicChoice } from '@/lib/background-music';
+import { quietUrl, useMusicChoice } from '@/lib/background-music';
 import { pageVolumeIgnored } from '@/lib/page-volume';
-import { decodeTrack, wavAt } from '@/lib/quiet-music';
+import { silentWav } from '@/lib/silence';
 
 /**
  * The chosen music, playing whenever a story is being read aloud.
@@ -103,14 +103,11 @@ function Music() {
   return <audio ref={ref} src={track.url} loop preload="none" aria-hidden />;
 }
 
-/** Half a second of nothing, at the rate the real thing uses. */
-const silence = () => URL.createObjectURL(wavAt(new Int16Array(11_025), 0));
-const RELEVEL_MS = 200;
-
 /**
- * The iPhone version: a plain element playing a file that is already quiet,
- * because that is what goes on playing behind a locked screen. See
- * lib/quiet-music. No fades, since there is no volume to move.
+ * The iPhone version: a plain element playing a copy of the track that is
+ * already quiet, because iPhone ignores a page's volume and a plain element is
+ * what goes on playing behind a locked screen. No fades, since there is no
+ * volume to move.
  *
  * iPhone lets an element start by itself only after it has once started
  * inside a tap. So the first tap on a button, on a page with a narrator,
@@ -121,8 +118,6 @@ function QuietMusic() {
   const ref = useRef<HTMLAudioElement>(null);
   const { live } = useLive();
   const wanted = useRef(false);
-  /** What the element holds, as "track url|level". */
-  const holds = useRef({ track: '', level: -1, src: '' });
 
   useEffect(() => {
     let done = false;
@@ -130,7 +125,7 @@ function QuietMusic() {
       const el = ref.current;
       if (done || !el || !(e.target as Element | null)?.closest?.('button')) return;
       if (!document.querySelector('audio:not([aria-hidden])')) return;
-      if (!el.src) el.src = silence();
+      if (!el.src) el.src = URL.createObjectURL(silentWav(0.5));
       el.play().then(
         () => {
           done = true;
@@ -143,38 +138,18 @@ function QuietMusic() {
     return () => document.removeEventListener('click', unlock, true);
   }, []);
 
+  const url = live && level > 0 && track ? quietUrl(track) : null;
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const url = live && level > 0 ? track?.url : undefined;
-    wanted.current = Boolean(url);
+    wanted.current = url !== null;
     if (!url) {
       el.pause();
       return;
     }
-    let dropped = false;
-    const start = () => {
-      decodeTrack(url).then((samples) => {
-        if (dropped) return;
-        const now = holds.current;
-        if (now.track !== url || now.level !== level) {
-          const at = now.track === url ? el.currentTime : 0;
-          const src = URL.createObjectURL(wavAt(samples, level));
-          el.src = src;
-          el.currentTime = at;
-          if (now.src) URL.revokeObjectURL(now.src);
-          holds.current = { track: url, level, src };
-        }
-        void el.play().catch(() => {});
-      }, () => {});
-    };
-    // A slider being dragged asks for many levels; only the last is made.
-    const timer = setTimeout(start, holds.current.track === url && holds.current.level !== level ? RELEVEL_MS : 0);
-    return () => {
-      dropped = true;
-      clearTimeout(timer);
-    };
-  }, [live, track, level]);
+    if (el.src !== url) el.src = url;
+    void el.play().catch(() => {});
+  }, [url]);
 
-  return <audio ref={ref} loop aria-hidden />;
+  return <audio ref={ref} loop preload="none" aria-hidden />;
 }

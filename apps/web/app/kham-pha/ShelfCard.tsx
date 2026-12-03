@@ -50,12 +50,6 @@ export default function ShelfCard({
   frame?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
-  // Imported synopses often open by repeating the title; the card shows it already.
-  const blurb =
-    synopsis && synopsis.toLowerCase().startsWith(title.toLowerCase())
-      ? synopsis.slice(title.length).replace(/^[\s:.,–—-]+/, '')
-      : synopsis;
-
   return (
     <Link
       href={href}
@@ -96,7 +90,7 @@ export default function ShelfCard({
         <h3 className="display line-clamp-2 min-h-[2.4em] text-[17px] leading-[1.2] transition-colors group-hover:text-[var(--color-accent)]">
           {title}
         </h3>
-        <p className="line-clamp-2 min-h-[2.9em] text-[13px] leading-relaxed text-[var(--color-muted)]">{blurb}</p>
+        <p className="line-clamp-2 min-h-[2.9em] text-[13px] leading-relaxed text-[var(--color-muted)]">{synopsis}</p>
         <p className="truncate text-[11.5px] text-[var(--color-faint)]">{genres.join(' · ')}</p>
         <div className="mt-auto flex items-center justify-between gap-2 border-t border-[var(--color-line)] pt-2 text-[12px]">
           <span className="min-w-0 truncate text-[var(--color-muted)]">{author}</span>

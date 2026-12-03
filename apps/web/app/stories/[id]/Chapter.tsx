@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ApiError, api, type Contribution } from '@/lib/api';
+import { ApiError, api, type Contribution, type TextSource } from '@/lib/api';
 import RichEditor, { type RichEditorHandle } from '@/app/RichEditor';
 import RichText from '@/app/RichText';
 import { docOf, type PMDoc } from '@/lib/prose';
@@ -17,6 +17,7 @@ import AuthorByline from '@/app/AuthorByline';
  */
 export default function Chapter({
   chapter,
+  source,
   inherited,
   isLast,
   onlyOfBranch = false,
@@ -27,6 +28,8 @@ export default function Chapter({
   onChange,
 }: {
   chapter: Contribution;
+  /** The imported author, when the chapter is one of an imported work's own. */
+  source: TextSource | null;
   inherited: boolean;
   isLast: boolean;
   /** Its branch's only chapter of its own - deleting it deletes the branch. */
@@ -114,7 +117,7 @@ export default function Chapter({
         {/* `depth` is 0-based - it is a position in the chain, not a
             chapter number. Everywhere it is shown to a reader it gets +1. */}
         <span>Chương {chapter.depth + 1}</span>
-        <AuthorByline branchId={chapter.branchId} handle={authorHandle} className="normal-case tracking-normal" />
+        <AuthorByline source={source} handle={authorHandle} className="normal-case tracking-normal" />
         {inherited && <span className="opacity-60">· kế thừa</span>}
 
         {/* Inherited chapters belong to the branch they came from; editing one
