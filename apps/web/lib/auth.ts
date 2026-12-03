@@ -33,6 +33,10 @@ export type Providers = { google: boolean; password?: boolean; devUser: boolean 
 let accessToken: string | null = null;
 let user: AuthUser | null = null;
 let ready = false;
+/** When the access token stops working. */
+let expiresAt = 0;
+/** Failed renewals in a row, for spacing out the next try. */
+let retries = 0;
 
 const listeners = new Set<() => void>();
 let refreshTimer: ReturnType<typeof setTimeout> | null = null;
@@ -70,7 +74,9 @@ function setSession(
   expiresIn?: number,
 ): void {
   accessToken = token;
+  expiresAt = token && expiresIn ? Date.now() + expiresIn * 1000 : 0;
   user = nextUser;
+  retries = 0;
   ready = true;
 
   if (refreshTimer) clearTimeout(refreshTimer);
@@ -80,7 +86,7 @@ function setSession(
   // reading a chapter for fifteen minutes gets a failed request the moment
   // they act - the retry would recover it, but the pause is visible.
   if (token && expiresIn && expiresIn > 90) {
-    refreshTimer = setTimeout(() => void refresh(), (expiresIn - 60) * 1000);
+    refreshTimer = setTimeout(() => void refresh(), expiresIn * 1000 - EARLY_MS);
   }
 
   emit();
@@ -88,47 +94,105 @@ function setSession(
 
 let inflight: Promise<string | null> | null = null;
 
+/** How long one renewal may take, and how long to wait for another tab's. */
+const RENEW_MS = 15_000;
+const LOCK_MS = 5_000;
+/** Renew when this little is left. */
+const EARLY_MS = 60_000;
+
 /**
  * Trade the refresh cookie for an access token.
  *
  * Single-flighted: three components mounting at once, or a burst of parallel
- * requests all hitting 401, must not each rotate the token. Rotation
- * invalidates the previous token, so concurrent refreshes would look exactly
- * like the reuse-detection case on the API and log the user out.
+ * requests all hitting 401, must not each rotate the token.
+ *
+ * Only the API saying "this session is over" signs anyone out. No signal, a
+ * server restarting or a busy moment says nothing about the session: the user
+ * stays as they are and it is tried again.
  */
 export function refresh(): Promise<string | null> {
   if (inflight) return inflight;
-
-  inflight = (async () => {
-    try {
-      const res = await fetch(`${API}/auth/refresh`, {
-        method: 'POST',
-        credentials: 'include', // the whole point - send the httpOnly cookie
-        cache: 'no-store',
-      });
-
-      if (!res.ok) {
-        setSession(null, null);
-        return null;
-      }
-
-      const body = (await res.json()) as {
-        accessToken: string;
-        expiresIn: number;
-        user: AuthUser;
-      };
-      setSession(body.accessToken, body.user, body.expiresIn);
-      return body.accessToken;
-    } catch {
-      // Network failure, not a rejection. Still no token to work with.
-      setSession(null, null);
-      return null;
-    } finally {
-      inflight = null;
-    }
-  })();
-
+  inflight = oneTabAtATime(renew).finally(() => {
+    inflight = null;
+  });
   return inflight;
+}
+
+/** Tabs share one cookie that changes with every renewal, so they take turns. */
+async function oneTabAtATime(work: () => Promise<string | null>): Promise<string | null> {
+  if (typeof navigator === 'undefined' || !navigator.locks) return work();
+  // A frozen tab may be holding its turn; after a while go anyway.
+  const wait = new AbortController();
+  const timer = setTimeout(() => wait.abort(), LOCK_MS);
+  let started = false;
+  try {
+    return await navigator.locks.request('aw-refresh', { signal: wait.signal }, () => {
+      started = true;
+      clearTimeout(timer);
+      return work();
+    });
+  } catch {
+    return started ? null : work();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function renew(again = true): Promise<string | null> {
+  let res: Response;
+  let body: { accessToken?: string; expiresIn?: number; user?: AuthUser; code?: string } | null;
+  try {
+    res = await fetch(`${API}/auth/refresh`, {
+      method: 'POST',
+      credentials: 'include', // the whole point - send the httpOnly cookie
+      cache: 'no-store',
+      signal: AbortSignal.timeout(RENEW_MS),
+    });
+    body = await res.json().catch(() => null);
+  } catch {
+    return tryLater();
+  }
+
+  if (res.ok && body?.accessToken && body.user) {
+    setSession(body.accessToken, body.user, body.expiresIn);
+    return body.accessToken;
+  }
+  if (res.status === 401 && body?.code) {
+    // Another tab changed the cookie while this was on its way: use the new one.
+    if (body.code === 'REFRESH_STALE' && again) {
+      await new Promise((r) => setTimeout(r, 800));
+      return renew(false);
+    }
+    setSession(null, null);
+    return null;
+  }
+  return tryLater();
+}
+
+/** Nothing was learned about the session. Keep it, and ask again: 3s, 6s, 12s ... two minutes. */
+function tryLater(): null {
+  const wait = Math.min(120_000, 3_000 * 2 ** retries++);
+  if (refreshTimer) clearTimeout(refreshTimer);
+  refreshTimer = setTimeout(() => void refresh(), wait);
+  if (Date.now() >= expiresAt) accessToken = null;
+  if (!ready) {
+    ready = true;
+    emit();
+  }
+  return null;
+}
+
+// Timers stop in a hidden tab and on a locked phone, so the planned renewal
+// can be long past on return: renew as soon as the page is back or online.
+if (typeof window !== 'undefined') {
+  const back = () => {
+    if (document.visibilityState !== 'visible') return;
+    const due = user ? Date.now() > expiresAt - EARLY_MS : retries > 0;
+    if (due) void refresh();
+  };
+  document.addEventListener('visibilitychange', back);
+  window.addEventListener('pageshow', back);
+  window.addEventListener('online', back);
 }
 
 /**
@@ -145,6 +209,9 @@ export function refresh(): Promise<string | null> {
  */
 export async function ensureSession(): Promise<void> {
   if (!ready) await refresh();
+  // Signed in with a token that has run out: a public page would quietly be
+  // answered as if nobody were signed in, with no 401 to notice it by.
+  else if (user && Date.now() > expiresAt - 5_000) await refresh();
 }
 
 // ---------------------------------------------------------------- the dialog

@@ -25,7 +25,11 @@ import { CurrentUserService } from './current-user.service';
 import { OAuthFailureFilter } from './oauth-failure.filter';
 import { TokenService, type IssuedTokens } from './token.service';
 import { Throttle } from '@nestjs/throttler';
-import { AUTH_TIER } from '../throttler/tiers';
+import { AUTH_TIER, REFRESH_TIER } from '../throttler/tiers';
+
+function codeOf(err: UnauthorizedException): string | undefined {
+  return (err.getResponse() as { code?: string }).code;
+}
 
 /** Scoped to the auth routes, so ordinary API traffic never carries it. */
 const COOKIE = 'aw_refresh';
@@ -78,6 +82,7 @@ export class AuthController {
   // -------------------------------------------------------------------------
 
   /** Whether sign-in is available at all, so the UI can hide the button. */
+  @Throttle(REFRESH_TIER)
   @Get('providers')
   providers() {
     return {
@@ -207,6 +212,7 @@ export class AuthController {
    * Also the app-boot call: the client holds no token in memory after a page
    * load, so this is how a signed-in session is picked back up.
    */
+  @Throttle(REFRESH_TIER)
   @Post('refresh')
   async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const raw = req.cookies?.[COOKIE] as string | undefined;
@@ -230,9 +236,13 @@ export class AuthController {
       await this.failures.clear(ip);
       return this.body(tokens, user);
     } catch (err) {
-      // Invalid, expired, or reused: the cookie is worthless either way, so
-      // clear it rather than leaving the client to retry with it forever.
-      this.clearRefreshCookie(res);
+      // Invalid, expired or reused: the cookie is worthless, so clear it rather
+      // than leaving the client to retry with it forever. Not when the database
+      // was unreachable, nor when a newer cookie may already have replaced it:
+      // clearing then signs out someone whose session is fine.
+      if (err instanceof UnauthorizedException && codeOf(err) !== 'REFRESH_STALE') {
+        this.clearRefreshCookie(res);
+      }
       await this.failures.record(err, ip);
       throw err;
     }

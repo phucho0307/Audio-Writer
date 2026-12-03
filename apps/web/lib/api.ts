@@ -984,6 +984,7 @@ export async function streamProse(
   onChunk: (text: string) => void,
   retry = true,
 ): Promise<void> {
+  await ensureSession();
   const res = await fetch(API + path, {
     method: 'POST',
     headers: authHeaders(),

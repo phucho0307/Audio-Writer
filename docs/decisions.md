@@ -638,6 +638,14 @@ phiên đăng nhập đúng, nhưng ghép lại thì kẻ xấu ở lại trong 
   cho truyện công khai không khoá chương, nên không thể lộ chương khoá. Chữ hiện: 5,4 → 3,2 giây (trung vị 5 lượt).
 - **Font** tự phục vụ, bỏ các biến thể không dùng: 716 KB → khoảng 230 KB. Lỗi ở một phần không làm hỏng cả trang.
 
+## 11l. Không tự đăng xuất người dùng (3/12/2026)
+
+- **Lỗi:** mất mạng hay server bận bị coi là đăng xuất; hai tab làm mới phiên cùng lúc, hoặc câu trả lời bị rớt khi khoá máy,
+  bị coi là trộm phiên và đóng mọi thiết bị; 10 lần tải trang mỗi phút trên một mạng thì bị chặn 5 phút.
+- **Sửa:** web chỉ đăng xuất khi server nói rõ phiên đã hết. Các tab làm mới lần lượt. Server cho dùng lại cookie cũ nếu
+  cookie mới chưa ai dùng. Phát hiện trộm vẫn giữ, nhưng chỉ đóng lần đăng nhập đó (`familyId`), không đóng máy khác.
+- **Đánh đổi:** kẻ có cookie cũ chưa được thay thế có thể vào được cho tới khi chủ quay lại; lúc đó cả hai bị đăng xuất.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.

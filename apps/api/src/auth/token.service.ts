@@ -3,14 +3,19 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { createHash, randomBytes } from 'node:crypto';
 import type * as jwt from 'jsonwebtoken';
-import type { User } from '@prisma/client';
+import type { Session, User } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import type { AccessTokenPayload } from './request-context.middleware';
+
+/** Tabs refreshing together arrive within this of each other. */
+const TWIN_MS = 60_000;
 
 export interface SessionMeta {
   userAgent?: string;
   ip?: string;
 }
+
+type FamilyRef = Pick<Session, 'id' | 'userId' | 'familyId' | 'rotatedFrom'>;
 
 export interface IssuedTokens {
   accessToken: string;
@@ -96,11 +101,18 @@ export class TokenService {
   }
 
   /**
-   * Exchange a refresh token for a new pair, and burn the old one.
+   * Exchange a refresh token for a new pair, and retire the old one.
    *
-   * Each refresh token is valid exactly once. If one is presented that has
-   * already been used, two parties hold the same value - which can only mean a
-   * copy exists. The whole chain is revoked and both are logged out.
+   * A token that was already exchanged can be presented again for two honest
+   * reasons, and both used to sign the person out on every device:
+   *
+   * - Two tabs refresh at once with the same cookie.
+   * - The answer never arrived: the phone locked, the signal dropped, the page
+   *   was closed. The browser still holds the old cookie, hours later.
+   *
+   * Both are let through as long as what it was exchanged for is still unused.
+   * Once that has been used, two parties hold the chain, which can only mean a
+   * copy exists, and the whole sign-in is ended.
    */
   async rotate(
     rawToken: string,
@@ -118,15 +130,47 @@ export class TokenService {
       });
     }
 
+    /** Successors nobody received, retired once this exchange replaces them. */
+    let undelivered: string[] = [];
+
     if (session.revokedAt) {
-      this.logger.warn(
-        `Refresh token reuse for user ${session.userId} - revoking all sessions`,
-      );
-      await this.revokeAllFor(session.userId);
-      throw new UnauthorizedException({
-        code: 'REFRESH_REUSED',
-        message: 'Phiên đăng nhập đã bị thu hồi. Vui lòng đăng nhập lại.',
+      const justNow = Date.now() - session.revokedAt.getTime() < TWIN_MS;
+      const next = await this.prisma.session.findMany({
+        where: { rotatedFrom: session.id },
+        select: { id: true, revokedAt: true },
       });
+      // Signed out, or ended by a password reset: nothing came after it.
+      const ended = next.length === 0;
+      const unused = next.filter((s) => !s.revokedAt);
+      // Used means exchanged in its turn. One that was only retired as never
+      // delivered is not: an answer can be lost more than once.
+      const used = ended
+        ? 0
+        : await this.prisma.session.count({ where: { rotatedFrom: { in: next.map((s) => s.id) } } });
+
+      if (justNow && unused.length > 0) {
+        // A second tab. Its twin stays good: either may end up in the cookie.
+      } else if (unused.length > 0 && used === 0) {
+        undelivered = unused.map((s) => s.id);
+      } else if (ended && (await this.wasReplaced(session))) {
+        // It was retired as never delivered, yet here it is: someone else
+        // presented its parent.
+        await this.endAsReused(session);
+      } else if (ended && !justNow) {
+        throw new UnauthorizedException({
+          code: 'REFRESH_ENDED',
+          message: 'Phiên đăng nhập đã kết thúc.',
+        });
+      } else if (justNow) {
+        // Raced by a newer exchange, or by signing out. The browser may hold a
+        // newer cookie already, so nothing is ended over it.
+        throw new UnauthorizedException({
+          code: 'REFRESH_STALE',
+          message: 'Phiên đăng nhập đã thay đổi. Thử lại.',
+        });
+      } else {
+        await this.endAsReused(session);
+      }
     }
 
     if (session.expiresAt < new Date()) {
@@ -144,15 +188,20 @@ export class TokenService {
     // Both halves in one transaction: a crash between them would either leave
     // the old token live or the user with no session at all.
     await this.prisma.$transaction([
-      this.prisma.session.update({
-        where: { id: session.id },
+      this.prisma.session.updateMany({
+        // The first exchange sets the time; a repeat must not push it back.
+        where: { id: session.id, revokedAt: null },
         data: { revokedAt: new Date() },
       }),
+      ...(undelivered.length
+        ? [this.prisma.session.updateMany({ where: { id: { in: undelivered } }, data: { revokedAt: new Date() } })]
+        : []),
       this.prisma.session.create({
         data: {
           userId: session.userId,
           refreshHash: hash(refreshToken),
           rotatedFrom: session.id,
+          familyId: session.familyId ?? session.id,
           userAgent: meta.userAgent?.slice(0, 300),
           ip: meta.ip,
           expiresAt,
@@ -172,8 +221,39 @@ export class TokenService {
 
   /** Logout. Unknown tokens are ignored - logging out twice is not an error. */
   async revoke(rawToken: string): Promise<void> {
+    const session = await this.prisma.session.findUnique({ where: { refreshHash: hash(rawToken) } });
+    if (!session) return;
+    // The whole sign-in: two tabs may each have been handed a successor.
+    const family = session.familyId ?? session.id;
     await this.prisma.session.updateMany({
-      where: { refreshHash: hash(rawToken), revokedAt: null },
+      where: { userId: session.userId, revokedAt: null, OR: [{ id: session.id }, { familyId: family }, { id: family }] },
+      data: { revokedAt: new Date() },
+    });
+  }
+
+  private async wasReplaced(session: { rotatedFrom: string | null; createdAt: Date }): Promise<boolean> {
+    if (!session.rotatedFrom) return false;
+    const later = await this.prisma.session.count({
+      where: { rotatedFrom: session.rotatedFrom, createdAt: { gt: session.createdAt } },
+    });
+    return later > 0;
+  }
+
+  private async endAsReused(session: FamilyRef): Promise<never> {
+    this.logger.warn(`Refresh token reuse for user ${session.userId} - ending that sign-in`);
+    await this.revokeFamily(session);
+    throw new UnauthorizedException({
+      code: 'REFRESH_REUSED',
+      message: 'Phiên đăng nhập đã bị thu hồi. Vui lòng đăng nhập lại.',
+    });
+  }
+
+  /** Ends one sign-in. Rows from before families existed end them all, as before. */
+  private async revokeFamily(session: FamilyRef): Promise<void> {
+    if (!session.familyId && session.rotatedFrom) return this.revokeAllFor(session.userId);
+    const family = session.familyId ?? session.id;
+    await this.prisma.session.updateMany({
+      where: { userId: session.userId, revokedAt: null, OR: [{ familyId: family }, { id: family }] },
       data: { revokedAt: new Date() },
     });
   }

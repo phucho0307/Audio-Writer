@@ -23,6 +23,17 @@ export const AUTH_TIER = {
   },
 };
 
+/**
+ * Asked once by every page load, signed in or not, so it is nothing like a
+ * sign-in attempt. At ten a minute per address, a few people behind one mobile
+ * network (or one person reloading) were blocked for five minutes, and being
+ * refused here looked like being signed out. What it guards cannot be guessed:
+ * 48 random bytes, and wrong ones have a lock of their own.
+ */
+export const REFRESH_TIER = {
+  default: { limit: 120, ttl: MINUTE, blockDuration: MINUTE },
+};
+
 export const COSTLY_TIER = {
   default: { limit: 6, ttl: MINUTE, blockDuration: 2 * MINUTE },
 };

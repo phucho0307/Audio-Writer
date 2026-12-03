@@ -29,13 +29,8 @@ const NETWORK_LIMIT = 20;
  * REFRESH_EXPIRED joins it because a pruned session looks identical from the
  * outside, and a real user hits it once a month at most.
  *
- * REFRESH_REUSED is deliberately absent, for two reasons. It already triggers
- * the strongest response we have - every session for that user is revoked - so
- * a rate limit adds nothing. And it is the one failure an honest user can
- * produce in a burst: restore a window with five tabs, all five call refresh
- * with the same cookie, the first one rotates it and the other four are now
- * presenting a revoked token. Counting that would lock people out for tidying
- * their browser.
+ * REFRESH_REUSED is absent: it already ends the sign-in it came from, so a rate
+ * limit adds nothing. REFRESH_STALE is absent because honest tabs produce it.
  */
 const COUNTED = new Set(['INVALID_REFRESH', 'REFRESH_EXPIRED']);
 

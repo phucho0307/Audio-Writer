@@ -86,9 +86,14 @@ model Session {
   expiresAt   DateTime
   revokedAt   DateTime?
   rotatedFrom String?   @db.Uuid
+  /// The sign-in this session descends from. Null on the first of a family
+  /// (its own id is the family) and on rows older than this column.
+  familyId    String?   @db.Uuid
   createdAt   DateTime  @default(now())
 
   @@index([userId, revokedAt])
+  @@index([familyId])
+  @@index([rotatedFrom])
   @@map("sessions")
 }
 

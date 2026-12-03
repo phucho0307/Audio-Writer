@@ -10,7 +10,7 @@ import * as Y from 'yjs';
 import { ApiError, api, type Collaborator, type Room } from '@/lib/api';
 import FormatToolbar from '@/app/FormatToolbar';
 import ShareDialog from './ShareDialog';
-import { getToken } from '@/lib/auth';
+import { ensureSession, getToken } from '@/lib/auth';
 import { collabUrl, colorFor, roomFor } from '@/lib/collab';
 import Handle from '@/app/Handle';
 
@@ -134,7 +134,11 @@ export default function DraftRoom({
       url: collabUrl(),
       name: roomFor(branchId),
       document: doc,
-      token: () => getToken() ?? '',
+      // Renewed first: after a nap the one in memory has run out.
+      token: async () => {
+        await ensureSession();
+        return getToken() ?? '';
+      },
       onStatus: ({ status }) => setStatus(status),
       onAuthenticationFailed: ({ reason }) =>
         setDenied(reason || 'Bạn không có quyền mở bản nháp này.'),
