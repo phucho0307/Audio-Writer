@@ -4,6 +4,7 @@ import { BRAND } from './brand';
 import { storyAuthorHandle } from './chapter-author';
 import { CHINESE_WORKS, matchesChineseSearch, type ChineseWork } from './chinese-catalog';
 import { FAMOUS_AUTHORS, FAMOUS_WORKS, famousAuthor, foldSearch, matchesCatalogSearch, type FamousWork } from './famous-catalog';
+import { postedAt } from './posted';
 import { storyRating } from './ratings';
 import { blurb, SHELF_PAGE, type Shelf, type ShelfFeature, type ShelfItem, type ShelfPage, type SortBy } from './shelf';
 
@@ -53,13 +54,14 @@ function short(synopsis: string | null | undefined, title: string): string | nul
   return text.length > 220 ? `${text.slice(0, 220).trimEnd()}…` : text;
 }
 
-function card(story: Story | undefined, rest: Omit<ShelfItem, 'rating' | 'forks' | 'frame' | 'synopsis'> & { frame?: boolean; synopsis?: string | null }): ShelfItem {
+function card(story: Story | undefined, rest: Omit<ShelfItem, 'rating' | 'posted' | 'forks' | 'frame' | 'synopsis'> & { frame?: boolean; synopsis?: string | null }): ShelfItem {
   return {
     forks: 0,
     frame: false,
     ...rest,
     synopsis: short(story?.synopsis ?? rest.synopsis, rest.title),
     rating: story ? storyRating(story) : null,
+    posted: story ? postedAt(story) : null,
   };
 }
 
@@ -171,7 +173,7 @@ async function shelf(): Promise<Loaded> {
 function sortKey(story: Story | undefined, by: SortBy): number {
   if (!story) return -1;
   if (by === 'popular') return story.viewCount;
-  if (by === 'latest') return Date.parse(story.createdAt ?? story.updatedAt) || 0;
+  if (by === 'latest') return postedAt(story) || 0;
   // The score the card shows, so the order matches the stars on screen;
   // the count breaks ties, so 4.8 from 300 readers leads 4.8 from 6.
   const r = storyRating(story);

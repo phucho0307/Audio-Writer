@@ -6,7 +6,7 @@ import { calm, gsap, useGSAP } from '@/lib/motion';
 const STEPS = [
   {
     n: '01',
-    title: 'Khám phá truyện',
+    title: 'Nghe thử nha',
     body: 'Chọn truyện theo thể loại hoặc nội dung bạn muốn nghe.',
     glyph: '◐',
   },

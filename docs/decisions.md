@@ -667,6 +667,11 @@ Trang quản trị có thêm: số truyện, chương, nhánh do người dùng 
 - Truyện người dùng tạo từ 1/12/2026 chỉ hiện sao thật, từ lượt chấm đầu tiên. Truyện nhập và truyện cũ giữ nguyên.
 - Số người theo dõi là công khai; không có chỗ nào cho tác giả xem ai theo dõi.
 
+## 11p. Ngày đăng (4/12/2026)
+
+- Truyện từ 1/12/2026 ghi thời gian tạo thật. Truyện cũ nhập hàng loạt trong vài ngày, nên có ngày hiển thị giả cố định theo id (3 tuần đến 6 tháng trước 4/12/2026). Database không đổi.
+- "Mới nhất" xếp theo đúng ngày hiển thị.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.

@@ -14,6 +14,7 @@ import { useSearchParams } from 'next/navigation';
 import Reveal from '@/app/Reveal';
 import SpiritText from '@/app/SpiritText';
 import RatingBadge from '@/app/Rating';
+import { postedAgo, postedAt } from '@/lib/posted';
 import { realRatingsOnly, storyRating } from '@/lib/ratings';
 import { chapterAuthorHandle, chapterSource, storyAuthorHandle } from '@/lib/chapter-author';
 import { BranchBanner, BranchLink, forksAt, readableForks } from '../Branches';
@@ -183,6 +184,8 @@ export default function Contents({
               )}
               <Sep />
               <span>{story.viewCount.toLocaleString('vi-VN')} lượt xem</span>
+              <Sep />
+              <span suppressHydrationWarning>{postedAgo(postedAt(story))}</span>
               {storyAuthorHandle(story) && (
                 <>
                   <Sep />

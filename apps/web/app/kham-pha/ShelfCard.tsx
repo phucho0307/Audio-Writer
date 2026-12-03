@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import CoverThumb, { thumbUrl } from '../CoverThumb';
 import RatingBadge from '../Rating';
+import { postedAgo } from '@/lib/posted';
 import type { Rating } from '@/lib/ratings';
 
 const STAR = 'M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z';
@@ -29,6 +30,7 @@ export default function ShelfCard({
   genres,
   author,
   rating,
+  posted = null,
   frame = false,
 }: {
   href: string;
@@ -46,6 +48,8 @@ export default function ShelfCard({
   genres: string[];
   author: ReactNode;
   rating: Rating | null;
+  /** When it was posted, in ms. */
+  posted?: number | null;
   /** A non-portrait image (a video still), letterboxed over a blurred copy. */
   frame?: boolean;
 }) {
@@ -92,6 +96,10 @@ export default function ShelfCard({
         </h3>
         <p className="line-clamp-2 min-h-[2.9em] text-[13px] leading-relaxed text-[var(--color-muted)]">{synopsis}</p>
         <p className="truncate text-[11.5px] text-[var(--color-faint)]">{genres.join(' · ')}</p>
+        {/* The line stays when there is no date, so cards line up. */}
+        <p className="min-h-[1.5em] text-[11.5px] text-[var(--color-faint)]" suppressHydrationWarning>
+          {posted !== null && postedAgo(posted)}
+        </p>
         <div className="mt-auto flex items-center justify-between gap-2 border-t border-[var(--color-line)] pt-2 text-[12px]">
           <span className="min-w-0 truncate text-[var(--color-muted)]">{author}</span>
           {rating ? (

@@ -515,6 +515,7 @@ function ItemCard({ item }: { item: ShelfItem }) {
       genres={item.genres}
       author={item.author.handle ? <Handle handle={item.author.handle} nested title="Tác giả" /> : item.author.name}
       rating={item.rating}
+      posted={item.posted}
       frame={item.frame}
     />
   );

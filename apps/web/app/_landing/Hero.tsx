@@ -170,7 +170,7 @@ export default function Hero({ stories, totals }: { stories: HomeStory[]; totals
         <div className="flex flex-wrap items-center gap-3">
           <Magnetic>
             <Link href="/kham-pha" className="btn btn-primary btn-lg">
-              Khám phá truyện
+              Nghe thử nha
               <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                 <path d="M8 5.5v13l11-6.5-11-6.5Z" />
               </svg>

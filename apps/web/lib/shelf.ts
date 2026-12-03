@@ -17,6 +17,8 @@ export interface ShelfItem {
   /** A plain name, or the handle of an account here. */
   author: { name?: string; handle?: string | null };
   rating: Rating | null;
+  /** When it was posted (lib/posted.ts); null for something not on this site. */
+  posted: number | null;
   /** Branches besides the story itself. */
   forks: number;
   /** A video still, letterboxed. */
