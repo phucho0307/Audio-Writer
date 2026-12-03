@@ -4,7 +4,7 @@ import { BRAND } from './brand';
 import { storyAuthorHandle } from './chapter-author';
 import { CHINESE_WORKS, matchesChineseSearch, type ChineseWork } from './chinese-catalog';
 import { FAMOUS_AUTHORS, FAMOUS_WORKS, famousAuthor, foldSearch, matchesCatalogSearch, type FamousWork } from './famous-catalog';
-import { postedAt } from './posted';
+import { byFamousAuthor, postedAt } from './posted';
 import { storyRating } from './ratings';
 import { blurb, SHELF_PAGE, type Shelf, type ShelfFeature, type ShelfItem, type ShelfPage, type SortBy } from './shelf';
 
@@ -177,7 +177,8 @@ function sortKey(story: Story | undefined, by: SortBy): number {
   // The score the card shows, so the order matches the stars on screen;
   // the count breaks ties, so 4.8 from 300 readers leads 4.8 from 6.
   const r = storyRating(story);
-  return r ? r.score * 1e6 + r.count : 0;
+  // Famous authors' works come after every other story (scores end at 5e6).
+  return (r ? r.score * 1e6 + r.count : 0) + (byFamousAuthor(story) ? 0 : 1e7);
 }
 
 export interface ShelfAsk {
