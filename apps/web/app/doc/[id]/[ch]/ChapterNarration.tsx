@@ -9,7 +9,7 @@ import { awaitNarration, NarrationFailed } from '@/lib/narration';
 import NarrationProgress from '@/app/NarrationProgress';
 import VoicePicker from '@/app/VoicePicker';
 import MusicPicker from '@/app/MusicPicker';
-import { setNarrating } from '@/lib/ambience';
+import * as sound from '@/lib/chapter-audio';
 import { followVoice } from '@/lib/background-music';
 import { forgetProgress, progressOf, saveProgress } from '@/lib/progress';
 import { thumbUrl } from '@/lib/thumb';
@@ -69,6 +69,15 @@ function loadSleep(): Sleep | null {
     if (s?.kind === 'time' && s.until > Date.now()) return s;
   } catch {}
   return null;
+}
+/** A timer that ran out while no player was on screen to act on it. */
+function sleepRanOut(): boolean {
+  try {
+    const s = JSON.parse(sessionStorage.getItem(SLEEP_KEY) ?? 'null') as Sleep | null;
+    return s?.kind === 'time' && s.until <= Date.now();
+  } catch {
+    return false;
+  }
 }
 function storeSleep(s: Sleep | null) {
   try {
@@ -178,17 +187,26 @@ export default function ChapterNarration({
   /** The player has scrolled out of sight: show the small one. */
   const [offscreen, setOffscreen] = useState(false);
 
-  const audioRef = useRef<HTMLAudioElement>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
   /** A position to return to once the audio knows how long it is. */
   const resumeAt = useRef<number | null>(null);
   const lastSaved = useRef(0);
 
-  // Identifies this player to the page's atmosphere. Leaving the chapter has
-  // to release it, or navigating away mid-sentence would leave the room lit
-  // for a story nothing is playing.
-  const ambienceId = `chapter:${branchId}:${depth}`;
-  useEffect(() => () => setNarrating(ambienceId, false, true), [ambienceId]);
+  // The sound itself lives in lib/chapter-audio and outlives this page; this
+  // claims it for the chapter on screen. Leaving for anywhere but another
+  // chapter's player stops it.
+  const key = `${branchId}:${depth}`;
+  /** What was already playing for this chapter when its page appeared. */
+  const adopted = useRef<sound.Handover | null>(null);
+  const arrivedToPlay = useRef(false);
+  /** The sleep timer went off: nothing that was on its way may start. */
+  const stopped = useRef(false);
+  useEffect(() => {
+    audioRef.current = sound.chapterAudio();
+    adopted.current = sound.claim(key) ?? adopted.current;
+    return () => sound.release(key);
+  }, [key]);
 
   useEffect(() => {
     setAutoNext(load(AUTO_KEY) === '1');
@@ -197,7 +215,12 @@ export default function ChapterNarration({
     const kept = load(VOLUME_KEY);
     const vol = kept === null ? NaN : Number(kept);
     if (vol >= 0 && vol <= 1) setVolume(vol);
-    setSleep(loadSleep());
+    if (sleepRanOut()) {
+      storeSleep(null);
+      if (!audioRef.current?.paused || arrivedToPlay.current) setSlept(true);
+      audioRef.current?.pause();
+      stopped.current = true;
+    } else setSleep(loadSleep());
     api
       .voices()
       .then((v) => {
@@ -264,7 +287,6 @@ export default function ChapterNarration({
   // Arriving here because the previous chapter ended: carry on listening.
   // The flag names this exact chapter, so a stale one from another tab or
   // an old visit cannot start sound on a page nobody asked to hear.
-  const arrivedToPlay = useRef(false);
   useEffect(() => {
     try {
       if (sessionStorage.getItem(PLAY_ON_ARRIVAL) === `${branchId}:${depth}`) {
@@ -274,17 +296,30 @@ export default function ChapterNarration({
     } catch {}
   }, [branchId, depth]);
 
+  /** The next chapter's audio, once it exists, and the voice it is in. */
+  const nextAudio = useRef<{ url: string; voice: string } | null>(null);
+
   /** Go to another chapter and keep the sound going there. */
   const playAt = useCallback(
     (href: string, targetDepth: number) => {
-      try {
-        sessionStorage.setItem(PLAY_ON_ARRIVAL, `${branchId}:${targetDepth}`);
-      } catch {}
+      const ready = targetDepth === depth + 1 && nextAudio.current?.voice === voice ? nextAudio.current : null;
+      if (!ready) {
+        try {
+          sessionStorage.setItem(PLAY_ON_ARRIVAL, `${branchId}:${targetDepth}`);
+        } catch {}
+      }
+      // The sound first and at once: with the screen locked, a page that has
+      // gone quiet is frozen before it can do anything else.
+      sound.handOver(
+        { key: `${branchId}:${targetDepth}`, path: new URL(href, window.location.origin).pathname },
+        ready,
+        rate,
+      );
       // Client-side, so the browser still counts the earlier tap on play as
       // permission to keep making sound.
       router.push(href);
     },
-    [branchId, router],
+    [branchId, depth, voice, rate, router],
   );
 
   // The countdown after a chapter ends. Cancelling or switching the setting
@@ -300,7 +335,35 @@ export default function ChapterNarration({
     return () => clearTimeout(t);
   }, [countdown, next, depth, playAt]);
 
+  // Locked during the countdown: its timer is about to be frozen, so go now.
   useEffect(() => {
+    if (countdown === null || !next) return;
+    const onHide = () => {
+      if (!document.hidden) return;
+      setCountdown(null);
+      playAt(next.href, depth + 1);
+    };
+    document.addEventListener('visibilitychange', onHide);
+    return () => document.removeEventListener('visibilitychange', onHide);
+  }, [countdown, next, depth, playAt]);
+
+  useEffect(() => {
+    // Already playing: it was started when the last chapter ended.
+    const ours = adopted.current;
+    if (ours && (!voice || voice === ours.voice)) {
+      const el = sound.chapterAudio();
+      setUrl(ours.url);
+      setPlaying(!el.paused);
+      setAt(el.currentTime);
+      if (Number.isFinite(el.duration)) setLength(el.duration);
+      if (voice) {
+        adopted.current = null;
+        sound.settle(key);
+      }
+      return;
+    }
+    adopted.current = null;
+    let gone = false;
     setUrl(null);
     setError(null);
     setAt(0);
@@ -321,18 +384,35 @@ export default function ChapterNarration({
     api
       .chapterAudio(branchId, voice)
       .then((all) => {
+        if (gone) return;
         const c = all.find((x) => x.depth === depth);
         setUrl(c?.url ?? null);
         if (arrivedToPlay.current) {
           arrivedToPlay.current = false;
-          if (c?.url) setTimeout(() => void audioRef.current?.play().catch(() => {}), 60);
+          sound.settle(key);
+          if (stopped.current) return;
+          if (c?.url) sound.start(c.url, rate);
           else void narrate();
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        // Nothing is coming: do not go on playing silence for it.
+        if (!gone && sound.isHolding()) sound.stop();
+      });
+    return () => {
+      gone = true;
+    };
     // narrate reads the current voice, which is in the dependencies already.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [branchId, depth, voice, story.id, branchParam]);
+
+  useEffect(() => {
+    if (sound.movedOn(key) || adopted.current) return;
+    // While silence is being held, the element is spoken for.
+    if (url || !sound.isHolding()) sound.load(url, rate);
+    // The rate has an effect of its own.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [url, key]);
 
   /**
    * Have the next chapter ready before this one ends.
@@ -349,18 +429,23 @@ export default function ChapterNarration({
   useEffect(() => {
     if (!next || !voice || !url || !playing || !length) return;
     if (at < Math.min(AHEAD_AFTER_SECONDS, length / 2)) return;
-    const key = `${branchId}:${depth + 1}:${voice}`;
-    if (preparedFor.current === key) return;
-    preparedFor.current = key;
+    const ahead = `${branchId}:${depth + 1}:${voice}`;
+    if (preparedFor.current === ahead) return;
+    preparedFor.current = ahead;
     router.prefetch(next.href);
     void api.getStory(story.id).catch(() => {});
     void api.readBranch(branchId).catch(() => {});
     void (async () => {
       try {
         const all = await api.chapterAudio(branchId, voice);
-        if (all.some((c) => c.depth === depth + 1 && c.url)) return;
+        const made = all.find((c) => c.depth === depth + 1)?.url;
+        if (made) {
+          nextAudio.current = { url: made, voice };
+          return;
+        }
         const ticket = await api.narrateChapter(branchId, depth + 1, voice);
-        await awaitNarration(ticket, {});
+        const clip = await awaitNarration(ticket, {});
+        nextAudio.current = { url: clip.url, voice };
         // The copy kept from before says there is nothing to play yet.
         forgetReads(`audio:${branchId}:`);
         await api.chapterAudio(branchId, voice);
@@ -403,6 +488,8 @@ export default function ChapterNarration({
       const el = audioRef.current;
       const left = (sleep.until - Date.now()) / 1000;
       if (left <= 0) {
+        stopped.current = true;
+        arrivedToPlay.current = false;
         el?.pause();
         setFade(1);
         setCountdown(null);
@@ -416,7 +503,13 @@ export default function ChapterNarration({
     };
     tick();
     const t = setInterval(tick, 1000);
-    return () => clearInterval(t);
+    // Also as the sound moves: phones slow a hidden page's timers, not this.
+    const el = audioRef.current;
+    el?.addEventListener('timeupdate', tick);
+    return () => {
+      clearInterval(t);
+      el?.removeEventListener('timeupdate', tick);
+    };
   }, [sleep]);
 
   async function narrate() {
@@ -425,6 +518,10 @@ export default function ChapterNarration({
     setEstimatedMs(null);
     setFinished(false);
     setError(null);
+    stopped.current = false;
+    // Started inside the tap, so the phone allows the sound when it comes, and
+    // the wait survives a locked screen.
+    sound.hold();
     try {
       // Returns a job, not a clip. The wait happens here rather than in the
       // request, so nothing is lost if the reader navigates away - the audio
@@ -437,9 +534,12 @@ export default function ChapterNarration({
         setFinished(true);
         await new Promise((r) => setTimeout(r, 450));
       }
+      if (!sound.owns(key)) return;
       setUrl(clip.url);
-      setTimeout(() => void audioRef.current?.play().catch(() => {}), 60);
+      if (stopped.current) sound.load(clip.url, rate);
+      else sound.start(clip.url, rate);
     } catch (e) {
+      if (sound.owns(key) && sound.isHolding()) sound.stop();
       setError(
         e instanceof NarrationFailed
           ? e.message
@@ -578,6 +678,82 @@ export default function ChapterNarration({
     return () => io.disconnect();
   }, []);
 
+  // The element's events, through a ref so the listeners are attached once.
+  // Ignored once the sound has moved to another chapter, and during silence.
+  const on = useRef<Record<string, (el: HTMLAudioElement) => void>>({});
+  on.current = {
+    play(el) {
+      stopped.current = false;
+      setPlaying(true);
+      setSlept(false);
+      setResumedFrom(null);
+      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+      reportPosition(el);
+    },
+    pause(el) {
+      setPlaying(false);
+      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+      // Fires at the end of the track as well; `ended` then overrules it.
+      remember(depth + 1, el.currentTime);
+    },
+    ended() {
+      setPlaying(false);
+      // Finished: the place to come back to is the next chapter - or
+      // nowhere, when that was the last one.
+      if (next) remember(depth + 2, 0);
+      else if (depth + 1 >= story.totalChapters) forgetProgress(story.id);
+      else remember(depth + 1, 0);
+      if (sleep?.kind === 'chapter') {
+        chooseSleep(null);
+        setSlept(true);
+        return;
+      }
+      if (!autoNext || !next) return;
+      // Nobody is looking, so nobody needs the countdown, and behind a locked
+      // screen it would never finish.
+      if (document.hidden) playAt(next.href, depth + 1);
+      else setCountdown(COUNTDOWN);
+    },
+    timeupdate(el) {
+      setAt(el.currentTime);
+      if (!el.paused && Math.abs(el.currentTime - lastSaved.current) >= SAVE_EVERY_SECONDS) {
+        lastSaved.current = el.currentTime;
+        remember(depth + 1, el.currentTime);
+        reportPosition(el);
+      }
+    },
+    loadedmetadata(el) {
+      const d = Number.isFinite(el.duration) ? el.duration : null;
+      setLength(d);
+      // Back to where this chapter was left - unless that was its last
+      // seconds, which is as good as finished.
+      const back = resumeAt.current;
+      resumeAt.current = null;
+      if (back !== null && d !== null && back < d - 3) {
+        el.currentTime = back;
+        setAt(back);
+        setResumedFrom(back);
+        lastSaved.current = back;
+      }
+    },
+    seeked: reportPosition,
+    ratechange: reportPosition,
+    error() {
+      if (url) setError('Không tải được file âm thanh.');
+    },
+  };
+  useEffect(() => {
+    const el = sound.chapterAudio();
+    const hear = (e: Event) => {
+      if (!sound.isHolding() && !sound.movedOn(key)) on.current[e.type]?.(el);
+    };
+    const types = Object.keys(on.current);
+    for (const t of types) el.addEventListener(t, hear);
+    return () => {
+      for (const t of types) el.removeEventListener(t, hear);
+    };
+  }, [key]);
+
   const label = voices.find((v) => v.id === voice)?.label ?? voice;
   // Everything the listener is shown is in heard time, not source time: at
   // 1.5x a nine-minute clip is six minutes, and six is the number that decides
@@ -639,70 +815,6 @@ export default function ChapterNarration({
 
   return (
     <section ref={sectionRef} className="card flex flex-col gap-3 px-4 py-3">
-      <audio
-        ref={audioRef}
-        src={url ?? undefined}
-        preload="metadata"
-        onPlay={(e) => {
-          setPlaying(true);
-          setSlept(false);
-          setResumedFrom(null);
-          setNarrating(ambienceId, true);
-          if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
-          reportPosition(e.currentTarget);
-        }}
-        onPause={(e) => {
-          setPlaying(false);
-          setNarrating(ambienceId, false, e.currentTarget.ended);
-          if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
-          // Fires at the end of the track as well; `onEnded` then overrules it.
-          remember(depth + 1, e.currentTarget.currentTime);
-        }}
-        onEnded={() => {
-          setPlaying(false);
-          setNarrating(ambienceId, false, true);
-          // Finished: the place to come back to is the next chapter - or
-          // nowhere, when that was the last one.
-          if (next) remember(depth + 2, 0);
-          else if (depth + 1 >= story.totalChapters) forgetProgress(story.id);
-          else remember(depth + 1, 0);
-          if (sleep?.kind === 'chapter') {
-            chooseSleep(null);
-            setSlept(true);
-            return;
-          }
-          if (autoNext && next) setCountdown(COUNTDOWN);
-        }}
-        onTimeUpdate={(e) => {
-          const el = e.currentTarget;
-          setAt(el.currentTime);
-          if (!el.paused && Math.abs(el.currentTime - lastSaved.current) >= SAVE_EVERY_SECONDS) {
-            lastSaved.current = el.currentTime;
-            remember(depth + 1, el.currentTime);
-            reportPosition(el);
-          }
-        }}
-        onLoadedMetadata={(e) => {
-          const el = e.currentTarget;
-          const d = Number.isFinite(el.duration) ? el.duration : null;
-          setLength(d);
-          // Back to where this chapter was left - unless that was its last
-          // seconds, which is as good as finished.
-          const back = resumeAt.current;
-          resumeAt.current = null;
-          if (back !== null && d !== null && back < d - 3) {
-            el.currentTime = back;
-            setAt(back);
-            setResumedFrom(back);
-            lastSaved.current = back;
-          }
-        }}
-        onSeeked={(e) => reportPosition(e.currentTarget)}
-        onRateChange={(e) => reportPosition(e.currentTarget)}
-        onError={() => url && setError('Không tải được file âm thanh.')}
-        className="hidden"
-      />
-
       {url ? (
         // On a phone the timeline has a line to itself: sharing one with the
         // buttons squeezed it until the two times ran into each other.

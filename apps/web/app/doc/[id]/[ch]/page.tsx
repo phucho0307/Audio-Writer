@@ -285,6 +285,7 @@ export default function Reader({
         {current && <BranchBanner story={story} branch={current} />}
 
         <ChapterNarration
+          key={`${read.branch.id}:${depth}`}
           story={{ id: story.id, title: story.title, coverUrl: story.coverUrl, totalChapters: story.contributionCount }}
           branchParam={wantedBranch}
           chapterTitle={chapter.title ?? `Chương ${depth + 1}`}

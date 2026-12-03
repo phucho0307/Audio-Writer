@@ -606,6 +606,16 @@ phiên đăng nhập đúng, nhưng ghép lại thì kẻ xấu ở lại trong 
 - **Chống bơm số:** tối đa 300 khách mỗi mạng mỗi ngày. Đổi lại, mạng đông người sẽ bị đếm thiếu.
 - **Bảng số liệu** cần cả quyền admin lẫn đúng `ADMIN_EMAIL`. Bỏ trống biến này thì không ai xem được.
 
+## 11j. Nghe khi khoá màn hình (3/12/2026)
+
+- **Lỗi:** điện thoại khoá màn hình chỉ cho web chạy khi còn tiếng. Hết chương, web đếm 5 giây rồi mở trang
+  mới với trình phát mới. Trong lúc đó không có tiếng, nên web bị dừng trước khi kịp sang chương.
+- **Sửa:** một trình phát duy nhất sống qua các trang. Hết chương thì đổi sang file chương sau ngay,
+  trang đổi theo sau. File chưa sẵn thì phát im lặng để giữ web chạy. Thử trên Chrome: hở khoảng nửa giây.
+- **Hẹn giờ:** kiểm tra theo tiến độ phát, không chỉ theo đồng hồ của trang (bị làm chậm khi chạy nền).
+  Giờ hết giữa hai chương vẫn dừng đúng; trước đó bị bỏ qua.
+- **Chưa chắc:** mới thử bằng trình duyệt giả lập, chưa thử trên iPhone thật đang khoá.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.
