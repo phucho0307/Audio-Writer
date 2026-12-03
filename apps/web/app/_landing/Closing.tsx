@@ -127,8 +127,8 @@ export function FinalCta() {
     <section ref={root} className="relative overflow-hidden px-5 pb-32 pt-24 text-center sm:px-8">
       <div
         aria-hidden
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[480px] w-[780px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-50 blur-[120px]"
-        style={{ background: 'radial-gradient(circle, color-mix(in oklab, var(--color-accent) 30%, transparent), transparent 65%)' }}
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[480px] w-[780px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-50"
+        style={{ background: 'radial-gradient(circle, color-mix(in oklab, var(--color-accent) 19%, transparent), color-mix(in oklab, var(--color-accent) 7%, transparent) 35%, transparent 70%)' }}
       />
       <div className="relative mx-auto flex max-w-[960px] flex-col items-center gap-8">
         <h2

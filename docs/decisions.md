@@ -629,7 +629,10 @@ phiên đăng nhập đúng, nhưng ghép lại thì kẻ xấu ở lại trong 
 - **Sương mù** viết thẳng bằng WebGL, bỏ three.js. Vẽ dưới 15 hình/giây thì tự tắt và nhớ cho lần sau.
 - **Nhạc nền** cố định 15%, theo giọng đọc. iPhone phát bản đã làm nhỏ sẵn trên R2, không giải nén vào bộ nhớ nữa.
 - **Kết quả (Chrome, CPU chậm 4 lần, 4 lượt mỗi bản, trung vị):** code trang chương 619 → 246 KB. Nội dung chính
-  của Khám phá 14,2 → 6,1 giây, trang chương 8,0 → 6,0 giây. Trang chủ chưa thấy nhanh hơn.
+  của Khám phá 14,2 → 6,1 giây, trang chương 8,0 → 6,0 giây. Trang chủ lúc đó chưa nhanh hơn.
+- **Sửa tiếp trang chủ và Khám phá:** server gửi sẵn truyện trong HTML (trước đó ảnh phải chờ code, đăng nhập rồi danh sách).
+  Phần dưới trang chủ để sau khi đầu trang hiện xong mới xếp chữ. Trung vị 5 lượt: chữ 4,5 → 2,4 giây,
+  ảnh bìa từ khoảng 10 giây trở lên → 2,4 giây. Khám phá: khoảng 13,5 → 2,1 giây.
 
 ## 12. Làm việc với hai AI agent trong cùng một repo
 

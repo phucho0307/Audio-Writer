@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useRef, type ElementType } from 'react';
-import { calm, gsap, useGSAP } from '@/lib/motion';
+import { calm, gsap, lateStart, useGSAP } from '@/lib/motion';
 
 /**
  * A heading that surfaces letter by letter.
@@ -44,7 +44,7 @@ export default function SpiritText({
   useGSAP(
     () => {
       const el = root.current;
-      if (!el || calm()) return;
+      if (!el || calm() || lateStart()) return;
 
       gsap.from(el.querySelectorAll('[data-ch]'), {
         opacity: 0,
@@ -72,7 +72,7 @@ export default function SpiritText({
           className="inline-block whitespace-nowrap"
         >
           {chars.map((c, i) => (
-            <span key={i} data-ch className="inline-block will-change-transform">
+            <span key={i} data-ch className="inline-block">
               {c}
             </span>
           ))}

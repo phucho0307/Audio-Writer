@@ -516,7 +516,8 @@ export interface AdminStats {
 export type HomeTotals = { stories: number; chapters: number; forks: number; words: number };
 
 /** The front page's slice of the shelf (GET /stories/home). */
-export type HomeShelf = { covers: string[]; stories: Story[]; totals: HomeTotals };
+export type HomeShelf = { covers: string[]; stories: HomeStory[]; totals: HomeTotals };
+export type HomeStory = Pick<Story, 'id' | 'title' | 'coverUrl' | 'contributionCount'> & { imported: boolean };
 
 export type PremiumStatus = {
   /** False until the owner has configured a bank account to be paid into. */
@@ -796,7 +797,10 @@ export const api = {
     }),
 
   /** Just what the front page draws: a few dozen stories instead of the whole shelf. */
-  homeShelf: () => call<HomeShelf>('/stories/home'),
+  homeShelf: async (): Promise<HomeShelf> => {
+    const home = await call<{ covers: string[]; stories: Story[]; totals: HomeTotals }>('/stories/home');
+    return { ...home, stories: home.stories.map((s) => ({ ...s, imported: Boolean(s.textSource) })) };
+  },
 
   premium: () => call<PremiumStatus>('/premium'),
   createPremiumOrder: () => call<PremiumOrder>('/premium/orders', { method: 'POST' }),

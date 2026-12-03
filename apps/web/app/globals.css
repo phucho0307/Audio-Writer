@@ -849,3 +849,9 @@ body {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+
+/* In the page but not laid out; the front page drops this once its first screen has shown. */
+.later {
+  content-visibility: hidden;
+  contain-intrinsic-size: auto 800px;
+}

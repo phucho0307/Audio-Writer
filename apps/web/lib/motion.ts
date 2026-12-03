@@ -74,6 +74,21 @@ function weak(): boolean {
   return document.documentElement.hasAttribute('data-weak');
 }
 
+let settled = false;
+
+/**
+ * The page was on screen long before its code arrived. Entrance effects hide
+ * what they reveal, so playing them now would make text already being read
+ * vanish and come back. Only the first page: later ones have the code.
+ */
+export function lateStart(): boolean {
+  if (settled) return false;
+  setTimeout(() => {
+    settled = true;
+  }, 1500);
+  return performance.now() > 2000;
+}
+
 const WEAK_KEY = 'aw-weak';
 
 /** Found out by drawing: too slow. Remembered for this browser. */

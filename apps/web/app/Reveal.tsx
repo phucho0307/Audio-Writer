@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, type ElementType, type ReactNode } from 'react';
-import { calm, gsap, lowPower, useGSAP } from '@/lib/motion';
+import { calm, gsap, lateStart, lowPower, useGSAP } from '@/lib/motion';
 
 /**
  * Brings a block up out of the dark as it is reached.
@@ -50,7 +50,7 @@ export default function Reveal({
   useGSAP(
     () => {
       const el = root.current;
-      if (!el || calm()) return;
+      if (!el || calm() || lateStart()) return;
 
       const targets =
         childrenStagger && el.children.length > 0
