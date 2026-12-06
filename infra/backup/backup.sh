@@ -1,5 +1,8 @@
 #!/bin/sh
-# Nightly copy of the database to R2, keeping the last $KEEP.
+# Weekly copy of the database to R2, keeping the last $KEEP.
+#
+# Weekly, not nightly: each copy reads the whole database out of Supabase
+# (~80 MB), and every night came to half the free plan's 5 GB a month.
 #
 # Supabase's free plan takes no backups a project can restore from, so this is
 # the only copy of accounts, stories and progress outside Supabase itself.
@@ -9,6 +12,7 @@ set -eu
 
 KEEP="${BACKUP_KEEP:-7}"
 HOUR="${BACKUP_HOUR_UTC:-20}"   # 20:00 UTC is 03:00 in Vietnam: nobody reading.
+EVERY="${BACKUP_EVERY_DAYS:-7}"
 PREFIX="backups/db"
 
 # Prisma's extra parameters (connection_limit, pgbouncer) mean nothing to
@@ -47,5 +51,12 @@ while true; do
   [ "$next" -le "$now" ] && next=$((next + 86400))
   echo "backup: next run in $(( (next - now) / 60 )) minutes"
   sleep $((next - now))
+  # Counted from the newest copy in R2, not from when this container started:
+  # a deploy restarts it, and deploys can come more often than once a week.
+  last=$($S3 ls "s3://${R2_BUCKET}/${PREFIX}-" | awk '{print $4}' | sort | tail -n 1 | sed 's/^db-//; s/\.dump$//')
+  if [ -n "$last" ] && [ $(( ($(date -u +%s) - $(date -u -d "$last 00:00:00" +%s)) / 86400 )) -lt "$EVERY" ]; then
+    echo "backup: newest copy is from $last, next one when it is $EVERY days old"
+    continue
+  fi
   once || echo "backup: FAILED, will try again tomorrow"
 done
