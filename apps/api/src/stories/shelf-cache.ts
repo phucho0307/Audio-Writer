@@ -7,8 +7,13 @@ import { RedisService } from '../redis/redis.service';
 const KEY = 'shelf:public:v1';
 /** Present while the stored copy is current; its absence means "rebuild". */
 const FRESH = `${KEY}:fresh`;
-/** View counts and the like may lag this long. */
-const FRESH_SECONDS = 60;
+/**
+ * View counts may lag this long. Publishing, editing and rating rebuild at
+ * once regardless. Each rebuild reads every public story (about 1.3 MB out
+ * of Supabase): every minute, that was most of the free plan's monthly
+ * transfer (5 GB).
+ */
+const FRESH_SECONDS = 60 * 60;
 /** The stored copy outlives its freshness, so there is something to serve while rebuilding. */
 const KEEP_SECONDS = 24 * 3600;
 

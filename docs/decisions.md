@@ -678,6 +678,13 @@ Bấm bộ lọc không có gì xảy ra. Trang hiện đủ chữ (server gửi
 - Caddy chỉ còn HTTP/1.1 và HTTP/2. Chưa tìm ra vì sao HTTP/3 đứt trên máy chủ này.
 - *Bài học:* gửi sẵn chữ từ server có thể che việc code không chạy.
 
+## 11r. Vượt quota Supabase (6/12/2026)
+
+Database chỉ 118 MB, nhưng lượng dữ liệu tải ra từ Supabase vượt gói free (5 GB/tháng). Đo bằng pg_stat_statements từ 16/11:
+- Kệ truyện (1.115 truyện, ~1,3 MB mỗi lần) dựng lại hơn 5.000 lần: ~6 GB. Đã đổi từ 1 phút lên 1 giờ; đăng hay sửa truyện vẫn dựng lại ngay.
+- Sao lưu mỗi đêm: ~80 MB mỗi lần, ~2,4 GB/tháng.
+- Đọc chương: ~1 GB, tăng theo người đọc.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.
