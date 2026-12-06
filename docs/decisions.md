@@ -685,6 +685,12 @@ Database chỉ 118 MB, nhưng lượng dữ liệu tải ra từ Supabase vượ
 - Sao lưu mỗi đêm: ~80 MB mỗi lần, ~2,4 GB/tháng.
 - Đọc chương: ~1 GB, tăng theo người đọc.
 
+## 11s. Ai đang online, và lúc nào (6/12/2026)
+
+- Trang quản trị: tên người đã đăng nhập đang mở web, số khách, và lịch sử từng lượt (giờ vào, giờ rời, bao lâu).
+- Lượt đang diễn ra nằm trong Redis; ghi vào bảng `visits` một lần khi người đó vắng 15 phút. Không ghi mỗi phút, để không tốn database.
+- Chỉ người đã đăng nhập; khách chỉ là con số. Trang Quyền riêng tư ghi thêm điều này.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.

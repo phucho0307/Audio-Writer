@@ -70,6 +70,7 @@ model User {
   collaborations BranchCollaborator[]
   premiumOrders  PremiumOrder[]
   feedback       Feedback[]
+  visits         Visit[]
 
   @@map("users")
 }
@@ -727,6 +728,20 @@ model Comment {
 /// One row per person who has opened the site. USER rows carry the account's
 /// id; ANON rows a random id the browser made up. `claimed` marks a browser
 /// whose owner has signed in: they are counted as an account from then on.
+/// A stretch of time a signed-in person had the site open. Written when it
+/// ends: fifteen minutes without a heartbeat. The one still going lives in Redis.
+model Visit {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  startedAt DateTime
+  endedAt   DateTime
+
+  @@index([startedAt])
+  @@index([userId])
+  @@map("visits")
+}
+
 model Visitor {
   kind      String // USER | ANON
   id        String   @db.Uuid

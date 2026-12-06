@@ -10,17 +10,31 @@ const uuid = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 function world(adminEmail = 'owner@x.vn') {
   const kv = new Map();
   const z = new Map();
+  const open = new Map();
+  const hash = new Map();
+  const visits = [];
   const counts = new Map();
   const client = {
     set: async (k, v) => (kv.has(k) ? null : (kv.set(k, v), 'OK')),
     del: async (...ks) => ks.forEach((k) => kv.delete(k)),
-    zadd: async (_k, s, m) => void z.set(m, s),
-    zrem: async (_k, m) => void z.delete(m),
+    zadd: async (k, s, m) => void (k === 'presence:visits:open' ? open : z).set(m, s),
+    zrem: async (k, m) => (k === 'presence:visits:open' ? Number(open.delete(m)) : Number(z.delete(m))),
+    zscore: async (k, m) => { const v = (k === 'presence:visits:open' ? open : z).get(m); return v === undefined ? null : String(v); },
+    zrangebyscore: async (k, lo, hi, ws) => {
+      const top = hi === '+inf' ? Infinity : hi;
+      const hits = [...(k === 'presence:visits:open' ? open : z)].filter(([, s]) => s >= lo && s <= top);
+      return ws ? hits.flatMap(([m, s]) => [m, String(s)]) : hits.map(([m]) => m);
+    },
+    zrange: async () => [...open].flatMap(([m, s]) => [m, String(s)]),
+    hset: async (_k, f, v) => void hash.set(f, v),
+    hget: async (_k, f) => hash.get(f) ?? null,
+    hdel: async (_k, f) => void hash.delete(f),
+    hgetall: async () => Object.fromEntries(hash),
     zremrangebyscore: async (_k, lo, hi) => { for (const [m, s] of z) if (s >= lo && s <= hi) z.delete(m); },
     zcard: async () => z.size,
   };
   const rows = new Map();
-  const w = { me: null, rows, z, writes: 0 };
+  const w = { me: null, rows, z, open, visits, writes: 0 };
   const prisma = {
     visitor: {
       upsert: async ({ where, create, update }) => {
@@ -30,6 +44,11 @@ function world(adminEmail = 'owner@x.vn') {
       },
     },
     $queryRaw: async () => [{ guests: 2, members: 3 }],
+    visit: {
+      create: async ({ data }) => visits.push(data),
+      findMany: async () => [...visits].reverse(),
+    },
+    user: { findMany: async ({ where }) => where.id.in.map((id) => ({ id, handle: `h${id.slice(-2)}`, displayName: 'N', role: 'USER' })) },
   };
   const redis = { client, incrementWindow: async (k) => { counts.set(k, (counts.get(k) ?? 0) + 1); return counts.get(k); } };
   const currentUser = { optional: async () => w.me, current: async () => w.me };
@@ -118,4 +137,40 @@ test('days turn over at midnight in Vietnam', () => {
   const t = Date.parse('2026-12-02T17:30:00Z'); // 00:30 on the 3rd
   assert.equal(vnDay(t), '2026-12-03');
   assert.equal(vnMidnight(t).toISOString(), '2026-12-02T17:00:00.000Z');
+});
+
+test('time on the site becomes one visit, written once it goes quiet', async () => {
+  const w = world();
+  const realNow = Date.now;
+  let t = Date.parse('2026-12-06T13:00:00Z');
+  Date.now = () => t;
+  try {
+    w.me = { id: uuid(9) };
+    for (let i = 0; i < 5; i++) { await w.svc.beat(uuid(1), 'ip'); t += 60_000; }
+    assert.equal(w.visits.length, 0);
+    w.me = { id: uuid(8) };
+    await w.svc.beat(uuid(2), 'ip');
+    w.me = { id: uuid(9), role: 'ADMIN', email: 'owner@x.vn' };
+    let seen = await w.svc.people();
+    assert.equal(seen.members.length, 2);
+    assert.equal(seen.history.filter((v) => v.now).length, 2);
+    assert.equal(new Date(seen.members.find((m) => m.user.handle === 'h09').since).toISOString(), '2026-12-06T13:00:00.000Z');
+
+    t += 20 * 60_000; // both away
+    w.me = { id: uuid(9) };
+    await w.svc.beat(uuid(1), 'ip'); // back: the first visit closes, a new one opens
+    assert.equal(w.visits.length, 2);
+    const first = w.visits.find((v) => v.userId === uuid(9));
+    assert.equal(first.startedAt.toISOString(), '2026-12-06T13:00:00.000Z');
+    assert.equal(first.endedAt.toISOString(), '2026-12-06T13:04:00.000Z');
+    w.me = { id: uuid(9), role: 'ADMIN', email: 'owner@x.vn' };
+    seen = await w.svc.people();
+    assert.equal(seen.members.length, 1);
+    assert.equal(seen.history.length, 3);
+    assert.equal(w.visits.length, 2); // closing again writes nothing twice
+    w.me = { role: 'USER', email: 'owner@x.vn' };
+    await assert.rejects(w.svc.people(), (e) => e.getStatus() === 404);
+  } finally {
+    Date.now = realNow;
+  }
 });

@@ -15,6 +15,12 @@ const ONLINE = 'presence:online';
  * background tabs, so a short window would drop people who still have it open.
  */
 const ONLINE_MS = 15 * 60_000;
+/** Signed-in people whose current visit is still open: score = their last beat. */
+const OPEN = 'presence:visits:open';
+/** When each open visit began. */
+const STARTED = 'presence:visits:start';
+/** How far back the history goes on one page. */
+const HISTORY_DAYS = 31;
 /** Signed-out browsers one network may add in a day, so nobody can inflate the count. */
 const ANON_PER_IP_DAY = 300;
 const DAY_MS = 86_400_000;
@@ -84,6 +90,7 @@ export class PresenceService {
     }
 
     await this.redis.client.zadd(ONLINE, now, who);
+    if (user) await this.visit(user.id, now);
     // Signing in must not leave the same person online twice.
     if (user) await this.redis.client.zrem(ONLINE, `a:${id}`);
 
@@ -111,17 +118,109 @@ export class PresenceService {
     }
   }
 
+  /**
+   * Keeps the account's current visit open, and closes any visit that has gone
+   * quiet - this one, if the person was away, and everyone else's. Removing a
+   * visit from OPEN is what claims the right to write it down, so two API
+   * processes never record the same visit twice.
+   */
+  private async visit(userId: string, now: number): Promise<void> {
+    const r = this.redis.client;
+    const last = await r.zscore(OPEN, userId);
+    if (last !== null && now - Number(last) > ONLINE_MS) await this.close(userId);
+    if (last === null || now - Number(last) > ONLINE_MS) await r.hset(STARTED, userId, String(now));
+    await r.zadd(OPEN, now, userId);
+    await this.closeQuiet(now);
+  }
+
+  private async closeQuiet(now: number): Promise<void> {
+    for (const id of await this.redis.client.zrangebyscore(OPEN, 0, now - ONLINE_MS)) await this.close(id);
+  }
+
+  private async close(userId: string): Promise<void> {
+    const r = this.redis.client;
+    const [last, started] = await Promise.all([r.zscore(OPEN, userId), r.hget(STARTED, userId)]);
+    if ((await r.zrem(OPEN, userId)) !== 1 || last === null) return;
+    await r.hdel(STARTED, userId);
+    const end = Number(last);
+    await this.prisma.visit.create({
+      data: { userId, startedAt: new Date(Number(started ?? end)), endedAt: new Date(end) },
+    });
+  }
+
+  /** Who is here now, by name, and when signed-in people were here before. */
+  async people() {
+    await this.owner();
+    const now = Date.now();
+    await this.closeQuiet(now).catch((err: Error) => this.logger.warn(`presence close: ${err.message}`));
+    const r = this.redis.client;
+    const [beats, open, started] = await Promise.all([
+      r.zrangebyscore(ONLINE, now - ONLINE_MS, '+inf', 'WITHSCORES'),
+      r.zrange(OPEN, 0, -1, 'WITHSCORES'),
+      r.hgetall(STARTED),
+    ]);
+    const lastBeat = new Map<string, number>();
+    let guests = 0;
+    for (let i = 0; i < beats.length; i += 2) {
+      if (beats[i].startsWith('u:')) lastBeat.set(beats[i].slice(2), Number(beats[i + 1]));
+      else guests++;
+    }
+    const ongoing = new Map<string, { start: number; last: number }>();
+    for (let i = 0; i < open.length; i += 2) {
+      ongoing.set(open[i], { start: Number(started[open[i]] ?? open[i + 1]), last: Number(open[i + 1]) });
+    }
+    const since = new Date(now - HISTORY_DAYS * DAY_MS);
+    const past = await this.prisma.visit.findMany({
+      where: { endedAt: { gte: since } },
+      orderBy: { startedAt: 'desc' },
+      take: 1000,
+      select: { userId: true, startedAt: true, endedAt: true },
+    });
+    const ids = [...new Set([...lastBeat.keys(), ...ongoing.keys(), ...past.map((v) => v.userId)])];
+    const users = new Map(
+      (
+        await this.prisma.user.findMany({
+          where: { id: { in: ids } },
+          select: { id: true, handle: true, displayName: true, role: true },
+        })
+      ).map((u) => [u.id, { handle: u.handle, displayName: u.displayName, admin: u.role === Role.ADMIN }]),
+    );
+    const who = (id: string) => users.get(id) ?? null;
+    return {
+      guests,
+      members: [...lastBeat.entries()]
+        .filter(([id]) => who(id))
+        .sort((a, b) => b[1] - a[1])
+        .map(([id, at]) => ({
+          user: who(id)!,
+          lastSeen: new Date(at),
+          since: new Date(ongoing.get(id)?.start ?? at),
+        })),
+      history: [
+        ...[...ongoing.entries()].map(([id, v]) => ({ userId: id, startedAt: new Date(v.start), endedAt: new Date(v.last), now: true })),
+        ...past.map((v) => ({ ...v, now: false })),
+      ]
+        .filter((v) => who(v.userId))
+        .sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime())
+        .map(({ userId, ...v }) => ({ ...v, user: who(userId)! })),
+    };
+  }
+
   private async online(): Promise<number> {
     await this.redis.client.zremrangebyscore(ONLINE, 0, Date.now() - ONLINE_MS);
     return this.redis.client.zcard(ONLINE);
   }
 
   /** The owner's table. The admin role and the owner's own address, both; 404 to anyone else. */
-  async totals() {
+  private async owner(): Promise<void> {
     const me = await this.currentUser.current();
     if (me.role !== Role.ADMIN || !this.adminEmail || me.email.toLowerCase() !== this.adminEmail) {
       throw new NotFoundException();
     }
+  }
+
+  async totals() {
+    await this.owner();
     const now = Date.now();
     const count = async (since: Date) => {
       const [r] = await this.prisma.$queryRaw<{ guests: number; members: number }[]>`
@@ -156,6 +255,11 @@ export class PresenceController {
   @Get('admin/visitors')
   totals() {
     return this.presence.totals();
+  }
+
+  @Get('admin/online')
+  people() {
+    return this.presence.people();
   }
 }
 

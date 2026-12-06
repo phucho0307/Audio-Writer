@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { api, type AdminFeedback, type AdminPayments, type AdminStats, type AdminVisitors, type AdminWriting } from '@/lib/api';
+import { api, type AdminFeedback, type AdminOnline, type AdminPayments, type AdminStats, type AdminVisitors, type AdminWriting } from '@/lib/api';
 import { useAuth } from '@/lib/useAuth';
 
 /**
@@ -36,6 +36,8 @@ export default function AdminPage() {
         <h1 className="display text-3xl">Quản trị</h1>
         <p className="text-[13px] text-[var(--color-muted)]">Không tính tài khoản admin và tài khoản mẫu.</p>
       </header>
+
+      <OnlineNow />
 
       <Visitors />
 
@@ -101,6 +103,119 @@ export default function AdminPage() {
 
       <Payments />
     </div>
+  );
+}
+
+const VN = { timeZone: 'Asia/Ho_Chi_Minh' } as const;
+const clock = (iso: string) => new Date(iso).toLocaleTimeString('vi-VN', { ...VN, hour: '2-digit', minute: '2-digit' });
+const day = (iso: string) => new Date(iso).toLocaleDateString('vi-VN', { ...VN, weekday: 'short', day: 'numeric', month: 'numeric' });
+function span(from: string, to: string): string {
+  const m = Math.max(1, Math.round((Date.parse(to) - Date.parse(from)) / 60_000));
+  return m < 60 ? `${m} phút` : `${Math.floor(m / 60)} giờ ${m % 60 ? `${m % 60} phút` : ''}`.trim();
+}
+const RANGES = [
+  { days: 1, label: 'Hôm nay' },
+  { days: 7, label: '7 ngày' },
+  { days: 31, label: '31 ngày' },
+];
+
+/**
+ * Who is here now, by name, and when signed-in people came before. Guests are
+ * a number only: they have no name to show. Refreshes every minute.
+ */
+function OnlineNow() {
+  const [data, setData] = useState<AdminOnline | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [range, setRange] = useState(1);
+  const [only, setOnly] = useState<string | null>(null);
+  useEffect(() => {
+    const load = () => api.adminOnline().then((d) => { setData(d); setFailed(false); }, () => setFailed(true));
+    void load();
+    const t = setInterval(load, 60_000);
+    return () => clearInterval(t);
+  }, []);
+
+  if (failed && !data) return <p className="text-[13px] text-[var(--color-son)]">Không tải được ai đang online.</p>;
+  if (!data) return null;
+
+  // Midnight in Vietnam (UTC+7 all year), whatever the browser's own zone.
+  const vnToday = new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
+  const from = range === 1 ? Date.parse(`${vnToday}T00:00:00+07:00`) : Date.now() - range * 86_400_000;
+  const rows = data.history.filter((v) => Date.parse(v.endedAt) >= from && (!only || v.user.handle === only));
+  const name = (u: { handle: string; displayName: string; admin: boolean }) => (
+    <button type="button" onClick={() => setOnly(only === u.handle ? null : u.handle)} className="min-w-0 truncate text-left hover:underline">
+      {u.displayName} <span className="text-[var(--color-muted)]">@{u.handle}</span>
+      {u.admin && <span className="ml-1 text-[11px] text-[var(--color-faint)]">admin</span>}
+    </button>
+  );
+
+  return (
+    <section className="flex flex-col gap-3">
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 className="text-[14px] font-medium">Đang online</h2>
+        <span className="text-[12.5px] text-[var(--color-muted)]">
+          {data.members.length} đã đăng nhập · {data.guests} khách
+        </span>
+      </div>
+      {data.members.length === 0 ? (
+        <p className="text-[13px] text-[var(--color-muted)]">Không ai đăng nhập đang mở web.</p>
+      ) : (
+        <ul className="card divide-y divide-[var(--color-line)]">
+          {data.members.map((m) => (
+            <li key={m.user.handle} className="flex items-center justify-between gap-3 px-4 py-2.5 text-[13px]">
+              {name(m.user)}
+              <span className="flex-none text-right text-[12px] tabular-nums text-[var(--color-muted)]">
+                từ {clock(m.since)} · {Date.now() - Date.parse(m.lastSeen) < 2 * 60_000 ? 'đang mở' : `vắng từ ${clock(m.lastSeen)}`}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <div className="mt-2 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h2 className="text-[14px] font-medium">
+          Lịch sử online{only && <> của @{only} <button type="button" onClick={() => setOnly(null)} className="text-[12.5px] font-normal text-[var(--color-accent)] hover:underline">bỏ lọc</button></>}
+        </h2>
+        <div className="flex gap-1.5">
+          {RANGES.map((r) => (
+            <button key={r.days} type="button" onClick={() => setRange(r.days)} aria-pressed={range === r.days} className={`chip ${range === r.days ? 'chip-on' : ''}`}>
+              {r.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      {rows.length === 0 ? (
+        <p className="text-[13px] text-[var(--color-muted)]">Chưa có ai trong khoảng này.</p>
+      ) : (
+        <div className="card max-h-[480px] overflow-auto">
+          <table className="w-full min-w-[480px] text-[13px]">
+            <thead className="sticky top-0 bg-[var(--color-surface)] text-left text-[12px] text-[var(--color-muted)]">
+              <tr>
+                <th scope="col" className="px-4 py-2.5 font-normal">Người dùng</th>
+                <th scope="col" className="px-4 py-2.5 font-normal">Ngày</th>
+                <th scope="col" className="px-4 py-2.5 font-normal">Giờ</th>
+                <th scope="col" className="px-4 py-2.5 text-right font-normal">Bao lâu</th>
+              </tr>
+            </thead>
+            <tbody className="tabular-nums">
+              {rows.map((v) => (
+                <tr key={`${v.user.handle}-${v.startedAt}`} className="border-t border-[var(--color-line)]">
+                  <td className="max-w-[220px] px-4 py-2">{name(v.user)}</td>
+                  <td className="whitespace-nowrap px-4 py-2 text-[var(--color-muted)]">{day(v.startedAt)}</td>
+                  <td className="whitespace-nowrap px-4 py-2">
+                    {clock(v.startedAt)}–{v.now ? <span className="text-[var(--color-accent)]">nay</span> : clock(v.endedAt)}
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-2 text-right text-[var(--color-muted)]">{span(v.startedAt, v.endedAt)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="text-[12.5px] text-[var(--color-muted)]">
+        Giờ Việt Nam. Một lượt là lúc mở web tới lúc rời đi 15 phút. Lịch sử bắt đầu từ lần deploy này. Bấm tên để chỉ xem người đó.
+      </p>
+    </section>
   );
 }
 

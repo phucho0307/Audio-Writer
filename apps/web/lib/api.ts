@@ -567,6 +567,14 @@ export type PremiumOrder = {
 };
 
 export interface VisitorCount { guests: number; members: number; total: number }
+/** Who is on the site now, and when signed-in people were (GET /admin/online). */
+export interface AdminOnline {
+  guests: number;
+  members: { user: OnlineUser; lastSeen: string; since: string }[];
+  /** Newest first. `now`: still going. */
+  history: { user: OnlineUser; startedAt: string; endedAt: string; now: boolean }[];
+}
+export interface OnlineUser { handle: string; displayName: string; admin: boolean }
 export interface AdminVisitors { today: VisitorCount; week: VisitorCount; month: VisitorCount; all: VisitorCount }
 
 export type FeedbackKind = 'BUG' | 'IDEA' | 'OTHER';
@@ -820,6 +828,7 @@ export const api = {
     call<{ ok: true }>('/feedback', { method: 'POST', body: JSON.stringify(f) }),
   beat: (id: string) => call<{ online: number | null }>('/presence', { method: 'POST', body: JSON.stringify({ id }) }),
   adminWriting: () => call<AdminWriting>('/admin/writing'),
+  adminOnline: () => call<AdminOnline>('/admin/online'),
   adminVisitors: () => call<AdminVisitors>('/admin/visitors'),
   adminFeedback: () => call<AdminFeedback[]>('/admin/feedback'),
   adminFeedbackDone: (id: string) => call<{ ok: true }>(`/admin/feedback/${id}/done`, { method: 'POST' }),
