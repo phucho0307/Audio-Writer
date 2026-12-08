@@ -4,14 +4,13 @@ import { useEffect, useState } from 'react';
 import { api, type HomeShelf } from '@/lib/api';
 import Hero from './Hero';
 import { ScrollTrigger } from '@/lib/motion';
-import Marquee from './Marquee';
 import Features from './Features';
 import Journey from './Journey';
 import Bento from './Bento';
 import { Faq, FinalCta } from './Closing';
 
 /** How many sections follow the first screen. */
-const SECTIONS = 6;
+const SECTIONS = 5;
 
 /**
  * The front door.
@@ -68,12 +67,11 @@ export default function Landing({ home }: { home: HomeShelf | null }) {
       <noscript>
         <style>{'.later{content-visibility:visible}'}</style>
       </noscript>
-      <Later on={ready > 0}><Marquee /></Later>
-      <Later on={ready > 1}><Features /></Later>
-      <Later on={ready > 2}><Journey /></Later>
-      <Later on={ready > 3}><Bento totals={totals} /></Later>
-      <Later on={ready > 4}><Faq /></Later>
-      <Later on={ready > 5}><FinalCta /></Later>
+      <Later on={ready > 0}><Features /></Later>
+      <Later on={ready > 1}><Journey /></Later>
+      <Later on={ready > 2}><Bento totals={totals} /></Later>
+      <Later on={ready > 3}><Faq /></Later>
+      <Later on={ready > 4}><FinalCta /></Later>
     </main>
   );
 }
