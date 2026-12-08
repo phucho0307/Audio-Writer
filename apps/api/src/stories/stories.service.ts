@@ -39,6 +39,11 @@ const DAILY_WRITES = { story: 20, chapter: 150, revise: 10 } as const;
 /** Stories per page of "Truyện của tôi". */
 const MINE_PAGE = 24;
 
+const NO_FIRST_CHAPTER = {
+  code: 'FIRST_CHAPTER_EMPTY',
+  message: 'Viết ít nhất vài chữ vào chương 1 rồi mới đăng công khai được.',
+};
+
 @Injectable()
 export class StoriesService {
   constructor(
@@ -155,6 +160,11 @@ export class StoriesService {
 
   async create(dto: CreateStoryDto) {
     const user = await this.currentUser.current();
+    // A new story has no chapters, and a story goes public only once
+    // chapter 1 has words in it - so every story starts private.
+    if (dto.visibility !== undefined && dto.visibility !== Visibility.PRIVATE) {
+      throw new BadRequestException(NO_FIRST_CHAPTER);
+    }
     await this.assertDailyWrites(user.id, 'story');
 
     // A story is never useful without somewhere to write, so the root branch
@@ -316,6 +326,11 @@ export class StoriesService {
       });
     }
 
+    // Readers landing on an empty chapter 1 is a broken story on the shelf.
+    if (story.visibility === Visibility.PRIVATE && visibility !== Visibility.PRIVATE) {
+      await this.assertFirstChapterWritten(story);
+    }
+
     const updated = await this.prisma.story.update({
       where: { id },
       data: dto,
@@ -408,6 +423,19 @@ export class StoriesService {
    * about what a branch actually contains. Takes a transaction client so a
    * revise sees a consistent snapshot.
    */
+  /** Chapter 1 of the version readers would get has some text in it. */
+  private async assertFirstChapterWritten(story: { id: string; mainBranchId: string | null }) {
+    const live = await this.prisma.branch.findFirst({
+      where: story.mainBranchId
+        ? { id: story.mainBranchId }
+        : { storyId: story.id, isRoot: true },
+    });
+    const first = live ? (await this.readableChapters(this.prisma, live))[0] : undefined;
+    if (!first || !first.textPlain.trim()) {
+      throw new BadRequestException(NO_FIRST_CHAPTER);
+    }
+  }
+
   private async readableChapters(
     tx: Pick<PrismaService, 'contribution' | 'branch'>,
     branch: Branch,

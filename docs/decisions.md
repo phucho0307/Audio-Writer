@@ -691,6 +691,13 @@ Database chỉ 118 MB, nhưng lượng dữ liệu tải ra từ Supabase vượ
 - Lượt đang diễn ra nằm trong Redis; ghi vào bảng `visits` một lần khi người đó vắng 15 phút. Không ghi mỗi phút, để không tốn database.
 - Chỉ người đã đăng nhập; khách chỉ là con số. Trang Quyền riêng tư ghi thêm điều này.
 
+## 11t. Đăng công khai phải có chương 1 (8/12/2026)
+
+- **Luật:** truyện chỉ chuyển từ riêng tư sang công khai khi chương 1 của bản người đọc thấy (nhánh chính, hoặc nhánh gốc) có chữ. Toàn dấu cách cũng tính là trống.
+- **Tạo truyện:** form "Truyện của tôi" bỏ lựa chọn Công khai. Truyện mới chưa có chương nào nên luôn bắt đầu riêng tư, và API từ chối nếu tạo mà đòi công khai.
+- **Vì sao kiểm ở API:** web chỉ hiện lỗi API trả về. Vì vậy không ai lách được bằng cách gọi API thẳng, và chỉ có một chỗ giữ luật.
+- **Chưa chặn:** truyện đã công khai mà sau đó bị xoá trắng chương 1. Luật chỉ giữ ở lúc đăng.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.
