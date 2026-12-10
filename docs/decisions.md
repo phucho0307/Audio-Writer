@@ -830,6 +830,25 @@ AI tự mở rộng phạm vi (làm trang Xếp hạng riêng khi chỉ cần b�
 agent cùng sửa một file. Từ đó: hỏi rõ phạm vi trước khi xây; mỗi agent chỉ commit đúng phần
 của mình.
 
+**"Làm sao bạn biết có bao nhiêu người dùng?"** (mục 11s)
+Tự đo bằng heartbeat, không dùng Google Analytics.
+- *Heartbeat:* trang đang mở gửi một nhịp mỗi phút. Redis lưu lần nhịp cuối của từng người
+  trong một sorted set. "Đang online" là ai đã nhịp trong 15 phút gần nhất: điện thoại hay
+  đóng băng tab nền, nên khung ngắn hơn sẽ đếm hụt.
+- *Ai là một người:* người đã đăng nhập tính theo tài khoản, dù mở nhiều máy. Khách tính
+  theo một id ngẫu nhiên do trình duyệt giữ, không lưu IP hay trang đã xem. Khi khách đăng
+  nhập thì id đó gộp vào tài khoản, không bị đếm hai lần.
+- *Tổng số người:* nhịp đầu tiên trong ngày (giờ Việt Nam) của mỗi người mới ghi vào
+  database. Các nhịp khác chỉ ở Redis, nên database không phải ghi mỗi phút. Từ đó tính được
+  người mới, người quay lại, số người mỗi ngày.
+- *Lịch sử từng lượt:* với người đã đăng nhập, mỗi lượt vào ghi một dòng (giờ vào, giờ rời)
+  khi người đó vắng đủ 15 phút. Hai tiến trình API cùng đóng một lượt thì chỉ một bên ghi.
+- *Lọc nhiễu:* bỏ bot theo User-Agent (crawler, headless, link preview). Mỗi IP tối đa 300
+  khách mới một ngày, để một script không thổi phồng con số. Admin không tính là người quay
+  lại.
+- *Giới hạn, nói thẳng:* khách xoá dữ liệu trình duyệt hoặc đổi máy thì bị đếm thành người
+  mới. Số online trên trang công khai là số demo; số thật chỉ admin xem được (mục 13).
+
 ---
 
 ## Trạng thái (17/11/2026)
