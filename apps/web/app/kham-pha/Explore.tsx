@@ -269,15 +269,6 @@ export default function Explore({
               </button>
             ))}
           </div>
-          {shelf !== 'library' && shelf !== 'chinese' && <div className="flex flex-col gap-2.5">
-            <span className="label text-[10px]">Tác giả</span>
-            <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Lọc tác giả nổi tiếng">
-              <button type="button" onClick={() => chooseAuthor(null)} aria-pressed={shelf === 'famous' && authorId === null} className={`chip shrink-0 ${shelf === 'famous' && authorId === null ? 'chip-on' : ''}`}>Tất cả tác giả</button>
-              {(head?.authors ?? []).map((author) => <button key={author.id} type="button" onClick={() => chooseAuthor(author.id)} aria-pressed={authorId === author.id} className={`chip shrink-0 ${authorId === author.id ? 'chip-on' : ''}`}>
-                {author.name}<span className="text-[10.5px] opacity-60">{author.n}</span>
-              </button>)}
-            </div>
-          </div>}
         </div>
 
         {selectedAuthor && <p className="max-w-[70ch] border-l-2 border-[var(--color-accent)] pl-4 text-[14px] leading-relaxed text-[var(--color-muted)]">{selectedAuthor.note}</p>}
