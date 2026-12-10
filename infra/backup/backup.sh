@@ -10,7 +10,7 @@
 #   pg_restore --clean --if-exists --no-owner -d "$URL" db-YYYY-MM-DD.dump
 set -eu
 
-KEEP="${BACKUP_KEEP:-7}"
+KEEP="${BACKUP_KEEP:-3}"
 HOUR="${BACKUP_HOUR_UTC:-20}"   # 20:00 UTC is 03:00 in Vietnam: nobody reading.
 EVERY="${BACKUP_EVERY_DAYS:-7}"
 PREFIX="backups/db"

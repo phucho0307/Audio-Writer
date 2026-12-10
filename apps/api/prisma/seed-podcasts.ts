@@ -53,9 +53,10 @@ function synopsisOf(text: string): string {
   return first.length > 220 ? `${first.slice(0, 220).replace(/\s+\S*$/, '')}…` : first;
 }
 
+/** Shown as "Ẩn danh": the site names neither the writer nor where it was posted. */
 const SOURCES = {
-  offmychest: { name: 'Reddit r/offmychest', authorName: 'r/offmychest' },
-  unfiltered: { name: 'Unfiltered Stories', authorName: 'Unfiltered Stories' },
+  offmychest: { name: 'Ẩn danh', authorName: 'Ẩn danh' },
+  unfiltered: { name: 'Ẩn danh', authorName: 'Ẩn danh' },
 } as const;
 
 async function main() {
@@ -91,7 +92,7 @@ async function main() {
   const owner = await prisma.user.findFirst({ where: { role: Role.ADMIN }, orderBy: { createdAt: 'asc' } });
   if (!owner) throw new Error('An existing library administrator is required.');
   const importedAt = new Date().toISOString();
-  let created = 0, verified = 0;
+  let created = 0, verified = 0, renamed = 0;
   for (const [i, e] of episodes.entries()) {
     const storyId = stableId(e.id);
     const branchId = stableId(`${e.id}:main`);
@@ -102,6 +103,14 @@ async function main() {
       const existing = await tx.contribution.findUnique({ where: { id: chapterId } });
       if (existing) {
         if (existing.textPlain !== text) throw new Error(`Published text differs: ${e.id}`);
+        // Only the byline may change on an episode already loaded.
+        const story = await tx.story.findUniqueOrThrow({ where: { id: storyId }, select: { textSource: true } });
+        const was = story.textSource as Record<string, unknown>;
+        const source = SOURCES[e.source_id];
+        if (was.authorName !== source.authorName || was.name !== source.name) {
+          await tx.story.update({ where: { id: storyId }, data: { textSource: { ...was, authorName: source.authorName, name: source.name } } });
+          renamed++;
+        }
         verified++;
         return;
       }
@@ -129,7 +138,7 @@ async function main() {
     }, { timeout: 30_000 });
   }
   const open = await prisma.story.count({ where: { id: { in: episodes.map((e) => stableId(e.id)) }, visibility: Visibility.PUBLIC } });
-  console.log(JSON.stringify({ created, verified, public: open }));
+  console.log(JSON.stringify({ created, verified, renamed, public: open }));
 }
 
 main()
