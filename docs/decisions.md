@@ -728,6 +728,32 @@ Database chỉ 118 MB, nhưng lượng dữ liệu tải ra từ Supabase vượ
 - Trình duyệt chặn localStorage thì không bao giờ hỏi, thay vì hỏi mỗi lần vào.
 - **Không bao giờ hỏi người đã đăng nhập**, kể cả người từng đăng nhập trên trình duyệt đó rồi đăng xuất. Lý do: nếu mạng rớt đúng lúc mở trang, web tạm coi người đã đăng nhập là khách; ghi nhớ "trình duyệt này từng đăng nhập" để tránh hỏi nhầm họ.
 
+## 11x. Máy chủ sau khi hết gói thử Google Cloud (ghi 10/12/2026)
+
+Gói thử hết khoảng giữa tháng 2/2027. Điều kiện: đặt ở **Singapore** (cùng chỗ Supabase), **8 GB RAM trở lên**, vì giọng VieNeu chiếm khoảng 3,6 GB. Thiếu RAM thì VieNeu không chạy chậm hơn mà bị tắt ngang.
+
+- **Chọn: OVHcloud VPS-2, Singapore.** 4 vCore, 8 GB RAM, 75 GB NVMe, cổng 1 Gbps. Trang OVH ghi "From US$8.50 ex. GST/month" (bản SGD là S$10.88). Đã gồm backup hằng ngày giữ 7 ngày và chống DDoS.
+- **Dự phòng thoải mái hơn: VPS-3**, 6 vCore, 12 GB, khoảng 12,32 USD/tháng.
+- **Cần kiểm tra lúc mua** (trang OVH không ghi rõ):
+  - giá 8,5 USD có phải cam kết 12 tháng không; một bài so sánh gói ở Mỹ thấy trả theo tháng là 10 USD, cam kết năm là 8,5 USD;
+  - giá đã gồm thuế chưa (trang ghi giá chưa thuế);
+  - có Ubuntu 24.04 không, CPU x86 hay ARM (gần như chắc x86);
+  - Singapore còn máy không.
+- **Lưu ý:**
+  - Châu Á có hạn mức 1 TB lưu lượng mỗi tháng cho VPS-2, vượt thì bị giảm tốc còn 10 Mbps. Không sao, vì âm thanh phát từ R2 chứ không qua máy.
+  - Một bài viết nói gói VPS đặt ngoài Mỹ **không nâng cấp được** sau khi giao máy. Nếu sợ thiếu RAM thì lấy luôn VPS-3.
+  - Trên Trustpilot có người phàn nàn về chuyện gia hạn: đã trả gói 1 năm vẫn bị ra hoá đơn, rồi bị khoá máy. Nên tắt tự gia hạn, đặt lịch nhắc, và luôn có backup database trên R2 (đã có, chạy mỗi đêm).
+  - Với 8 GB, đặt VIENEU_MEM_LIMIT khoảng 5g.
+- **Thử trước: Oracle Always Free.** ARM 2 lõi / 12 GB, miễn phí, đã bị cắt từ 4 lõi / 24 GB trong năm 2026. Rủi ro: máy ARM (phải build lại image, VieNeu trên ARM chưa thử), khó tạo máy ở Singapore, có thể bị thu hồi khi nhàn rỗi, tài khoản có thể bị khoá. Được thì dùng, không thì sang OVH.
+- **Đã loại:**
+  - Google Cloud miễn phí: 1 GB, chỉ ở Mỹ.
+  - AWS, Alibaba: chỉ là dùng thử.
+  - Azure for Students: 100 USD một năm, không đủ chạy lâu.
+  - Hugging Face Spaces: chạy Docker phải trả phí, ngủ sau 48 giờ, ổ đĩa bị xoá khi khởi động lại.
+  - Vultr Singapore 8 GB: khoảng 40 USD.
+  - Hetzner Singapore: khoảng 49 EUR.
+  - Contabo Singapore: các nguồn ghi giá khác nhau, và lần kiểm tra 18/11 gói rẻ đã hết hàng.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.
