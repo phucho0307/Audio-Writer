@@ -5,8 +5,10 @@ import { AuthorType, PrismaClient, Role, StoryStatus, Visibility } from '@prisma
 import { PODCAST_COLLECTION, podcastPostedAt } from '../src/stories/podcast';
 
 /**
- * "Tâm sự": translated confessions, one story of one chapter each. Of the 200,
- * those under MIN_WORDS are left out.
+ * "Tâm sự": confessions, one story of one chapter each. Ranks 1-200 are
+ * translated; from 201 they were written in Vietnamese (`native`), and sit
+ * between the translated ones on the shelf, one in every four. Those under
+ * MIN_WORDS are left out.
  *
  * The texts live in prisma/podcast-stories/ (ignored by git, like the other
  * imported texts). This script always rewrites the web catalogue
@@ -19,7 +21,8 @@ import { PODCAST_COLLECTION, podcastPostedAt } from '../src/stories/podcast';
  */
 type Source = {
   rank: number; id: string; title: string; content: string;
-  author_display: string; source_id: 'offmychest' | 'unfiltered'; source_url: string; tags: string[];
+  author_display: string; source_id: keyof typeof SOURCES; source_url: string; tags: string[];
+  native?: boolean;
 };
 
 const prisma = new PrismaClient();
@@ -60,15 +63,25 @@ function synopsisOf(text: string): string {
 const SOURCES = {
   offmychest: { name: 'Ẩn danh', authorName: 'Ẩn danh' },
   unfiltered: { name: 'Ẩn danh', authorName: 'Ẩn danh' },
+  vozforums: { name: 'Ẩn danh', authorName: 'Ẩn danh' },
 } as const;
+
+const TRANSLATED = 200;
+/**
+ * Days back from the newest, which is also the shelf order. The translated
+ * ones were first put up one a day by rank; a native one goes in after every
+ * fourth of those.
+ */
+const ageOf = (e: Source) => (e.rank <= TRANSLATED ? e.rank - 1 : (e.rank - TRANSLATED - 1) * 4 + 1.5);
 
 async function main() {
   const data: { stories: Source[] } = JSON.parse(
     await readFile(join(__dirname, 'podcast-stories', 'stories.vi.json'), 'utf8'),
   );
-  const all = [...data.stories].sort((a, b) => a.rank - b.rank);
-  if (all.length !== 200 || new Set(all.map((e) => e.id)).size !== 200) {
-    throw new Error('Expected 200 distinct stories.');
+  const all = [...data.stories].sort((a, b) => ageOf(a) - ageOf(b));
+  if (all.filter((e) => e.rank <= TRANSLATED).length !== TRANSLATED || new Set(all.map((e) => e.id)).size !== all.length
+    || new Set(all.map((e) => e.rank)).size !== all.length) {
+    throw new Error(`Expected ${TRANSLATED} translated stories and distinct ids and ranks.`);
   }
   const episodes = all.filter((e) => words(e.content) >= MIN_WORDS);
   const short = all.filter((e) => words(e.content) < MIN_WORDS);
@@ -98,12 +111,12 @@ async function main() {
   if (!owner) throw new Error('An existing library administrator is required.');
   const importedAt = new Date().toISOString();
   let created = 0, verified = 0, renamed = 0, retexted = 0, retitled = 0;
-  for (const [i, e] of episodes.entries()) {
+  for (const e of episodes) {
     const storyId = stableId(e.id);
     const branchId = stableId(`${e.id}:main`);
     const chapterId = stableId(`${e.id}:chapter:0`);
     const text = e.content.trim();
-    const releaseAt = podcastPostedAt(i);
+    const releaseAt = podcastPostedAt(ageOf(e));
     await prisma.$transaction(async (tx) => {
       const existing = await tx.contribution.findUnique({ where: { id: chapterId } });
       if (existing) {
@@ -146,7 +159,9 @@ async function main() {
           // The original address stays in prisma/podcast-stories/ only.
           authorId: PODCAST_COLLECTION, authorName: source.authorName, name: source.name, url: '',
           importedAt, collectionId: PODCAST_COLLECTION, translator: null,
-          changes: 'Dịch sang tiếng Việt, giữ ngôi kể, thứ tự và ý của bài gốc.',
+          changes: e.native
+            ? 'Bài viết bằng tiếng Việt, giữ nguyên lời người viết; chỉ viết đầy đủ chữ tắt.'
+            : 'Dịch sang tiếng Việt, giữ ngôi kể, thứ tự và ý của bài gốc.',
           releaseAt: releaseAt.toISOString(),
         },
         genres: genresOf(e.tags), language: 'vi', status: StoryStatus.COMPLETE,
