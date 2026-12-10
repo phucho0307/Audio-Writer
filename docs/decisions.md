@@ -859,6 +859,7 @@ Tự đo bằng heartbeat, không dùng Google Analytics.
   gần nhất sau ngày ghé đầu tiên. Không cần lưu thêm gì, vì bảng visitors đã có hai mốc đó. Ngày
   tính theo giờ Việt Nam bằng cột UTC + 7 giờ. Lúc làm phát hiện truy vấn cũ viết
   `AT TIME ZONE` trên cột không có múi giờ, nên ngày bị lệch, sửa luôn.
+- *Mục tiêu đổi từ 20 thành 100:* ô lớn đầu trang quản trị giờ là tổng số người quay lại từ trước tới nay, cả khách lẫn tài khoản, trên mục tiêu 100. Trước đó là tài khoản đăng nhập 2 ngày trong 30 ngày, trên 20.
 - *Lịch sử từng lượt:* với người đã đăng nhập, mỗi lượt vào ghi một dòng (giờ vào, giờ rời)
   khi người đó vắng đủ 15 phút. Hai tiến trình API cùng đóng một lượt thì chỉ một bên ghi.
 - *Lọc nhiễu:* bỏ bot theo User-Agent (crawler, headless, link preview). Mỗi IP tối đa 300

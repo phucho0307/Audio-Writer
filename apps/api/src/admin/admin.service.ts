@@ -12,12 +12,12 @@ const REAL = { role: { not: Role.ADMIN }, NOT: { email: { endsWith: '.local' } }
 
 /**
  * The numbers that decide whether the trial run becomes a paid deployment:
- * the plan is to pay for real hosting once twenty people use the site.
+ * the plan is to pay for real hosting once a hundred people use the site.
  *
- * "Use" means came back, not signed up: a person counts as a returning
- * reader once they have been active on two different days. Activity is a
- * session being issued, which happens at sign-in and every time the access
- * token is refreshed, so any visit by a signed-in reader leaves one.
+ * "Use" means came back, not signed up: anyone, signed in or not, seen on a
+ * later Vietnam day than their first visit. Signed-out people are counted by
+ * their browser, as in PresenceService; a browser that later signed in counts
+ * once, as its account.
  *
  * Admins are left out of every count, and so are the seeded accounts
  * (`@audiowriter.local`, from prisma/seed-stories.ts): the owner testing the
@@ -120,6 +120,15 @@ export class AdminService {
       GROUP BY s."userId"`;
     const activeWithin = (d: number) => days.filter((r) => r.last > since(d)).length;
 
+    // Columns hold UTC without a zone, and Vietnam is UTC+7 all year.
+    const [{ returning }] = await this.prisma.$queryRaw<{ returning: number }[]>`
+      SELECT COUNT(*)::int AS returning
+      FROM visitors v
+      LEFT JOIN users u ON v.kind = 'USER' AND u.id = v.id
+        AND u.role::text <> 'ADMIN' AND u.email NOT LIKE '%.local'
+      WHERE ("lastSeen" + interval '7 hours')::date > ("firstSeen" + interval '7 hours')::date
+        AND ((v.kind = 'ANON' AND NOT v.claimed) OR (v.kind = 'USER' AND u.id IS NOT NULL))`;
+
     const [users, newWeek, verified, listeners, comments, follows, ratings, signups] = await Promise.all([
       this.prisma.user.count({ where: REAL }),
       this.prisma.user.count({ where: { ...REAL, createdAt: { gt: since(7) } } }),
@@ -139,8 +148,8 @@ export class AdminService {
     ]);
 
     return {
-      goal: 20,
-      returning: days.filter((r) => Number(r.days) >= 2).length,
+      goal: 100,
+      returning,
       users,
       newWeek,
       verified,

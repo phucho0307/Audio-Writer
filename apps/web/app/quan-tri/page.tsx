@@ -6,7 +6,7 @@ import { useAuth } from '@/lib/useAuth';
 
 /**
  * Is anyone using the site? The trial deployment becomes a paid one at
- * twenty returning readers, so that number leads; the rest says where the
+ * a hundred returning visitors, so that number leads; the rest says where the
  * activity is.
  *
  * Not linked from anywhere. Anyone but an admin gets a plain "not found".
@@ -43,7 +43,7 @@ export default function AdminPage() {
 
       <section className="card flex flex-col gap-3 p-6">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 className="text-[14px] font-medium">Người dùng quay lại</h2>
+          <h2 className="text-[14px] font-medium">Tổng số người quay lại</h2>
           <span className="text-[12.5px] text-[var(--color-muted)]">mục tiêu {stats.goal}</span>
         </div>
         <p className="display text-5xl tabular-nums">
@@ -56,7 +56,7 @@ export default function AdminPage() {
         <p className="text-[12.5px] leading-relaxed text-[var(--color-muted)]">
           {reached
             ? 'Đã đạt mục tiêu: đến lúc chuyển sang máy chủ trả phí.'
-            : 'Người đăng nhập vào trang ít nhất 2 ngày khác nhau trong 30 ngày qua.'}
+            : 'Từ trước tới nay, cả khách chưa đăng nhập: ai đã ghé lại vào một ngày sau ngày đầu tiên.'}
         </p>
       </section>
 
