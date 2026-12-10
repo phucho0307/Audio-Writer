@@ -92,7 +92,7 @@ async function main() {
   const owner = await prisma.user.findFirst({ where: { role: Role.ADMIN }, orderBy: { createdAt: 'asc' } });
   if (!owner) throw new Error('An existing library administrator is required.');
   const importedAt = new Date().toISOString();
-  let created = 0, verified = 0, renamed = 0;
+  let created = 0, verified = 0, renamed = 0, retexted = 0;
   for (const [i, e] of episodes.entries()) {
     const storyId = stableId(e.id);
     const branchId = stableId(`${e.id}:main`);
@@ -102,13 +102,29 @@ async function main() {
     await prisma.$transaction(async (tx) => {
       const existing = await tx.contribution.findUnique({ where: { id: chapterId } });
       if (existing) {
-        if (existing.textPlain !== text) throw new Error(`Published text differs: ${e.id}`);
-        // Only the byline may change on an episode already loaded.
-        const story = await tx.story.findUniqueOrThrow({ where: { id: storyId }, select: { textSource: true } });
+        const story = await tx.story.findUniqueOrThrow({ where: { id: storyId }, select: { textSource: true, title: true, branchCount: true } });
+        // A corrected episode (a mention of where it was first posted taken
+        // out): the one chapter is rewritten in place. Never once someone has
+        // forked it - their branch reads this chapter by reference.
+        if (existing.textPlain !== text || story.title !== e.title.trim()) {
+          if (story.branchCount > 1) throw new Error(`Forked, not rewriting: ${e.id}`);
+          await tx.contribution.update({
+            where: { id: chapterId },
+            data: { title: e.title.trim(), content: { type: 'doc', text }, textPlain: text, wordCount: words(text) },
+          });
+          await tx.story.update({
+            where: { id: storyId },
+            data: { title: e.title.trim(), synopsis: synopsisOf(text), wordCount: words(text) },
+          });
+          // The narration said the old words; the next listener gets it made again.
+          await tx.audioClip.deleteMany({ where: { contributionId: chapterId } });
+          await tx.storyCard.updateMany({ where: { storyId }, data: { stale: true } });
+          retexted++;
+        }
         const was = story.textSource as Record<string, unknown>;
         const source = SOURCES[e.source_id];
-        if (was.authorName !== source.authorName || was.name !== source.name) {
-          await tx.story.update({ where: { id: storyId }, data: { textSource: { ...was, authorName: source.authorName, name: source.name } } });
+        if (was.authorName !== source.authorName || was.name !== source.name || was.url !== '') {
+          await tx.story.update({ where: { id: storyId }, data: { textSource: { ...was, authorName: source.authorName, name: source.name, url: '' } } });
           renamed++;
         }
         verified++;
@@ -118,7 +134,9 @@ async function main() {
       await tx.story.create({ data: {
         id: storyId, ownerId: owner.id, title: e.title.trim(), synopsis: synopsisOf(text),
         textSource: {
-          authorId: PODCAST_COLLECTION, authorName: source.authorName, name: source.name, url: e.source_url,
+          // No link: the site does not say where a story was first posted.
+          // The original address stays in prisma/podcast-stories/ only.
+          authorId: PODCAST_COLLECTION, authorName: source.authorName, name: source.name, url: '',
           importedAt, collectionId: PODCAST_COLLECTION, translator: null,
           changes: 'Dịch sang tiếng Việt, giữ ngôi kể, thứ tự và ý của bài gốc.',
           releaseAt: releaseAt.toISOString(),
@@ -138,7 +156,7 @@ async function main() {
     }, { timeout: 30_000 });
   }
   const open = await prisma.story.count({ where: { id: { in: episodes.map((e) => stableId(e.id)) }, visibility: Visibility.PUBLIC } });
-  console.log(JSON.stringify({ created, verified, renamed, public: open }));
+  console.log(JSON.stringify({ created, verified, renamed, retexted, public: open }));
 }
 
 main()

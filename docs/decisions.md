@@ -700,7 +700,8 @@ Database chỉ 118 MB, nhưng lượng dữ liệu tải ra từ Supabase vượ
 
 ## 11u. Kệ "Podcast tâm sự" (10/12/2026)
 
-- **Nội dung:** 200 bài tâm sự Codex gom và dịch sang tiếng Việt (191 bài từ Reddit r/offmychest, 9 bài từ Unfiltered Stories). Đã báo rủi ro bản quyền; người làm chủ chọn đăng bản dịch như hiện tại. Không ghi tên tài khoản người viết, chỉ ghi nguồn và link gốc.
+- **Nội dung:** 200 bài tâm sự Codex gom và dịch sang tiếng Việt từ các diễn đàn nước ngoài. Đã báo rủi ro bản quyền; người làm chủ chọn đăng bản dịch.
+- **Ẩn danh hoàn toàn:** người làm chủ không muốn người nghe thấy nguồn. Mọi tập ghi "Ẩn danh", không link, không ô nguồn. 12 tập có nhắc tên diễn đàn ngay trong bài được sửa đúng chỗ đó ("trên mạng", "mọi người"); giọng đọc cũ của các tập này bị xoá để lần nghe sau đọc theo chữ mới. Link gốc chỉ giữ trong file nguồn trên máy, ngoài git.
 - **Mỗi tập là một truyện một chương:** nghe, nhớ chỗ đang nghe, chấm sao, hẹn giờ tắt đều có sẵn, không xây lại gì. `lib/podcast-catalog.json` chỉ ghi id, tên, nguồn, chủ đề và số phút; toàn văn nằm ngoài git như các kho truyện nhập khác.
 - **Lên hết một lần:** ban đầu định mỗi tối 21h ra một tập, nhưng người làm chủ muốn lên đủ 200 tập ngay. Ngày đăng hiển thị cách nhau một ngày, để "Mới nhất" có thứ tự.
 - **Thẻ:** hiện "N phút nghe" thay cho số chương (khoảng 180 chữ một phút). Chủ đề dùng hàng chip thể loại có sẵn.
