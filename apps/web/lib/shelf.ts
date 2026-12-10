@@ -2,7 +2,7 @@ import type { TextSource } from './api';
 import type { Rating } from './ratings';
 
 /** What Khám phá asks its own server for, and what comes back. */
-export type Shelf = 'all' | 'library' | 'famous' | 'chinese';
+export type Shelf = 'all' | 'library' | 'famous' | 'chinese' | 'podcast';
 export type SortBy = 'popular' | 'latest' | 'liked';
 
 export interface ShelfItem {

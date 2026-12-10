@@ -9,7 +9,7 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 export default async function Page({ searchParams }: Props) {
   const q = await searchParams;
   const author = typeof q.tacgia === 'string' ? q.tacgia.slice(0, 80) : null;
-  let shelf: Shelf = q.ke === 'truyen-trung' ? 'chinese' : author ? 'famous' : 'all';
+  let shelf: Shelf = q.ke === 'truyen-trung' ? 'chinese' : q.ke === 'podcast' ? 'podcast' : author ? 'famous' : 'all';
   let authorId = shelf === 'famous' ? author : null;
   const ask = () => within(shelfPage({ shelf, authorId, genres: [], query: '', sort: 'popular', page: 1 }));
   let first = await ask();

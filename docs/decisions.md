@@ -698,6 +698,13 @@ Database chỉ 118 MB, nhưng lượng dữ liệu tải ra từ Supabase vượ
 - **Vì sao kiểm ở API:** web chỉ hiện lỗi API trả về. Vì vậy không ai lách được bằng cách gọi API thẳng, và chỉ có một chỗ giữ luật.
 - **Chưa chặn:** truyện đã công khai mà sau đó bị xoá trắng chương 1. Luật chỉ giữ ở lúc đăng.
 
+## 11u. Kệ "Podcast tâm sự" (10/12/2026)
+
+- **Nằm ở đâu:** một nút lọc mới ở Khám phá, sau "Tác giả nổi tiếng", link riêng `/kham-pha?ke=podcast`.
+- **Dữ liệu:** mỗi podcast là một truyện trên site. `lib/podcast-catalog.json` chỉ ghi truyện nào là podcast, cùng tên host, thể loại và ảnh bìa, giống cách làm kệ Truyện Trung. Vì vậy podcast nghe được, nhớ chỗ đang nghe và chấm sao được như truyện, không phải xây lại gì.
+- **Không nằm trong "Tất cả":** podcast không phải truyện, trộn vào thì làm lệch kệ truyện.
+- **Danh sách trống thì ẩn nút:** Codex đổ dữ liệu vào là nút tự hiện.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.

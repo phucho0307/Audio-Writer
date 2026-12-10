@@ -165,6 +165,7 @@ export default function Explore({
     const url = new URL(window.location.href);
     url.searchParams.delete('tacgia');
     if (next === 'chinese') url.searchParams.set('ke', 'truyen-trung');
+    else if (next === 'podcast') url.searchParams.set('ke', 'podcast');
     else url.searchParams.delete('ke');
     window.history.replaceState(null, '', url);
   }
@@ -201,11 +202,11 @@ export default function Explore({
       {!featured && head && (
         <Reveal as="header" className="flex max-w-[48ch] flex-col gap-3">
           <SpiritText
-            text={shelf === 'chinese' ? CHINESE_SHELF_NAME : shelf === 'famous' ? 'Truyện của những tác giả bạn yêu thích.' : 'Tìm câu chuyện tiếp theo của bạn.'}
+            text={shelf === 'chinese' ? CHINESE_SHELF_NAME : shelf === 'podcast' ? 'Podcast tâm sự.' : shelf === 'famous' ? 'Truyện của những tác giả bạn yêu thích.' : 'Tìm câu chuyện tiếp theo của bạn.'}
             className="display text-[2.4rem] leading-[1.05] sm:text-[2.9rem]"
           />
           <p className="text-[15px] leading-relaxed text-[var(--color-muted)]">
-            {shelf === 'chinese' ? 'Trà xanh, hào môn, báo thù và những lần làm lại cuộc đời. Đọc và nghe trọn bộ ngay tại đây, không quảng cáo.' : <>Khám phá truyện trên {BRAND}, cùng tác phẩm và bản kể từ những tác giả bạn yêu thích.</>}
+            {shelf === 'chinese' ? 'Trà xanh, hào môn, báo thù và những lần làm lại cuộc đời. Đọc và nghe trọn bộ ngay tại đây, không quảng cáo.' : shelf === 'podcast' ? 'Những câu chuyện thật, kể chậm, để nghe lúc khuya hay trên đường về.' : <>Khám phá truyện trên {BRAND}, cùng tác phẩm và bản kể từ những tác giả bạn yêu thích.</>}
           </p>
         </Reveal>
       )}
@@ -217,7 +218,7 @@ export default function Explore({
       <section className="flex flex-col gap-6">
         <div className="flex flex-wrap items-baseline justify-between gap-4">
           <h2 className="label">
-            {mode === 'ai' ? 'Tìm truyện' : selectedAuthor ? selectedAuthor.name : picked.length ? `Thể loại · ${picked.map(labelOf).join(' + ')}` : shelf === 'chinese' ? 'Truyện Trung' : shelf === 'famous' ? 'Tác giả nổi tiếng' : shelf === 'library' ? `Truyện trên ${BRAND}` : 'Tất cả truyện'}
+            {mode === 'ai' ? 'Tìm truyện' : selectedAuthor ? selectedAuthor.name : picked.length ? `Thể loại · ${picked.map(labelOf).join(' + ')}` : shelf === 'chinese' ? 'Truyện Trung' : shelf === 'podcast' ? 'Podcast tâm sự' : shelf === 'famous' ? 'Tác giả nổi tiếng' : shelf === 'library' ? `Truyện trên ${BRAND}` : 'Tất cả truyện'}
           </h2>
           {mode === 'plain' && head && (
             <span className="text-[12.5px] text-[var(--color-faint)]">
@@ -251,7 +252,11 @@ export default function Explore({
             {([{ id: 'all', label: 'Tất cả' },
               { id: 'library', label: `Truyện trên ${BRAND}` },
               { id: 'chinese', label: 'Truyện Trung' },
-              { id: 'famous', label: 'Tác giả nổi tiếng' }] as const).map((option) => (
+              { id: 'famous', label: 'Tác giả nổi tiếng' },
+              { id: 'podcast', label: 'Podcast tâm sự' }] as const)
+              // Hidden until there is something on it.
+              .filter((option) => option.id !== 'podcast' || (head?.counts?.podcast ?? 0) > 0 || shelf === 'podcast')
+              .map((option) => (
               <button key={option.id} type="button" onClick={() => chooseShelf(option.id)} aria-pressed={shelf === option.id} className={`chip ${shelf === option.id ? 'chip-on' : ''}`}>
                 {option.label}<span className="text-[10.5px] opacity-60">{head?.counts?.[option.id] ?? ''}</span>
               </button>

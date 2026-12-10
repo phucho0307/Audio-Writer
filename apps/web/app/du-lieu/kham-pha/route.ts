@@ -3,7 +3,7 @@ import type { Shelf, SortBy } from '@/lib/shelf';
 
 export const dynamic = 'force-dynamic';
 
-const SHELVES: Shelf[] = ['all', 'library', 'famous', 'chinese'];
+const SHELVES: Shelf[] = ['all', 'library', 'famous', 'chinese', 'podcast'];
 const SORTS: SortBy[] = ['popular', 'latest', 'liked'];
 
 /** Requests per address per minute. Far above a person typing, far below a script. */

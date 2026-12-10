@@ -4,6 +4,7 @@ import { BRAND } from './brand';
 import { storyAuthorHandle } from './chapter-author';
 import { CHINESE_WORKS, matchesChineseSearch, type ChineseWork } from './chinese-catalog';
 import { FAMOUS_AUTHORS, FAMOUS_WORKS, famousAuthor, foldSearch, matchesCatalogSearch, type FamousWork } from './famous-catalog';
+import { PODCASTS, matchesPodcastSearch, type PodcastWork } from './podcast-catalog';
 import { byFamousAuthor, postedAt } from './posted';
 import { storyRating } from './ratings';
 import { blurb, SHELF_PAGE, type Shelf, type ShelfFeature, type ShelfItem, type ShelfPage, type SortBy } from './shelf';
@@ -32,6 +33,7 @@ type Entry = { story: Story | undefined; genres: string[]; keys: Set<string>; it
   | { kind: 'story'; text: string }
   | { kind: 'famous'; work: FamousWork }
   | { kind: 'chinese'; work: ChineseWork }
+  | { kind: 'podcast'; work: PodcastWork }
 );
 
 interface Loaded {
@@ -40,6 +42,8 @@ interface Loaded {
   own: Entry[];
   famous: Entry[];
   chinese: Entry[];
+  /** Its own shelf only: a podcast is not a story, so "Tất cả" leaves it out. */
+  podcast: Entry[];
   authors: { id: string; name: string; n: number }[];
   /** Answers already worked out from this copy. */
   answers: Map<string, ShelfPage>;
@@ -137,11 +141,32 @@ function build(all: Story[]): Loaded {
     };
   });
 
+  const podcast: Entry[] = PODCASTS.filter((w) => byId.has(w.nativeStoryId)).map((work) => {
+    const story = byId.get(work.nativeStoryId)!;
+    return {
+      kind: 'podcast',
+      work,
+      story,
+      genres: work.genres,
+      keys: lowerOf(work.genres),
+      item: card(story, {
+        id: work.id,
+        href: `/doc/${work.nativeStoryId}`,
+        title: work.title,
+        coverUrl: work.coverUrl ?? story.coverUrl,
+        coverLabel: 'Podcast',
+        chapters: story.contributionCount,
+        genres: work.genres,
+        author: { name: work.hostName },
+      }),
+    };
+  });
+
   const perAuthor = new Map<string, number>();
   for (const e of famous) if (e.kind === 'famous') perAuthor.set(e.work.authorId, (perAuthor.get(e.work.authorId) ?? 0) + 1);
   const authors = FAMOUS_AUTHORS.filter((a) => perAuthor.has(a.id)).map((a) => ({ id: a.id, name: a.name, n: perAuthor.get(a.id)! }));
 
-  return { at: Date.now(), stories, own, famous, chinese, authors, answers: new Map() };
+  return { at: Date.now(), stories, own, famous, chinese, podcast, authors, answers: new Map() };
 }
 
 let held: Loaded | null = null;
@@ -214,6 +239,9 @@ function work(from: Loaded, { shelf, authorId, genres: picked, query, sort, page
     ...(shelf === 'all' || shelf === 'chinese'
       ? from.chinese.filter((e) => e.kind === 'chinese' && (!words.length || matchesChineseSearch(e.work, query)))
       : []),
+    ...(shelf === 'podcast'
+      ? from.podcast.filter((e) => e.kind === 'podcast' && (!words.length || matchesPodcastSearch(e.work, query)))
+      : []),
   ];
   // Several genres narrow: a work must carry all of them.
   const shown = matching.filter((e) => picked.every((g) => e.keys.has(g)));
@@ -273,6 +301,7 @@ function work(from: Loaded, { shelf, authorId, genres: picked, query, sort, page
       library: from.own.length,
       chinese: from.chinese.length,
       famous: from.famous.length,
+      podcast: from.podcast.length,
     },
     authors: shelf === 'all' || shelf === 'famous' ? from.authors : [],
     author: chosen ? { id: chosen.id, name: chosen.name, note: chosen.note } : null,
