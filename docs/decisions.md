@@ -700,10 +700,13 @@ Database chỉ 118 MB, nhưng lượng dữ liệu tải ra từ Supabase vượ
 
 ## 11u. Kệ "Podcast tâm sự" (10/12/2026)
 
-- **Nằm ở đâu:** một nút lọc mới ở Khám phá, sau "Tác giả nổi tiếng", link riêng `/kham-pha?ke=podcast`.
-- **Dữ liệu:** mỗi podcast là một truyện trên site. `lib/podcast-catalog.json` chỉ ghi truyện nào là podcast, cùng tên host, thể loại và ảnh bìa, giống cách làm kệ Truyện Trung. Vì vậy podcast nghe được, nhớ chỗ đang nghe và chấm sao được như truyện, không phải xây lại gì.
-- **Không nằm trong "Tất cả":** podcast không phải truyện, trộn vào thì làm lệch kệ truyện.
-- **Danh sách trống thì ẩn nút:** Codex đổ dữ liệu vào là nút tự hiện.
+- **Nội dung:** 200 bài tâm sự Codex gom và dịch sang tiếng Việt (191 bài từ Reddit r/offmychest, 9 bài từ Unfiltered Stories). Đã báo rủi ro bản quyền; người làm chủ chọn đăng bản dịch như hiện tại. Không ghi tên tài khoản người viết, chỉ ghi nguồn và link gốc.
+- **Mỗi tập là một truyện một chương:** nghe, nhớ chỗ đang nghe, chấm sao, hẹn giờ tắt đều có sẵn, không xây lại gì. `lib/podcast-catalog.json` chỉ ghi id, tên, nguồn, chủ đề và số phút; toàn văn nằm ngoài git như các kho truyện nhập khác.
+- **Lên hết một lần:** ban đầu định mỗi tối 21h ra một tập, nhưng người làm chủ muốn lên đủ 200 tập ngay. Ngày đăng hiển thị cách nhau một ngày, để "Mới nhất" có thứ tự.
+- **Thẻ:** hiện "N phút nghe" thay cho số chương (khoảng 180 chữ một phút). Chủ đề dùng hàng chip thể loại có sẵn.
+- **Theo dõi cả kệ:** bảng `shelf_follows`. Chuông đếm số tập tạo sau lần cuối người đó mở kệ: một câu `count`, không có dòng nào gửi về, và ra tập mới không phải ghi gì cho từng người theo dõi.
+- **Gửi tâm sự:** dùng lại hệ thống Góp ý với loại mới `STORY`, dài tối đa 8000 ký tự (góp ý thường vẫn 2000). Admin đọc trong mục Góp ý. Trang Quyền riêng tư ghi thêm điều này.
+- **Không nằm trong "Tất cả":** podcast không phải truyện.
 
 ## 12. Làm việc với hai AI agent trong cùng một repo
 

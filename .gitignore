@@ -60,3 +60,4 @@ __pycache__/
 # database, never in this repository. The seed scripts read them locally.
 /apps/api/prisma/native-texts/
 /apps/api/prisma/chinese-stories/
+/apps/api/prisma/podcast-stories/

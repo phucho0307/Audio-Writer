@@ -17,7 +17,8 @@
     "db:seed": "dotenv -e ../../.env -- tsx prisma/seed-stories.ts",
     "db:seed:dark": "dotenv -e ../../.env -- tsx prisma/seed-dark-stories.ts",
     "db:seed:native": "dotenv -e ../../.env -- tsx prisma/seed-native-texts.ts",
-    "db:seed:chinese": "dotenv -e ../../.env -- tsx prisma/seed-chinese-stories.ts"
+    "db:seed:chinese": "dotenv -e ../../.env -- tsx prisma/seed-chinese-stories.ts",
+    "db:seed:podcasts": "dotenv -e ../../.env -- tsx prisma/seed-podcasts.ts --db"
   },
   "dependencies": {
     "@aw/shared": "*",

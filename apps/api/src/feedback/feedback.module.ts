@@ -15,11 +15,13 @@ import { COSTLY_TIER } from '../throttler/tiers';
 const PER_DAY = 10;
 
 class FeedbackDto {
-  @IsIn(['BUG', 'IDEA', 'OTHER'])
+  /** STORY: a listener's own confession, sent for Podcast tâm sự. */
+  @IsIn(['BUG', 'IDEA', 'OTHER', 'STORY'])
   kind!: string;
 
   @IsString()
-  @MaxLength(2000, { message: 'Góp ý tối đa 2000 ký tự.' })
+  // A story needs more room than a remark; the service holds remarks to 2000.
+  @MaxLength(8000, { message: 'Tối đa 8000 ký tự.' })
   body!: string;
 
   @IsOptional()
@@ -44,6 +46,9 @@ export class FeedbackService {
   async send(dto: FeedbackDto, ip: string): Promise<{ ok: true }> {
     const user = await this.currentUser.optional();
     const body = cleanComment(dto.body);
+    if (dto.kind !== 'STORY' && body.length > 2000) {
+      throw new BadRequestException({ code: 'FEEDBACK_LONG', message: 'Góp ý tối đa 2000 ký tự.' });
+    }
     if (body.length < 5) {
       throw new BadRequestException({ code: 'FEEDBACK_EMPTY', message: 'Viết thêm vài chữ để chúng tôi hiểu nhé.' });
     }

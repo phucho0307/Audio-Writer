@@ -1,6 +1,11 @@
-import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Put } from '@nestjs/common';
+import { Body, Controller, Delete, Get, NotFoundException, Param, ParseUUIDPipe, Post, Put } from '@nestjs/common';
 import { IsInt, IsNumber, IsOptional, IsUUID, Max, Min } from 'class-validator';
-import { FollowsService } from './follows.service';
+import { FOLLOWABLE_SHELVES, FollowsService, type FollowableShelf } from './follows.service';
+
+function shelfOf(name: string): FollowableShelf {
+  if (!(FOLLOWABLE_SHELVES as readonly string[]).includes(name)) throw new NotFoundException();
+  return name as FollowableShelf;
+}
 import { ProgressService } from './progress.service';
 
 class ProgressDto {
@@ -49,6 +54,31 @@ export class ReadingController {
   }
 
   // ---- following
+
+  @Get('me/shelf-follows')
+  myShelfFollows() {
+    return this.follows.myShelves();
+  }
+
+  @Get('shelves/:shelf/follow')
+  shelfFollowState(@Param('shelf') shelf: string) {
+    return this.follows.shelfState(shelfOf(shelf));
+  }
+
+  @Put('shelves/:shelf/follow')
+  followShelf(@Param('shelf') shelf: string) {
+    return this.follows.followShelf(shelfOf(shelf));
+  }
+
+  @Delete('shelves/:shelf/follow')
+  unfollowShelf(@Param('shelf') shelf: string) {
+    return this.follows.unfollowShelf(shelfOf(shelf));
+  }
+
+  @Post('shelves/:shelf/follow/seen')
+  shelfSeen(@Param('shelf') shelf: string) {
+    return this.follows.shelfSeen(shelfOf(shelf));
+  }
 
   @Get('me/follows')
   myFollows() {

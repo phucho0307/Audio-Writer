@@ -18,15 +18,18 @@ function hash(s: string): number {
   return (h ^ (h >>> 16)) >>> 0;
 }
 
-/** An imported work by a famous author, rather than a Chinese novel or a story written here. */
+/** An imported work by a famous author, rather than a Chinese novel, a podcast or a story written here. */
 export function byFamousAuthor(story: { textSource?: unknown }): boolean {
   const source = story.textSource as { collectionId?: string } | null | undefined;
-  return Boolean(source) && source!.collectionId !== 'chinese-drama';
+  return Boolean(source) && source!.collectionId !== 'chinese-drama' && source!.collectionId !== 'podcast-tam-su';
 }
 
 /** Null for famous authors' works: they carry no date, and come last under "Mới nhất". */
 export function postedAt(story: { id: string; createdAt: string; textSource?: unknown }): number | null {
   if (byFamousAuthor(story)) return null;
+  // A podcast episode is dated by when it went out, not when it was loaded.
+  const release = Date.parse((story.textSource as { releaseAt?: string } | null | undefined)?.releaseAt ?? '');
+  if (!Number.isNaN(release)) return release;
   const real = Date.parse(story.createdAt);
   if (real >= REAL_FROM) return real;
   return OLDEST + (hash(`posted:${story.id}`) / 2 ** 32) * (NEWEST - OLDEST);

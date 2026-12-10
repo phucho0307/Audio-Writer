@@ -2,6 +2,11 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { Visibility } from '@prisma/client';
 import { CurrentUserService } from '../auth/current-user.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { PODCAST_COLLECTION } from '../stories/podcast';
+
+/** Shelves that can be followed. */
+export const FOLLOWABLE_SHELVES = ['podcast'] as const;
+export type FollowableShelf = (typeof FOLLOWABLE_SHELVES)[number];
 
 /**
  * Following a story, and knowing when it has grown.
@@ -73,6 +78,61 @@ export class FollowsService {
       });
     }
     return { ok: true };
+  }
+
+  /** A shelf: how many follow it, whether the caller does, and what is new for them. */
+  async shelfState(shelf: FollowableShelf) {
+    const user = await this.currentUser.optional();
+    const [followers, mine] = await Promise.all([
+      this.prisma.shelfFollow.count({ where: { shelf } }),
+      user ? this.prisma.shelfFollow.findUnique({ where: { userId_shelf: { userId: user.id, shelf } } }) : null,
+    ]);
+    return {
+      following: mine !== null,
+      followers,
+      newEpisodes: mine ? await this.newEpisodes(mine.seenAt) : 0,
+    };
+  }
+
+  async followShelf(shelf: FollowableShelf) {
+    const user = await this.currentUser.current();
+    await this.prisma.shelfFollow.upsert({
+      where: { userId_shelf: { userId: user.id, shelf } },
+      create: { userId: user.id, shelf },
+      update: {},
+    });
+    return this.shelfState(shelf);
+  }
+
+  async unfollowShelf(shelf: FollowableShelf) {
+    const user = await this.currentUser.current();
+    await this.prisma.shelfFollow.deleteMany({ where: { userId: user.id, shelf } });
+    return this.shelfState(shelf);
+  }
+
+  /** The follower opened the shelf: nothing on it is new any more. */
+  async shelfSeen(shelf: FollowableShelf) {
+    const user = await this.currentUser.current();
+    await this.prisma.shelfFollow.updateMany({ where: { userId: user.id, shelf }, data: { seenAt: new Date() } });
+    return { ok: true };
+  }
+
+  /** Followed shelves, for the bell. */
+  async myShelves() {
+    const user = await this.currentUser.current();
+    const rows = await this.prisma.shelfFollow.findMany({ where: { userId: user.id } });
+    return Promise.all(rows.map(async (r) => ({ shelf: r.shelf, newEpisodes: await this.newEpisodes(r.seenAt) })));
+  }
+
+  /** Podcast episodes put up after `since`. A count: no rows leave the database. */
+  private newEpisodes(since: Date): Promise<number> {
+    return this.prisma.story.count({
+      where: {
+        visibility: Visibility.PUBLIC,
+        createdAt: { gt: since },
+        textSource: { path: ['collectionId'], equals: PODCAST_COLLECTION },
+      },
+    });
   }
 
   /** Followed stories, those with new chapters first. */

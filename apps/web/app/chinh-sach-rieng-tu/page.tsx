@@ -32,7 +32,7 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Hoạt động trên trang:</strong> truyện và chương bạn viết, bình luận, điểm đánh giá, truyện
-          bạn theo dõi, và vị trí đang nghe/đọc dở để bạn nghe tiếp trên thiết bị khác.
+          và kệ bạn theo dõi, và vị trí đang nghe/đọc dở để bạn nghe tiếp trên thiết bị khác.
         </li>
         <li>
           <strong>Đếm lượt người vào:</strong> trình duyệt giữ một mã ngẫu nhiên và báo về máy chủ khi bạn đang mở trang,
@@ -41,8 +41,9 @@ export default function PrivacyPage() {
           mở và rời web.
         </li>
         <li>
-          <strong>Góp ý:</strong> nội dung bạn gửi, trang bạn đang xem, và email nếu bạn để lại. Chỉ quản trị viên
-          đọc được.
+          <strong>Góp ý và tâm sự gửi Podcast:</strong> nội dung bạn gửi, trang bạn đang xem, và email nếu bạn
+          để lại. Chỉ quản trị viên đọc được. Tâm sự bạn gửi có thể được chọn kể thành một tập podcast, không
+          kèm tên hay email của bạn.
         </li>
         <li>
           <strong>Phiên đăng nhập:</strong> một cookie <em>httpOnly</em> giữ bạn đăng nhập. Đây là cookie duy

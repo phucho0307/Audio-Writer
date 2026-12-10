@@ -25,6 +25,7 @@ export default function ShelfCard({
   coverUrl,
   coverLabel,
   chapters,
+  minutes,
   badge,
   synopsis,
   genres,
@@ -42,6 +43,8 @@ export default function ShelfCard({
   coverLabel: string;
   /** Null for something that is not in chapters (a single video). */
   chapters: number | null;
+  /** Listening time, shown instead of the chapter count. */
+  minutes?: number;
   /** Extra mark on the cover, e.g. how many branches. */
   badge?: ReactNode;
   synopsis?: string | null;
@@ -84,7 +87,7 @@ export default function ShelfCard({
           </div>
         )}
         <span className="scrim label flex items-center gap-2 text-white/85">
-          {chapters !== null ? `${chapters} chương` : 'Video · YouTube'}
+          {minutes ? `${minutes} phút nghe` : chapters !== null ? `${chapters} chương` : 'Video · YouTube'}
           {badge}
         </span>
       </div>

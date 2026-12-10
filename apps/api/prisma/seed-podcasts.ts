@@ -1,0 +1,140 @@
+import { createHash } from 'node:crypto';
+import { readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { AuthorType, PrismaClient, Role, StoryStatus, Visibility } from '@prisma/client';
+import { PODCAST_COLLECTION, podcastPostedAt } from '../src/stories/podcast';
+
+/**
+ * "Podcast tâm sự": 200 translated confessions, one story of one chapter each.
+ *
+ * The texts live in prisma/podcast-stories/ (ignored by git, like the other
+ * imported texts). This script always rewrites the web catalogue
+ * (apps/web/lib/podcast-catalog.json: titles and ids, no text); with --db it
+ * also creates the stories, all PUBLIC at once, each dated a day before the
+ * next (`releaseAt`, which the site shows as when it was posted).
+ *
+ *   npx tsx prisma/seed-podcasts.ts          # catalogue only
+ *   dotenv -e ../../.env -- tsx prisma/seed-podcasts.ts --db
+ */
+type Source = {
+  rank: number; id: string; title: string; content: string;
+  author_display: string; source_id: 'offmychest' | 'unfiltered'; source_url: string; tags: string[];
+};
+
+const prisma = new PrismaClient();
+const words = (text: string) => text.trim().split(/\s+/u).filter(Boolean).length;
+/** Narration runs at about this many Vietnamese syllables a minute. */
+const PER_MINUTE = 180;
+
+function stableId(key: string): string {
+  const bytes = createHash('sha256').update(`audio-writer:podcast:v1:${key}`).digest();
+  bytes[6] = (bytes[6] & 15) | 80;
+  bytes[8] = (bytes[8] & 63) | 128;
+  const hex = bytes.subarray(0, 16).toString('hex');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+/** The few tags the translation left in English; the rest are already Vietnamese. */
+const TAGS: Record<string, string | null> = {
+  family: 'gia đình', friendship: 'tình bạn', relationships: 'tình yêu', 'self-love': 'chữa lành',
+  healing: 'chữa lành', 'mental health': 'chữa lành', burnout: 'áp lực', workplace: 'áp lực', HR: 'áp lực',
+  expectations: 'áp lực', identity: 'cuộc sống', life: 'cuộc sống', change: 'bắt đầu lại', courage: 'bắt đầu lại',
+  shame: 'bí mật', silence: 'bí mật', immigration: 'xa nhà', london: 'xa nhà', letters: 'tiếc nuối',
+  art: 'cuộc sống', accountability: 'cuộc sống', 'tâm sự': null,
+};
+
+function genresOf(tags: string[]): string[] {
+  const out = tags.map((t) => (t in TAGS ? TAGS[t] : t)).filter((t): t is string => Boolean(t));
+  return [...new Set(out.map((t) => t.charAt(0).toLocaleUpperCase('vi') + t.slice(1)))];
+}
+
+function synopsisOf(text: string): string {
+  const first = text.trim().split(/\n+/)[0];
+  return first.length > 220 ? `${first.slice(0, 220).replace(/\s+\S*$/, '')}…` : first;
+}
+
+const SOURCES = {
+  offmychest: { name: 'Reddit r/offmychest', authorName: 'r/offmychest' },
+  unfiltered: { name: 'Unfiltered Stories', authorName: 'Unfiltered Stories' },
+} as const;
+
+async function main() {
+  const data: { stories: Source[] } = JSON.parse(
+    await readFile(join(__dirname, 'podcast-stories', 'stories.vi.json'), 'utf8'),
+  );
+  const episodes = [...data.stories].sort((a, b) => a.rank - b.rank);
+  if (episodes.length !== 200 || new Set(episodes.map((e) => e.id)).size !== 200) {
+    throw new Error('Expected 200 distinct episodes.');
+  }
+  for (const e of episodes) {
+    if (!e.title.trim() || !e.content.trim() || !(e.source_id in SOURCES) || !e.source_url.startsWith('https://')) {
+      throw new Error(`Damaged episode ${e.id}`);
+    }
+  }
+
+  const catalog = {
+    name: 'Podcast tâm sự',
+    works: episodes.map((e) => ({
+      id: `podcast-${e.rank}`,
+      nativeStoryId: stableId(e.id),
+      title: e.title,
+      hostName: SOURCES[e.source_id].authorName,
+      genres: genresOf(e.tags),
+      minutes: Math.max(1, Math.round(words(e.content) / PER_MINUTE)),
+    })),
+  };
+  const out = join(__dirname, '..', '..', 'web', 'lib', 'podcast-catalog.json');
+  await writeFile(out, `${JSON.stringify(catalog, null, 2)}\n`);
+  console.log(`catalogue: ${catalog.works.length} episodes -> ${out}`);
+  if (!process.argv.includes('--db')) return;
+
+  const owner = await prisma.user.findFirst({ where: { role: Role.ADMIN }, orderBy: { createdAt: 'asc' } });
+  if (!owner) throw new Error('An existing library administrator is required.');
+  const importedAt = new Date().toISOString();
+  let created = 0, verified = 0;
+  for (const [i, e] of episodes.entries()) {
+    const storyId = stableId(e.id);
+    const branchId = stableId(`${e.id}:main`);
+    const chapterId = stableId(`${e.id}:chapter:0`);
+    const text = e.content.trim();
+    const releaseAt = podcastPostedAt(i);
+    await prisma.$transaction(async (tx) => {
+      const existing = await tx.contribution.findUnique({ where: { id: chapterId } });
+      if (existing) {
+        if (existing.textPlain !== text) throw new Error(`Published text differs: ${e.id}`);
+        verified++;
+        return;
+      }
+      const source = SOURCES[e.source_id];
+      await tx.story.create({ data: {
+        id: storyId, ownerId: owner.id, title: e.title.trim(), synopsis: synopsisOf(text),
+        textSource: {
+          authorId: PODCAST_COLLECTION, authorName: source.authorName, name: source.name, url: e.source_url,
+          importedAt, collectionId: PODCAST_COLLECTION, translator: null,
+          changes: 'Dịch sang tiếng Việt, giữ ngôi kể, thứ tự và ý của bài gốc.',
+          releaseAt: releaseAt.toISOString(),
+        },
+        genres: genresOf(e.tags), language: 'vi', status: StoryStatus.COMPLETE,
+        visibility: Visibility.PUBLIC,
+        allowForks: true, unlockPrice: 0, freeChapters: 1, contributionCount: 1, wordCount: words(text),
+      } });
+      await tx.branch.create({ data: { id: branchId, storyId, ownerId: owner.id, name: 'main', isRoot: true, lineage: [] } });
+      await tx.contribution.create({ data: {
+        id: chapterId, branchId, parentId: null, depth: 0, title: e.title.trim(), authorId: null,
+        authorType: AuthorType.HUMAN, content: { type: 'doc', text }, textPlain: text, wordCount: words(text),
+      } });
+      await tx.branch.update({ where: { id: branchId }, data: { headContributionId: chapterId, depth: 0 } });
+      await tx.story.update({ where: { id: storyId }, data: { mainBranchId: branchId } });
+      created++;
+    }, { timeout: 30_000 });
+  }
+  const open = await prisma.story.count({ where: { id: { in: episodes.map((e) => stableId(e.id)) }, visibility: Visibility.PUBLIC } });
+  console.log(JSON.stringify({ created, verified, public: open }));
+}
+
+main()
+  .catch((err) => {
+    console.error(err);
+    process.exitCode = 1;
+  })
+  .finally(() => prisma.$disconnect());

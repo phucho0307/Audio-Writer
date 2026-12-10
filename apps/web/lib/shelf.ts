@@ -23,6 +23,8 @@ export interface ShelfItem {
   forks: number;
   /** A video still, letterboxed. */
   frame: boolean;
+  /** Podcast episodes: listening time, shown instead of the chapter count. */
+  minutes?: number;
 }
 
 export interface ShelfFeature {

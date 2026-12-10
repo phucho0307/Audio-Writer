@@ -50,6 +50,9 @@ export type ServerProgress = {
 
 export type FollowState = { following: boolean; followers: number };
 
+export type ShelfFollowState = { following: boolean; followers: number; newEpisodes: number };
+export type FollowedShelf = { shelf: 'podcast'; newEpisodes: number };
+
 export type FollowedStory = {
   storyId: string;
   title: string;
@@ -144,8 +147,10 @@ export type TextSource = {
   importedAt: string;
   license?: { name: string; url: string };
   changes?: string;
-  collectionId?: 'chinese-drama';
+  collectionId?: 'chinese-drama' | 'podcast-tam-su';
   translator?: string | null;
+  /** Podcast episodes: when it went, or goes, out. */
+  releaseAt?: string;
 };
 
 export type CoverCandidate = {
@@ -577,7 +582,7 @@ export interface AdminOnline {
 export interface OnlineUser { handle: string; displayName: string; admin: boolean }
 export interface AdminVisitors { today: VisitorCount; week: VisitorCount; month: VisitorCount; all: VisitorCount }
 
-export type FeedbackKind = 'BUG' | 'IDEA' | 'OTHER';
+export type FeedbackKind = 'BUG' | 'IDEA' | 'OTHER' | 'STORY';
 
 export interface AdminFeedback {
   id: string;
@@ -945,6 +950,11 @@ export const api = {
   followSeen: (storyId: string) =>
     call<{ ok: true }>(`/stories/${storyId}/follow/seen`, { method: 'POST' }),
   myFollows: () => call<FollowedStory[]>('/me/follows'),
+  myShelfFollows: () => call<FollowedShelf[]>('/me/shelf-follows'),
+  shelfFollowState: (shelf: 'podcast') => call<ShelfFollowState>(`/shelves/${shelf}/follow`),
+  followShelf: (shelf: 'podcast') => call<ShelfFollowState>(`/shelves/${shelf}/follow`, { method: 'PUT' }),
+  unfollowShelf: (shelf: 'podcast') => call<ShelfFollowState>(`/shelves/${shelf}/follow`, { method: 'DELETE' }),
+  shelfSeen: (shelf: 'podcast') => call<{ ok: true }>(`/shelves/${shelf}/follow/seen`, { method: 'POST' }),
 
   comments: (chapterId: string, cursor?: string | null) =>
     call<CommentPage>(`/chapters/${chapterId}/comments${cursor ? `?cursor=${cursor}` : ''}`),

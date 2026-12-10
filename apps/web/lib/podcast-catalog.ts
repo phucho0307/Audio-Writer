@@ -13,6 +13,8 @@ export type PodcastWork = {
   /** Who is talking: the host or the channel. */
   hostName: string;
   genres: string[];
+  /** About how long the narration runs. */
+  minutes: number;
   coverUrl?: string | null;
 };
 

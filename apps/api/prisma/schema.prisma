@@ -65,6 +65,7 @@ model User {
   readsLog       StoryReader[]
   progress       ReadingProgress[]
   follows        StoryFollow[]
+  shelfFollows   ShelfFollow[]
   comments       Comment[]
   ledger         LedgerEntry[]
   collaborations BranchCollaborator[]
@@ -710,6 +711,20 @@ model StoryFollow {
 /// number": chapter 5 of a fork is a different text from chapter 5 of the
 /// original, and a branch's inherited chapters are the same rows as its
 /// parent's, so their comments are shared exactly where the text is.
+/// Following a whole shelf rather than one story: so far only "Podcast tâm
+/// sự", whose new episodes are separate stories. What is new is worked out
+/// by counting episodes created after `seenAt`, so putting one up writes nothing per follower.
+model ShelfFollow {
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shelf     String
+  seenAt    DateTime @default(now())
+  createdAt DateTime @default(now())
+
+  @@id([userId, shelf])
+  @@map("shelf_follows")
+}
+
 model Comment {
   id             String       @id @default(uuid()) @db.Uuid
   contributionId String       @db.Uuid

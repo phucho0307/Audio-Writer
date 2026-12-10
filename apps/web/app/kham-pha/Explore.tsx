@@ -7,6 +7,7 @@ import Reveal from '../Reveal';
 import dynamic from 'next/dynamic';
 import Safe from '../Safe';
 import ContinueShelf from './ContinueShelf';
+import PodcastBar from './PodcastBar';
 import ListeningPerks from './ListeningPerks';
 import SpiritText from '../SpiritText';
 import Tilt, { Sheen } from '../Tilt';
@@ -247,6 +248,7 @@ export default function Explore({
         </div>
 
         {mode === 'ai' ? <Safe what="tìm bằng AI"><AiFinder /></Safe> : (<>
+        {shelf === 'podcast' && <PodcastBar />}
         <div className="flex flex-col gap-4 rounded-lg border border-[var(--color-line)] bg-[var(--color-surface)] p-4 sm:p-5">
           <div className="flex flex-wrap gap-2" role="group" aria-label="Lọc thư viện">
             {([{ id: 'all', label: 'Tất cả' },
@@ -498,6 +500,7 @@ function ItemCard({ item }: { item: ShelfItem }) {
       coverUrl={item.coverUrl}
       coverLabel={item.coverLabel}
       chapters={item.chapters}
+      minutes={item.minutes}
       // On the cover because it is what sets a story here apart from the same
       // story anywhere else: other people have taken it somewhere.
       badge={
