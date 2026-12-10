@@ -20,6 +20,10 @@ const PAGE = 20;
 /** Enough for a conversation, not for a flood. */
 const PER_MINUTE = 5;
 const PER_DAY = 100;
+const COMMENT_INCLUDE = {
+  user: { select: { handle: true, displayName: true, avatarUrl: true, premiumUntil: true } },
+  contribution: { select: { depth: true } },
+} as const;
 
 /**
  * A comment as it will be stored: line endings unified, control characters
@@ -37,8 +41,10 @@ export function cleanComment(raw: string): string {
 }
 
 /**
- * Readers' comments under a chapter.
+ * Readers' comments on a story.
  *
+ * One conversation per story, shown under every chapter: a comment is written
+ * from one chapter and keeps its number, but readers of any chapter see it.
  * Flat and newest-first: no threads, no likes. Stored and returned as plain
  * text and rendered as text, so there is no markup to sanitise. The story's
  * author can remove any comment on their story; everyone can remove their
@@ -70,20 +76,40 @@ export class CommentsService {
     return story;
   }
 
+  private async story(storyId: string) {
+    const story = await this.prisma.story.findUnique({
+      where: { id: storyId },
+      select: { id: true, ownerId: true, visibility: true, mainBranchId: true },
+    });
+    if (!story || story.visibility === Visibility.PRIVATE) {
+      throw new NotFoundException({ code: 'STORY_NOT_FOUND', message: 'Không tìm thấy truyện.' });
+    }
+    return story;
+  }
+
+  /** The story's comments, from whichever chapter is open. */
   async list(contributionId: string, cursor?: string) {
-    const story = await this.storyOf(contributionId);
+    return this.listFor(await this.storyOf(contributionId), cursor);
+  }
+
+  async listStory(storyId: string, cursor?: string) {
+    return this.listFor(await this.story(storyId), cursor);
+  }
+
+  private async listFor(story: { id: string; ownerId: string }, cursor?: string) {
     const viewer = await this.currentUser.optional();
     const moderator = viewer !== null && (viewer.id === story.ownerId || viewer.role === Role.ADMIN);
+    const where = { contribution: { branch: { storyId: story.id } } };
 
     const [rows, total] = await Promise.all([
       this.prisma.comment.findMany({
-        where: { contributionId },
+        where,
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         take: PAGE + 1,
         ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-        include: { user: { select: { handle: true, displayName: true, avatarUrl: true, premiumUntil: true } } },
+        include: COMMENT_INCLUDE,
       }),
-      this.prisma.comment.count({ where: { contributionId } }),
+      this.prisma.comment.count({ where }),
     ]);
 
     const page = rows.slice(0, PAGE);
@@ -94,11 +120,31 @@ export class CommentsService {
     };
   }
 
+  /** Written while reading a chapter: it keeps that chapter's number. */
   async add(contributionId: string, raw: string) {
     const user = await this.currentUser.current();
     if (this.needVerified && !user.emailVerifiedAt) throw emailUnverified();
-    const story = await this.storyOf(contributionId);
+    return this.addTo(await this.storyOf(contributionId), contributionId, raw, user);
+  }
 
+  /** Written from the story's own page: filed under its first chapter. */
+  async addToStory(storyId: string, raw: string) {
+    const user = await this.currentUser.current();
+    if (this.needVerified && !user.emailVerifiedAt) throw emailUnverified();
+    const story = await this.story(storyId);
+    const first = story.mainBranchId
+      ? await this.prisma.contribution.findFirst({ where: { branchId: story.mainBranchId, depth: 0 }, select: { id: true } })
+      : null;
+    if (!first) throw new NotFoundException({ code: 'STORY_NOT_FOUND', message: 'Truyện chưa có chương nào.' });
+    return this.addTo(story, first.id, raw, user);
+  }
+
+  private async addTo(
+    story: { id: string; ownerId: string },
+    contributionId: string,
+    raw: string,
+    user: Awaited<ReturnType<CurrentUserService['current']>>,
+  ) {
     const body = cleanComment(raw);
     if (body.length === 0) {
       throw new BadRequestException({ code: 'COMMENT_EMPTY', message: 'Bình luận đang trống.' });
@@ -121,9 +167,9 @@ export class CommentsService {
       );
     }
 
-    // The same words twice under one chapter is a double tap or a bot.
+    // The same words twice on one story is a double tap or a bot.
     const same = await this.prisma.comment.findFirst({
-      where: { contributionId, userId: user.id, body },
+      where: { contribution: { branch: { storyId: story.id } }, userId: user.id, body },
       select: { id: true },
     });
     if (same) {
@@ -132,7 +178,7 @@ export class CommentsService {
 
     const created = await this.prisma.comment.create({
       data: { contributionId, userId: user.id, body },
-      include: { user: { select: { handle: true, displayName: true, avatarUrl: true, premiumUntil: true } } },
+      include: COMMENT_INCLUDE,
     });
     return this.shape(created, user.id, user.id === story.ownerId || user.role === Role.ADMIN);
   }
@@ -167,6 +213,7 @@ export class CommentsService {
       createdAt: Date;
       userId: string;
       user: { handle: string; displayName: string; avatarUrl: string | null; premiumUntil: Date | null };
+      contribution: { depth: number };
     },
     viewerId: string | null,
     moderator: boolean,
@@ -176,6 +223,8 @@ export class CommentsService {
       id: c.id,
       body: c.body,
       createdAt: c.createdAt,
+      /** 1-based: the chapter it was written under. */
+      chapter: c.contribution.depth + 1,
       author: {
         handle: c.user.handle,
         displayName: c.user.displayName,

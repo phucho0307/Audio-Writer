@@ -712,6 +712,14 @@ Database chỉ 118 MB, nhưng lượng dữ liệu tải ra từ Supabase vượ
 - **Sửa bản dịch (cùng ngày, làm hai lần):** lần đầu viết lại tiêu đề cho gọn, bỏ các đoạn "Chỉnh sửa: cảm ơn mọi người", bỏ tiếng lóng, nói nhẹ đi vài câu. Người dùng không chịu: phải giữ nguyên những gì người viết đã viết, kể cả lời cảm ơn, chữ chửi thề, lời buộc tội; chỉ nối câu cho mượt và có nghĩa. Nên làm lại từ bản gốc: 76 tập đầu được gọt câu (cả tiêu đề, bám sát tiêu đề gốc) và đổi "tôi" thành "mình", "chúng tôi" thành "tụi mình" cho giống giọng kể tâm sự; các tập còn lại giữ bản dịch cũ, chỉ sửa vài ký tự lạ lọt vào lúc dịch. Tên nguồn và đường link trong bài vẫn bị bỏ. Tập dưới 200 chữ (chưa đến 1 phút nghe) bị bỏ khỏi kệ và chuyển sang riêng tư: còn 165/200 tập. Kệ đổi tên từ "Podcast tâm sự" thành "Tâm sự". Seed thấy chữ khác thì cập nhật bài và xoá giọng đọc cũ của tập đó; chỉ đổi tiêu đề thì giữ giọng đọc.
 - **Thêm 50 bài viết thẳng bằng tiếng Việt (10/12/2026):** Codex gom 50 bài tâm sự gốc Việt. Giữ nguyên lời người viết, kể cả lỗi gõ và cách xưng hô; chỉ viết đầy đủ chữ tắt ("ko", "ny", "mqh"...) vì giọng đọc sẽ đánh vần từng chữ cái, và bỏ những câu chào diễn đàn hoặc link ra ngoài. Xếp xen kẽ: cứ 4 bài dịch có 1 bài gốc Việt, để kệ không dồn hết bài mới vào một chỗ. Ngày đăng của bài cũ giữ nguyên. Kệ còn 215 tập.
 
+## 11v. Một khung bình luận cho cả truyện (10/12/2026)
+
+- **Trước:** mỗi chương một khung bình luận riêng. Truyện nhiều chương thì cuộc trò chuyện bị chia nhỏ, sang chương khác là không thấy ai nói gì nữa. Trang giới thiệu truyện cũng không có bình luận.
+- **Giờ:** một truyện một khung. Chương nào cũng hiện cùng danh sách đó, và trang giới thiệu truyện cũng có. Bình luận vẫn ghi nhớ chương được viết ở đó và hiện "· chương 3" nếu truyện có nhiều chương. Viết từ trang giới thiệu thì tính là chương 1.
+- **Không đổi database:** bảng comments vẫn gắn với chương; danh sách lấy mọi bình luận có chương thuộc truyện đó. Không cần migration, bình luận cũ tự gộp lại. Các nhánh rẽ cùng một truyện dùng chung khung.
+- **Chống gửi trùng** giờ tính trên cả truyện thay vì từng chương.
+- **Lỗi tìm thấy khi làm:** trong lib/api.ts có một ký tự backspace thật nằm ở chỗ đáng lẽ là `\b` trong regex, nên bộ nhớ đệm kệ truyện phía trình duyệt không bao giờ được xoá sau khi ghi. Đã sửa.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.

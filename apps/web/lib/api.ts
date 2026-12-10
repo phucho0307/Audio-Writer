@@ -69,6 +69,8 @@ export type ChapterComment = {
   id: string;
   body: string;
   createdAt: string;
+  /** 1-based: the chapter it was written under. Every chapter shows the story's comments. */
+  chapter?: number;
   author: { handle: string; displayName: string; avatarUrl: string | null; premium?: boolean };
   mine: boolean;
   canDelete: boolean;
@@ -405,7 +407,7 @@ const READ_MS = 5 * 60_000;
  * every few seconds and narrating the next chapter is a POST: clearing
  * everything on those would throw away exactly the copies kept for moving on.
  */
-const UNRELATED_WRITE = /^\/(me\/progress|comments|chapters\/[^/]+\/comments)|\/(view|follow|follow\/seen)$/;
+const UNRELATED_WRITE = /^\/(me\/progress|comments|(chapters|stories)\/[^/]+\/comments)|\/(view|follow|follow\/seen)$/;
 
 function forgetChangedBy(path: string): void {
   if (UNRELATED_WRITE.test(path)) return;
@@ -441,7 +443,7 @@ async function call<T>(
   retry = true,
 ): Promise<T> {
   const method = (init?.method ?? 'GET').toUpperCase();
-  if (method !== 'GET' && /^\/(stories|branches)/.test(path) && !path.endsWith('/view')) shelf = null;
+  if (method !== 'GET' && /^\/(stories|branches)\b/.test(path) && !/\/(view|comments)$/.test(path)) shelf = null;
   // A heartbeat changes nothing a page shows; without this it would empty the
   // read cache every minute.
   if (method !== 'GET' && path !== '/presence') forgetChangedBy(path);
@@ -962,6 +964,13 @@ export const api = {
     call<CommentPage>(`/chapters/${chapterId}/comments${cursor ? `?cursor=${cursor}` : ''}`),
   addComment: (chapterId: string, body: string) =>
     call<ChapterComment>(`/chapters/${chapterId}/comments`, {
+      method: 'POST',
+      body: JSON.stringify({ body }),
+    }),
+  storyComments: (storyId: string, cursor?: string | null) =>
+    call<CommentPage>(`/stories/${storyId}/comments${cursor ? `?cursor=${cursor}` : ''}`),
+  addStoryComment: (storyId: string, body: string) =>
+    call<ChapterComment>(`/stories/${storyId}/comments`, {
       method: 'POST',
       body: JSON.stringify({ body }),
     }),

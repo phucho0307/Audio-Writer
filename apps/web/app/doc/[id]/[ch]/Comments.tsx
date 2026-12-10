@@ -31,14 +31,25 @@ function ago(iso: string): string {
 }
 
 /**
- * What readers said about this chapter.
+ * What readers said about this story: one conversation, the same under every
+ * chapter and on the story's own page.
  *
  * Under the way on to the next chapter, not above it: someone who has just
  * finished reading wants either to go on or to talk, and going on is the
- * commoner of the two. Flat and newest-first - a chapter's comments are a
- * room people pass through, not a forum.
+ * commoner of the two. Flat and newest-first - a room people pass through,
+ * not a forum. A comment keeps the number of the chapter it was written
+ * under, shown when the story has more than one.
  */
-export default function Comments({ chapterId }: { chapterId: string }) {
+export default function Comments({
+  storyId,
+  chapterId,
+  chapters = 1,
+}: {
+  storyId: string;
+  /** The chapter open now, which a new comment is written under; none on the story's page. */
+  chapterId?: string;
+  chapters?: number;
+}) {
   const { user } = useAuth();
   const [items, setItems] = useState<ChapterComment[] | null>(null);
   const [total, setTotal] = useState(0);
@@ -57,7 +68,7 @@ export default function Comments({ chapterId }: { chapterId: string }) {
     let live = true;
     setItems(null);
     api
-      .comments(chapterId)
+      .storyComments(storyId)
       .then((p) => {
         if (!live) return;
         setItems(p.items);
@@ -68,7 +79,7 @@ export default function Comments({ chapterId }: { chapterId: string }) {
     return () => {
       live = false;
     };
-  }, [chapterId, user?.id]);
+  }, [storyId, user?.id]);
 
   useEffect(() => {
     if (user && pending.current) {
@@ -89,7 +100,7 @@ export default function Comments({ chapterId }: { chapterId: string }) {
     setBusy(true);
     setError(null);
     try {
-      const created = await api.addComment(chapterId, body);
+      const created = chapterId ? await api.addComment(chapterId, body) : await api.addStoryComment(storyId, body);
       setItems((cur) => [created, ...(cur ?? [])]);
       setTotal((n) => n + 1);
       setText('');
@@ -119,7 +130,7 @@ export default function Comments({ chapterId }: { chapterId: string }) {
     if (!cursor || more) return;
     setMore(true);
     try {
-      const p = await api.comments(chapterId, cursor);
+      const p = await api.storyComments(storyId, cursor);
       setItems((cur) => [...(cur ?? []), ...p.items]);
       setCursor(p.nextCursor);
     } catch (e) {
@@ -159,7 +170,7 @@ export default function Comments({ chapterId }: { chapterId: string }) {
           }}
           maxLength={MAX}
           rows={3}
-          placeholder="Chương này làm bạn nghĩ gì?"
+          placeholder="Truyện này làm bạn nghĩ gì?"
           className="field min-h-[84px] resize-y leading-relaxed"
         />
         <div className="flex items-center gap-3">
@@ -186,7 +197,7 @@ export default function Comments({ chapterId }: { chapterId: string }) {
           <div className="skeleton h-14 w-4/5" />
         </div>
       ) : items.length === 0 ? (
-        <p className="text-[13.5px] text-[var(--color-muted)]">Hãy là người đầu tiên nói về chương này.</p>
+        <p className="text-[13.5px] text-[var(--color-muted)]">Hãy là người đầu tiên nói về truyện này.</p>
       ) : (
         <ol className="flex flex-col gap-5">
           {items.map((c) => (
@@ -219,6 +230,9 @@ export default function Comments({ chapterId }: { chapterId: string }) {
                   <time dateTime={c.createdAt} className="text-[var(--color-faint)]">
                     {ago(c.createdAt)}
                   </time>
+                  {chapters > 1 && c.chapter && (
+                    <span className="text-[var(--color-faint)]">· chương {c.chapter}</span>
+                  )}
                   {c.canDelete && (
                     <button
                       type="button"

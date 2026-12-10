@@ -29,6 +29,7 @@ import {
 } from '@/lib/api';
 
 const Related = dynamic(() => import('./Related'));
+const Comments = dynamic(() => import('./[ch]/Comments'));
 
 /** Running time as the listener will hear it: at the speed their player is set to. */
 function mmss(ms: number | null, rate: number): string {
@@ -341,6 +342,12 @@ export default function Contents({
             </div>
           </section>
         )}
+
+        <Safe what="bình luận">
+          <WhenNear height={240}>
+            <Comments storyId={story.id} chapters={story.contributionCount} />
+          </WhenNear>
+        </Safe>
 
         <Safe>
           <WhenNear height={260}>

@@ -253,7 +253,8 @@ test('comments: empty, too long, repeated and too fast are refused', { skip }, a
 test('comments: twenty to a page, the cursor carries on where the page ended', { skip }, async () => {
   const s = session();
   const svc = new CommentsService(config(), prisma, fakeRedis(), s.service);
-  const chapter = chapters[2].id;
+  // A story of its own: the list is the whole story's, and others add to it.
+  const chapter = (await storyWith(author, 'Truyện phân trang')).chapters[2].id;
   const base = Date.now() - 100_000;
   await prisma.comment.createMany({
     data: Array.from({ length: 25 }, (_, i) => ({
@@ -268,6 +269,34 @@ test('comments: twenty to a page, the cursor carries on where the page ended', {
   const two = await svc.list(chapter, one.nextCursor);
   assert.deepEqual(two.items.map((c) => c.body), ['c4', 'c3', 'c2', 'c1', 'c0']);
   assert.equal(two.nextCursor, null);
+});
+
+test('comments: one conversation per story, the same from every chapter and from the story page', { skip }, async () => {
+  const s = session();
+  const svc = new CommentsService(config(), prisma, fakeRedis(), s.service);
+  const own = await storyWith(author, 'Truyện ba chương');
+  await prisma.story.update({ where: { id: own.story.id }, data: { mainBranchId: own.chapters[0].branchId } });
+
+  s.as(reader);
+  await svc.add(own.chapters[0].id, 'Ở chương một');
+  await svc.add(own.chapters[2].id, 'Ở chương ba');
+  const fromPage = await svc.addToStory(own.story.id, 'Ở trang truyện');
+  assert.equal(fromPage.chapter, 1, 'the story page files it under chapter one');
+  await assert.rejects(svc.add(own.chapters[1].id, 'Ở chương một'), code('COMMENT_DUPLICATE'), 'the same words twice on one story');
+
+  const lists = await Promise.all([
+    ...own.chapters.map((c) => svc.list(c.id)),
+    svc.listStory(own.story.id),
+  ]);
+  for (const page of lists) {
+    assert.equal(page.total, 3);
+    assert.deepEqual(page.items.map((c) => [c.body, c.chapter]), [['Ở trang truyện', 1], ['Ở chương ba', 3], ['Ở chương một', 1]]);
+  }
+  // Other stories' comments stay out.
+  assert.ok(!(await svc.listStory(story.id)).items.some((c) => c.body.startsWith('Ở ')));
+
+  await assert.rejects(svc.listStory(hidden.id), code('STORY_NOT_FOUND'));
+  await assert.rejects(svc.addToStory(hidden.id, 'Không được'), code('STORY_NOT_FOUND'));
 });
 
 test('comments: none on a private story; unverified email is asked to verify first', { skip }, async () => {

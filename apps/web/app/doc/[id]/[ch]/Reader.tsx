@@ -403,7 +403,7 @@ export default function Reader({
 
         <Safe what="bình luận">
           <WhenNear height={240}>
-            <Comments chapterId={chapter.id} />
+            <Comments storyId={story.id} chapterId={chapter.id} chapters={story.contributionCount} />
           </WhenNear>
         </Safe>
       </main>

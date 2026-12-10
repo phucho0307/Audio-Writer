@@ -14,7 +14,10 @@ class CommentDto {
 export class CommentsController {
   constructor(private readonly comments: CommentsService) {}
 
-  /** Newest first, twenty at a time; `cursor` is the last id of the page before. */
+  /**
+   * The whole story's comments, newest first, twenty at a time; `cursor` is
+   * the last id of the page before. By chapter or by story: the same list.
+   */
   @Get('chapters/:id/comments')
   list(@Param('id', ParseUUIDPipe) id: string, @Query('cursor') cursor?: string) {
     const valid = cursor && /^[0-9a-f-]{36}$/i.test(cursor) ? cursor : undefined;
@@ -24,6 +27,17 @@ export class CommentsController {
   @Post('chapters/:id/comments')
   add(@Param('id', ParseUUIDPipe) id: string, @Body() dto: CommentDto) {
     return this.comments.add(id, dto.body);
+  }
+
+  @Get('stories/:id/comments')
+  listStory(@Param('id', ParseUUIDPipe) id: string, @Query('cursor') cursor?: string) {
+    const valid = cursor && /^[0-9a-f-]{36}$/i.test(cursor) ? cursor : undefined;
+    return this.comments.listStory(id, valid);
+  }
+
+  @Post('stories/:id/comments')
+  addToStory(@Param('id', ParseUUIDPipe) id: string, @Body() dto: CommentDto) {
+    return this.comments.addToStory(id, dto.body);
   }
 
   @Delete('comments/:id')
