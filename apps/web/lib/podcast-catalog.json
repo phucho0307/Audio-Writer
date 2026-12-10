@@ -4,7 +4,7 @@
     {
       "id": "podcast-1",
       "nativeStoryId": "238e12ad-b37c-5c85-857a-f3c2cd896ccb",
-      "title": "Cứ tưởng bố nghiện rượu, hóa ra ông đang lặng lẽ làm việc tốt",
+      "title": "Mình cứ tưởng bố mình nghiện rượu, hóa ra ông chỉ đang làm việc tốt",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -14,12 +14,12 @@
         "Bắt đầu lại",
         "Cuộc sống"
       ],
-      "minutes": 6
+      "minutes": 5
     },
     {
       "id": "podcast-2",
       "nativeStoryId": "dd990546-042f-5263-a729-13d00d12d50a",
-      "title": "Sau chuyện chị gái làm, tôi cắt đứt với cả nhà và vị hôn phu",
+      "title": "Sau chuyện chị gái làm, mình đã cắt đứt hoàn toàn với gia đình và vị hôn phu",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -30,12 +30,12 @@
         "Bắt đầu lại",
         "Cuộc sống"
       ],
-      "minutes": 12
+      "minutes": 10
     },
     {
       "id": "podcast-3",
       "nativeStoryId": "5f1b01fb-4451-5e4d-99ce-a945b41a424d",
-      "title": "Trái tim trong ngực tôi là của anh trai bạn gái tôi",
+      "title": "Anh trai của bạn gái mình đã hiến tim cho mình, và đến gần đây chúng mình mới biết",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -43,12 +43,12 @@
         "Mất mát",
         "Cuộc sống"
       ],
-      "minutes": 3
+      "minutes": 2
     },
     {
       "id": "podcast-4",
       "nativeStoryId": "ae58694f-0620-53d2-b7bf-16e159c3bde5",
-      "title": "Gửi vợ: anh biết em đã yêu người khác, và anh không trách em",
+      "title": "Gửi vợ anh: anh biết em đang yêu một người đàn ông khác, và điều đó không sao cả",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -56,12 +56,12 @@
         "Bắt đầu lại",
         "Cuộc sống"
       ],
-      "minutes": 5
+      "minutes": 4
     },
     {
       "id": "podcast-5",
       "nativeStoryId": "a9064837-fcbd-5d83-a3f8-d43d001d04a4",
-      "title": "Audrey, tôi biết đêm nào em cũng lén vào phòng tôi",
+      "title": "Audrey, mình biết đêm nào em cũng lén vào phòng mình",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -76,15 +76,15 @@
     {
       "id": "podcast-6",
       "nativeStoryId": "85fe14b8-7096-5d1f-99b4-8827897d291f",
-      "title": "Cuối cùng cô bé cũng thoát ra được",
+      "title": "Cô bé ấy cuối cùng cũng thoát ra được",
       "hostName": "Ẩn danh",
       "genres": [],
-      "minutes": 9
+      "minutes": 7
     },
     {
       "id": "podcast-7",
       "nativeStoryId": "2ba67c5e-8051-5ba2-aece-f005b9892195",
-      "title": "Một người lạ mất ở phòng cấp cứu, và tôi hiểu lại cái chết của bố",
+      "title": "Chủ Nhật, mình chứng kiến một người đàn ông qua đời ở phòng cấp cứu, và nó thay đổi cách mình hiểu về cái chết của bố",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -93,12 +93,12 @@
         "Bắt đầu lại",
         "Cuộc sống"
       ],
-      "minutes": 6
+      "minutes": 5
     },
     {
       "id": "podcast-8",
       "nativeStoryId": "b664e885-e4e5-5d12-b79d-2b18e0305a17",
-      "title": "Ba năm nói dối bạn thân về lý do tôi biến mất",
+      "title": "Ba năm nay mình nói dối bạn thân nhất về lý do mình biến mất",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình bạn",
@@ -110,7 +110,7 @@
     {
       "id": "podcast-9",
       "nativeStoryId": "07e539cf-ef6d-57db-b83d-cebc973d6add",
-      "title": "Hơn mười năm bên nhau, anh nói chưa từng yêu tôi",
+      "title": "Người bạn đời hơn mười năm thừa nhận anh chưa từng yêu mình, chỉ chờ mình qua tuổi sinh nở",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -119,12 +119,12 @@
         "Bắt đầu lại",
         "Cuộc sống"
       ],
-      "minutes": 6
+      "minutes": 5
     },
     {
       "id": "podcast-10",
       "nativeStoryId": "b3d4cee3-0e75-5c3e-919e-7ad0de3bfe21",
-      "title": "Con trai tôi được thừa kế, đứa con ngoài giá thú của anh ta thì không",
+      "title": "Con trai mình sẽ được thừa kế, còn đứa con ngoài giá thú của anh ta sẽ không được gì",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -133,12 +133,12 @@
         "Bắt đầu lại",
         "Cuộc sống"
       ],
-      "minutes": 8
+      "minutes": 7
     },
     {
       "id": "podcast-11",
       "nativeStoryId": "bfecd562-66b4-5634-8078-fdf7e9ad1f32",
-      "title": "Tấm bằng giỏi bố mẹ trả tiền, và tôi ngồi khóc ngoài bãi xe",
+      "title": "Bố mẹ trả tiền cho tấm bằng mình chưa bao giờ muốn. Mình tốt nghiệp loại giỏi rồi ngồi khóc ngoài bãi xe",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -150,7 +150,7 @@
     {
       "id": "podcast-12",
       "nativeStoryId": "adf53dc4-56e7-5248-a359-cf91720a303a",
-      "title": "Gửi tôi của ngày từng tin từng lời anh ta nói",
+      "title": "Gửi mình của ngày ấy, người từng tin từng lời anh ta nói",
       "hostName": "Ẩn danh",
       "genres": [
         "Chữa lành",
@@ -162,19 +162,19 @@
     {
       "id": "podcast-13",
       "nativeStoryId": "a4388c35-5a33-5cfd-920f-91f08d88e9ee",
-      "title": "Bố tôi biết bơi",
+      "title": "Bố mình biết bơi",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
         "Tình yêu",
         "Mất mát"
       ],
-      "minutes": 4
+      "minutes": 3
     },
     {
       "id": "podcast-14",
       "nativeStoryId": "89657a16-db58-553a-9081-283ec3c129f5",
-      "title": "Vợ tôi đột quỵ ngay trong bữa tối",
+      "title": "Vợ mình bị đột quỵ ngay trong bữa tối và giờ gần như hôn mê",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -185,32 +185,32 @@
         "Bắt đầu lại",
         "Cuộc sống"
       ],
-      "minutes": 10
+      "minutes": 9
     },
     {
       "id": "podcast-15",
       "nativeStoryId": "69f7f8cd-52d5-5c61-a466-547f60758890",
-      "title": "Tôi đem lòng yêu một thành phố",
+      "title": "New York sống trong mình",
       "hostName": "Ẩn danh",
       "genres": [],
-      "minutes": 6
+      "minutes": 5
     },
     {
       "id": "podcast-16",
       "nativeStoryId": "c6b283c1-c58b-5fca-8067-1cfc500702d0",
-      "title": "Một tuần: bỏ việc, chia tay, rời thành phố",
+      "title": "Mình nghỉ việc, chia tay và rời thành phố, tất cả chỉ trong một tuần",
       "hostName": "Ẩn danh",
       "genres": [
         "Cuộc sống",
         "Bắt đầu lại",
         "Áp lực"
       ],
-      "minutes": 3
+      "minutes": 2
     },
     {
       "id": "podcast-17",
       "nativeStoryId": "b48e6721-d1a7-5908-b540-b537bc0f7116",
-      "title": "Mười sáu tuổi, và chỉ còn một tuần để sống",
+      "title": "Mình mười sáu tuổi và chỉ còn một tuần để sống",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -222,12 +222,12 @@
         "Bắt đầu lại",
         "Cuộc sống"
       ],
-      "minutes": 6
+      "minutes": 5
     },
     {
       "id": "podcast-18",
       "nativeStoryId": "5940df0d-b90a-5ad9-aa00-d4a898ebfa7e",
-      "title": "Đi nửa vòng trái đất để chứng minh với gia đình, giờ chẳng rõ chứng minh điều gì",
+      "title": "Mình đi nửa vòng trái đất để chứng minh điều gì đó với gia đình. Ba năm sau, mình vẫn không chắc đó là gì",
       "hostName": "Ẩn danh",
       "genres": [
         "Xa nhà",
@@ -239,7 +239,7 @@
     {
       "id": "podcast-19",
       "nativeStoryId": "d0617c2c-059a-57ac-b5bd-71ab3d81dc07",
-      "title": "Tôi tố cáo quản lý, và nếu được chọn lại tôi vẫn sẽ làm",
+      "title": "Mình tố cáo quản lý về chuyện ai cũng biết, và nếu được chọn lại mình vẫn sẽ làm",
       "hostName": "Ẩn danh",
       "genres": [
         "Áp lực",
@@ -251,7 +251,7 @@
     {
       "id": "podcast-20",
       "nativeStoryId": "6d6d0cc3-4c12-5726-8ed7-d1097689d952",
-      "title": "Anh tự tay xây cho tôi một ngôi nhà",
+      "title": "Hôn phu làm mình bất ngờ bằng một ngôi nhà anh tự tay xây, và nó có ý nghĩa với mình hơn những gì anh hiểu được",
       "hostName": "Ẩn danh",
       "genres": [
         "Bắt đầu lại",
@@ -262,18 +262,18 @@
     {
       "id": "podcast-21",
       "nativeStoryId": "18f1f0ea-1dd8-5ad4-a2fa-787c8b56ea00",
-      "title": "Tôi phải lòng anh bạn tập gym",
+      "title": "Mình phải lòng anh bạn tập gym",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình yêu",
         "Tình bạn"
       ],
-      "minutes": 5
+      "minutes": 4
     },
     {
       "id": "podcast-22",
       "nativeStoryId": "ce0401f3-129c-550c-ace3-9e3c93e0f271",
-      "title": "Ba mươi tám tuổi, lần đầu tôi thấy mình là người đàn ông thành công",
+      "title": "Năm 38 tuổi, lần đầu tiên mình thấy mình là một người đàn ông thành công",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -284,20 +284,20 @@
         "Bắt đầu lại",
         "Cuộc sống"
       ],
-      "minutes": 8
+      "minutes": 7
     },
     {
       "id": "podcast-23",
       "nativeStoryId": "f0543693-0373-5fce-811f-c163f709de57",
-      "title": "Sau màn pháo hoa, tôi không muốn về nhà",
+      "title": "Cỏ bên kia đồi bao giờ cũng xanh hơn",
       "hostName": "Ẩn danh",
       "genres": [],
-      "minutes": 5
+      "minutes": 4
     },
     {
       "id": "podcast-24",
       "nativeStoryId": "d2efa1ca-a0fc-57d3-ba34-aed80e8814e6",
-      "title": "Chiếc nhẫn cưới anh chưa kịp trao",
+      "title": "Mình tìm thấy chiếc nhẫn cưới anh chưa kịp trao",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -309,7 +309,7 @@
     {
       "id": "podcast-25",
       "nativeStoryId": "9fd4f158-2506-599b-9794-f6bb2e7e9d43",
-      "title": "Tôi ghét tất cả, kể cả chính mình",
+      "title": "Mình ghét đời mình. Mình ghét con mình. Mình ghét gia đình mình, ghét nhà vợ, ghét vợ. Mình ghét chính mình",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -319,12 +319,12 @@
         "Bắt đầu lại",
         "Cuộc sống"
       ],
-      "minutes": 5
+      "minutes": 4
     },
     {
       "id": "podcast-26",
       "nativeStoryId": "89acae55-6748-5d79-9fa5-c605360d4cd1",
-      "title": "Hôm nay vợ tôi gặp bạn gái tôi",
+      "title": "Hôm nay vợ mình đã gặp bạn gái mình",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -338,18 +338,18 @@
     {
       "id": "podcast-27",
       "nativeStoryId": "a8cac0ff-811b-5218-a559-2b7633b48055",
-      "title": "Tôi lén sửa bài chính tả để cả lớp được ăn pizza",
+      "title": "Mình, cô giáo thực tập, đã lén sửa bài kiểm tra chính tả để cả lớp được ăn tiệc pizza",
       "hostName": "Ẩn danh",
       "genres": [
         "Bắt đầu lại",
         "Cuộc sống"
       ],
-      "minutes": 5
+      "minutes": 4
     },
     {
       "id": "podcast-28",
       "nativeStoryId": "936587ad-f09d-5b7f-aa50-d25d60b66100",
-      "title": "Truyền thống Giáng sinh mà bạn trai giấu tôi",
+      "title": "Bạn trai không kể cho mình về một \"truyền thống\" Giáng sinh khiến mình sang chấn",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -359,12 +359,12 @@
         "Bắt đầu lại",
         "Cuộc sống"
       ],
-      "minutes": 5
+      "minutes": 4
     },
     {
       "id": "podcast-29",
       "nativeStoryId": "cc658519-183b-571d-8d08-ad47bbed92b5",
-      "title": "Bí mật của mẹ và dì khiến tôi không nhìn họ như trước được nữa",
+      "title": "Mình vừa biết một điều về mẹ và dì khiến mình không còn nhìn họ như trước, và mình không sao thôi nghĩ về nó",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -372,12 +372,12 @@
         "Mất mát",
         "Bắt đầu lại"
       ],
-      "minutes": 5
+      "minutes": 4
     },
     {
       "id": "podcast-30",
       "nativeStoryId": "98c05a46-bafe-5a9f-8814-4d191b61f005",
-      "title": "Mệt lắm khi ai cũng nghĩ người như tôi không tồn tại",
+      "title": "Mình ghét phải sống trong một thế giới nơi người ta nghĩ những người như mình không tồn tại",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình yêu",
@@ -389,19 +389,19 @@
     {
       "id": "podcast-31",
       "nativeStoryId": "33c11ac9-6f60-5fa9-b6bd-ba8adcec4717",
-      "title": "Tôi giao quyền nuôi con gái 14 tuổi cho bố con bé",
+      "title": "Mình trao quyền nuôi đứa con gái 14 tuổi cho bố con bé",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
         "Tình yêu",
         "Cuộc sống"
       ],
-      "minutes": 4
+      "minutes": 3
     },
     {
       "id": "podcast-32",
       "nativeStoryId": "0e90a402-3d0d-5328-85d7-473c99f9fd32",
-      "title": "Kẻ bắt nạt tôi hồi nhỏ tìm đến tận nhà (phần sau)",
+      "title": "Cập nhật: Kẻ bắt nạt mình hồi nhỏ tìm đến tận nhà",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -410,12 +410,12 @@
         "Bí mật",
         "Cuộc sống"
       ],
-      "minutes": 5
+      "minutes": 4
     },
     {
       "id": "podcast-33",
       "nativeStoryId": "4916925c-9928-5528-9a5d-9f89e0c68af5",
-      "title": "Tôi vô tình biết em gái và bố ghét mình",
+      "title": "Mình vừa \"tình cờ\" biết em gái và bố ghét mình",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -429,7 +429,7 @@
     {
       "id": "podcast-34",
       "nativeStoryId": "3e715de3-ba76-512b-9037-07d4ea5d2458",
-      "title": "Món quà khiến tôi thành người chồng tệ trong mắt vợ",
+      "title": "Món quà khiến vợ nghĩ mình sắp bỏ cô ấy, và mình thấy mình là người chồng tồi",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -437,12 +437,12 @@
         "Bắt đầu lại",
         "Cuộc sống"
       ],
-      "minutes": 3
+      "minutes": 2
     },
     {
       "id": "podcast-35",
       "nativeStoryId": "1108ac5b-e9f7-5929-907c-9a01081e2b13",
-      "title": "Tôi đã ngăn chồng tự tử, và anh không biết là tôi biết",
+      "title": "Mình đã ngăn chồng tự tử, và anh không biết mình từng biết kế hoạch của anh",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -451,12 +451,12 @@
         "Bắt đầu lại",
         "Cuộc sống"
       ],
-      "minutes": 6
+      "minutes": 4
     },
     {
       "id": "podcast-36",
       "nativeStoryId": "1a8b92b2-acba-5fa8-a8d4-323d63d1b3bf",
-      "title": "Chồng đòi mở cuộc hôn nhân, tôi đòi ly hôn",
+      "title": "Chồng đòi mở cuộc hôn nhân, mình đòi ly hôn",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -464,12 +464,12 @@
         "Tiếc nuối",
         "Cuộc sống"
       ],
-      "minutes": 4
+      "minutes": 3
     },
     {
       "id": "podcast-37",
       "nativeStoryId": "2acfcb31-8e42-597b-9871-2c64fd4db0bf",
-      "title": "Đồng nghiệp tự kỷ khóc trong vòng tay tôi",
+      "title": "Đồng nghiệp tự kỷ của mình vừa khóc trong vòng tay mình. Ngày buồn nhất từ trước đến giờ",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -483,7 +483,7 @@
     {
       "id": "podcast-38",
       "nativeStoryId": "83430268-f1cd-56a7-af61-b15f31fc5f69",
-      "title": "Rời nhà đã lâu, mà lòng vẫn chưa thoát ra được",
+      "title": "33 tuổi, mình đã rời gia đình nhưng lòng vẫn chưa thoát ra được, và sinh nhật bạn gái cho mình thấy tất cả những gì mình chưa từng có",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -493,12 +493,12 @@
         "Bắt đầu lại",
         "Cuộc sống"
       ],
-      "minutes": 5
+      "minutes": 4
     },
     {
       "id": "podcast-39",
       "nativeStoryId": "590bec90-cb68-5f45-8036-e3943d4e1ca9",
-      "title": "Tôi vẫn gặp mẹ ruột, nhưng bà không biết đó là tôi",
+      "title": "Mình vẫn hay gặp mẹ ruột, nhưng bà không biết đó là mình",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -511,7 +511,7 @@
     {
       "id": "podcast-40",
       "nativeStoryId": "9b3c2485-f5ef-560b-9dc5-0e33e042586f",
-      "title": "Hai mươi ba tuổi, và tôi không còn ai cả",
+      "title": "Mình 23 tuổi, và mình chẳng có ai trên đời này cả",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -520,12 +520,12 @@
         "Bắt đầu lại",
         "Cuộc sống"
       ],
-      "minutes": 3
+      "minutes": 2
     },
     {
       "id": "podcast-41",
       "nativeStoryId": "3c567a5d-ca81-5141-a5f9-b22e95ec4d2c",
-      "title": "Con gái ba tuổi rưỡi của tôi ra đi đột ngột",
+      "title": "Con gái ba tuổi rưỡi của mình ra đi đột ngột",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -534,12 +534,12 @@
         "Bắt đầu lại",
         "Cuộc sống"
       ],
-      "minutes": 7
+      "minutes": 6
     },
     {
       "id": "podcast-42",
       "nativeStoryId": "bad2b824-751a-5eff-ba8a-573ac3639fa0",
-      "title": "Tôi sinh con năm 14 tuổi, con bé không biết tôi tồn tại",
+      "title": "Mình có con gái năm 14 tuổi. Giờ con bé đã lớn, và không biết mình tồn tại",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -551,7 +551,7 @@
     {
       "id": "podcast-43",
       "nativeStoryId": "90f5ae74-22f0-5f9b-8cd9-1b088a0441b9",
-      "title": "Con nhện trong nhà tắm chết rồi",
+      "title": "Hôm nay con nhện trong nhà tắm của mình chết rồi",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình bạn",
@@ -562,18 +562,18 @@
     {
       "id": "podcast-44",
       "nativeStoryId": "ff1793ef-7bd8-5455-b8b6-3355d8941c5c",
-      "title": "Câu nói của bác sĩ chỉnh nha làm tôi khóc",
+      "title": "Mình khóc khi nghĩ lại câu bác sĩ chỉnh nha đã nói với mình",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
         "Cuộc sống"
       ],
-      "minutes": 4
+      "minutes": 3
     },
     {
       "id": "podcast-45",
       "nativeStoryId": "87d617fc-2f3b-51e6-8195-44aaa0954e0c",
-      "title": "Tôi không đến buổi chụp lại ảnh cưới của anh trai, và cả nhà giận tôi",
+      "title": "Mình không đến buổi chụp lại ảnh cưới của anh trai và chị dâu, và cả nhà đang giận mình",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -581,12 +581,12 @@
         "Bắt đầu lại",
         "Cuộc sống"
       ],
-      "minutes": 5
+      "minutes": 3
     },
     {
       "id": "podcast-46",
       "nativeStoryId": "0f3e7e1c-037e-5595-a505-e91717caf18d",
-      "title": "Con bò của tôi chết, và người ta cười vào nỗi buồn của tôi",
+      "title": "Con bò của mình chết tuần trước. Người ta giễu cợt cái chết của nó, cười vào nỗi đau của mình, và mình không hiểu con người đang ra sao nữa",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -594,12 +594,12 @@
         "Mất mát",
         "Cuộc sống"
       ],
-      "minutes": 3
+      "minutes": 2
     },
     {
       "id": "podcast-47",
       "nativeStoryId": "caecc726-18c3-5c92-ae29-768fa0a98ab7",
-      "title": "Chồng nghe lời mẹ, bơ tôi đi để chờ tôi nổi điên",
+      "title": "Chồng mình nghe lời \"khuyên\" của mẹ, cố tình bơ mình vì bà bảo làm thế mình sẽ phát điên và chứng minh bà nói đúng về mình",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -611,7 +611,7 @@
     {
       "id": "podcast-48",
       "nativeStoryId": "b6f45348-8c21-5813-87f1-5532493e6e6a",
-      "title": "Sáng thức dậy, vị hôn thê của tôi đã mất",
+      "title": "Mình thức dậy và thấy vị hôn thê của mình đã mất",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -626,7 +626,7 @@
     {
       "id": "podcast-49",
       "nativeStoryId": "b66136ab-a5eb-5f50-95dd-4ac7da4f6a53",
-      "title": "Sau 20 năm, chồng tôi nghe lại được",
+      "title": "Sau 20 năm, chồng mình nghe lại được",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình yêu",
@@ -638,7 +638,7 @@
     {
       "id": "podcast-50",
       "nativeStoryId": "d0495683-9fa9-560f-bab3-89aeedce53e2",
-      "title": "Chồng tôi mất rồi, bạn của mẹ giận thì cứ giận",
+      "title": "Chồng mình vừa mất, bạn bè của mẹ có giận thì mình cũng mặc",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -652,7 +652,7 @@
     {
       "id": "podcast-51",
       "nativeStoryId": "cabf2429-77db-560f-af55-6c0447654dec",
-      "title": "Anh cứ nhắc cân nặng của tôi, và tôi không muốn cưới nữa",
+      "title": "Giờ mình không muốn cưới hôn phu nữa. Từ khi thấy một tấm ảnh cũ, anh cứ nhắc mãi chuyện cân nặng của mình, kể cả khi mình đã xin anh thôi",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -661,24 +661,24 @@
         "Tiếc nuối",
         "Cuộc sống"
       ],
-      "minutes": 3
+      "minutes": 2
     },
     {
       "id": "podcast-52",
       "nativeStoryId": "d071bd3b-5cbc-52d7-a565-fb3629e3ac8d",
-      "title": "Còn 23 ngày đến đám cưới, tôi biết anh hẹn hò người quen trên mạng",
+      "title": "(Cập nhật) Hôn phu của mình gặp gỡ những người phụ nữ quen trên mạng, khi còn 23 ngày nữa là cưới",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình yêu",
         "Tình bạn",
         "Bắt đầu lại"
       ],
-      "minutes": 3
+      "minutes": 2
     },
     {
       "id": "podcast-53",
       "nativeStoryId": "f69dd9eb-276a-518b-b1f8-4d94dc3ac51b",
-      "title": "Hai mươi ba năm trước, tôi gây tai nạn làm một cô gái bị liệt",
+      "title": "(Không cần lời khuyên) 23 năm trước, mình gây tai nạn làm một cô gái bị liệt, rồi cô ấy tự tử. Mình đã \"sống tiếp\", nhưng vẫn không tha thứ được cho mình",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -689,12 +689,12 @@
         "Bí mật",
         "Cuộc sống"
       ],
-      "minutes": 4
+      "minutes": 3
     },
     {
       "id": "podcast-54",
       "nativeStoryId": "7c2ecb64-a655-534b-bb19-ccb01be2b8b3",
-      "title": "Bố tôi bị ICE bắt đi",
+      "title": "Bố mình bị ICE bắt đi",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -702,24 +702,24 @@
         "Bắt đầu lại",
         "Cuộc sống"
       ],
-      "minutes": 3
+      "minutes": 2
     },
     {
       "id": "podcast-55",
       "nativeStoryId": "a91da5f2-9895-59f7-905e-d5e6aa3aceb4",
-      "title": "Người thuê nhà tự tử sau khi chúng tôi không gia hạn hợp đồng",
+      "title": "Người thuê nhà tự tử vì chúng mình không gia hạn hợp đồng",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
         "Tiếc nuối",
         "Cuộc sống"
       ],
-      "minutes": 3
+      "minutes": 2
     },
     {
       "id": "podcast-56",
       "nativeStoryId": "e327f385-4d49-5780-90d4-c320b77aca28",
-      "title": "Bảy năm làm bố đơn thân, tôi đã làm được",
+      "title": "Mình đã làm được",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -728,23 +728,12 @@
         "Bắt đầu lại",
         "Cuộc sống"
       ],
-      "minutes": 2
-    },
-    {
-      "id": "podcast-57",
-      "nativeStoryId": "d8e776c6-93e9-57fe-b4d7-b7fcc4f5da21",
-      "title": "Chiếc điện thoại của con gái tôi, một tháng sau",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Gia đình",
-        "Bắt đầu lại"
-      ],
       "minutes": 1
     },
     {
       "id": "podcast-58",
       "nativeStoryId": "e185b719-e8e7-550e-86de-215e8afbdd71",
-      "title": "Điều tôi tiếc nhất: không cho cậu bạn mọt sách một cơ hội",
+      "title": "Điều mình hối tiếc nhất là không cho cậu bạn mọt sách một cơ hội",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình yêu",
@@ -753,12 +742,12 @@
         "Bắt đầu lại",
         "Cuộc sống"
       ],
-      "minutes": 3
+      "minutes": 2
     },
     {
       "id": "podcast-59",
       "nativeStoryId": "4af4cdeb-41f2-5421-b00c-0b5c0f9a329d",
-      "title": "Tôi bỏ chồng vì anh theo dõi tôi",
+      "title": "Mình bỏ chồng vì anh ta theo dõi mình",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -771,7 +760,7 @@
     {
       "id": "podcast-60",
       "nativeStoryId": "27d35c93-0971-5132-a637-152205239a70",
-      "title": "Vợ và con hai tuổi mắc COVID, và tôi giận cả thế giới",
+      "title": "Vợ và đứa con 2 tuổi của mình mắc COVID-19, và mình giận cả cái thế giới khốn kiếp này",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -784,7 +773,7 @@
     {
       "id": "podcast-61",
       "nativeStoryId": "52224031-2fbf-5619-a3a7-c068a87aeae2",
-      "title": "Anh đi rồi, còn lại mình tôi",
+      "title": "Anh ấy đi rồi. Còn lại mình mình",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -797,7 +786,7 @@
     {
       "id": "podcast-62",
       "nativeStoryId": "e27b1bcc-606a-5e4d-801c-5bc54375b386",
-      "title": "Tôi 24 tuổi, con gái tôi 10 tuổi",
+      "title": "Mình 24 tuổi, có con gái 10 tuổi. Mình nói dối tuổi mình với tất cả mọi người (trừ hai người) để tránh những phản ứng khó xử",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -810,7 +799,7 @@
     {
       "id": "podcast-63",
       "nativeStoryId": "9ee95226-a574-57d6-b287-6128c76feb35",
-      "title": "Hôm nay chúng tôi trao con cho người khác nuôi",
+      "title": "Hôm nay, bạn gái mình (26 tuổi) và mình (26 tuổi) đã cho đi đứa con của mình",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -818,12 +807,12 @@
         "Bắt đầu lại",
         "Cuộc sống"
       ],
-      "minutes": 2
+      "minutes": 1
     },
     {
       "id": "podcast-64",
       "nativeStoryId": "eaf73181-2c26-5579-a303-18d8628d58d0",
-      "title": "Con gái 19 tuổi mang thai với người từng là vị hôn phu của tôi",
+      "title": "Con gái 19 tuổi của mình đang mang thai với người đàn ông từng là hôn phu của mình",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -831,12 +820,12 @@
         "Bí mật",
         "Cuộc sống"
       ],
-      "minutes": 2
+      "minutes": 1
     },
     {
       "id": "podcast-65",
       "nativeStoryId": "2a62f11d-73b0-5053-8413-ad34bb7413e5",
-      "title": "Sáu năm bên nhau, em đi rồi",
+      "title": "Bạn gái 6 năm của mình đã qua đời. Mình không biết phải sống tiếp thế nào",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -847,24 +836,24 @@
         "Bắt đầu lại",
         "Cuộc sống"
       ],
-      "minutes": 6
+      "minutes": 5
     },
     {
       "id": "podcast-66",
       "nativeStoryId": "c104d02f-0512-56c3-87fa-c297d6e40233",
-      "title": "Chồng nhìn thấy tôi thích người khác trước cả khi tôi nhận ra",
+      "title": "Chồng mình đã nhìn thấy mình dần có tình cảm với một người đàn ông khác, trước cả khi mình nhận ra mình thích người ta",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình yêu",
         "Bắt đầu lại",
         "Cuộc sống"
       ],
-      "minutes": 4
+      "minutes": 3
     },
     {
       "id": "podcast-67",
       "nativeStoryId": "697f2566-7af1-5fa4-a8fe-e4c3dfa5f707",
-      "title": "Một câu \"Hy vọng điều này giúp ích!\" và đồng nghiệp tôi mất việc",
+      "title": "Mình khiến một đồng nghiệp bị đuổi việc vì cô ấy viết \"Mong là giúp được bạn!\" trong một email đá đểu mình",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình bạn",
@@ -877,7 +866,7 @@
     {
       "id": "podcast-68",
       "nativeStoryId": "337f4308-5f95-5676-a7e8-a83791ed604f",
-      "title": "Tôi không còn thương con trai mình nữa",
+      "title": "Mình không còn yêu con trai mình nữa",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -889,7 +878,7 @@
     {
       "id": "podcast-69",
       "nativeStoryId": "2660205b-2122-59f0-b503-d3a63a0ca14c",
-      "title": "Ngày mai bố tôi bị trục xuất",
+      "title": "Ngày mai bố mình sẽ bị trục xuất...",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -900,7 +889,7 @@
     {
       "id": "podcast-70",
       "nativeStoryId": "96792407-c956-5b01-8bda-4f291957e88e",
-      "title": "Chồng tiêu hơn ba nghìn đô mua vé World Cup (phần sau)",
+      "title": "Cập nhật: chồng mình chi hơn 3.000 đô mua vé xem World Cup, trong khi nhà không kham nổi, và mình tức điên lên",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -908,12 +897,12 @@
         "Tình bạn",
         "Cuộc sống"
       ],
-      "minutes": 5
+      "minutes": 4
     },
     {
       "id": "podcast-71",
       "nativeStoryId": "4d12bb18-c197-5334-b0e8-c533c2cac8d2",
-      "title": "Từ chối một ứng viên, rồi tôi khóc mãi không thôi",
+      "title": "Hôm nay mình phải đánh trượt một ứng viên, và mình không thể ngừng khóc",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình bạn",
@@ -925,7 +914,7 @@
     {
       "id": "podcast-72",
       "nativeStoryId": "ce777322-a962-58a6-8fe3-b5fb627ba123",
-      "title": "Cô ấy lừa dối tôi, và tôi vẫn bênh cô ấy",
+      "title": "Cô ấy ngoại tình sau lưng mình. Vậy mà mình đã bênh vực cô ấy",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -939,7 +928,7 @@
     {
       "id": "podcast-73",
       "nativeStoryId": "98d2512a-9385-53f3-928f-fc32a23c1002",
-      "title": "Tôi không còn em gái nữa",
+      "title": "Mình không còn chị gái nữa",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -947,12 +936,12 @@
         "Bắt đầu lại",
         "Cuộc sống"
       ],
-      "minutes": 3
+      "minutes": 2
     },
     {
       "id": "podcast-74",
       "nativeStoryId": "401c7b1d-5452-50dc-8ffb-8df84dd66796",
-      "title": "Đứa bé tôi trông là một con búp bê",
+      "title": "Mình có nên tiếp tục trông \"em bé\" cho một người phụ nữ mà em bé của cô ấy là búp bê không?",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -964,7 +953,7 @@
     {
       "id": "podcast-75",
       "nativeStoryId": "c836e7ae-3662-5ec9-9a29-0281da11ef8b",
-      "title": "Mười chín tuổi, và sẽ chẳng ai nhận ra nếu tôi biến mất",
+      "title": "Mình là con gái, 19 tuổi, và nếu mình biến mất cũng sẽ chẳng ai hay",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -973,12 +962,12 @@
         "Bắt đầu lại",
         "Cuộc sống"
       ],
-      "minutes": 3
+      "minutes": 2
     },
     {
       "id": "podcast-76",
       "nativeStoryId": "955fabb2-71d7-5b73-9cd4-7c022b6d5a5a",
-      "title": "Bố mẹ để lại ba phần tư tài sản cho em trai tự kỷ",
+      "title": "Bố mẹ mình để lại 75% tài sản cho anh trai mắc chứng tự kỷ",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -986,12 +975,12 @@
         "Bí mật",
         "Cuộc sống"
       ],
-      "minutes": 4
+      "minutes": 3
     },
     {
       "id": "podcast-77",
       "nativeStoryId": "e1a92c2a-d9ce-5707-b7fe-0051311fa258",
-      "title": "Chuyện hôm qua làm tôi nhìn khác về sức khỏe phụ nữ",
+      "title": "Điều gì đó xảy ra ngày hôm qua đã thay đổi góc nhìn của tôi về sức khỏe phụ nữ",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình bạn",
@@ -1002,7 +991,7 @@
     {
       "id": "podcast-78",
       "nativeStoryId": "982208e3-6652-52ed-a6eb-b9ebdc9f887d",
-      "title": "Tôi mất một chân vì xem nhẹ một chấn thương khi chạy bộ",
+      "title": "Tôi mất chân sau khi phớt lờ các triệu chứng từ một chấn thương khi chạy bộ",
       "hostName": "Ẩn danh",
       "genres": [
         "Mất mát",
@@ -1015,7 +1004,7 @@
     {
       "id": "podcast-79",
       "nativeStoryId": "1de05167-6530-57a4-a7f8-d9f58e9439d3",
-      "title": "Chồng bỏ tôi theo đồng nghiệp, vì không muốn có con với tôi",
+      "title": "Chồng tôi (nam ba mươi hai tuổi) đang bỏ rơi tôi (nữ hai mươi bảy tuổi) vì đồng nghiệp của anh ấy (nữ hai mươi chín tuổi) vì anh ấy không muốn có con với tôi",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình yêu",
@@ -1028,7 +1017,7 @@
     {
       "id": "podcast-80",
       "nativeStoryId": "c0f47e1f-9ea2-5f55-95a2-7f59926e390a",
-      "title": "Năm năm, hai lần sảy thai, ba lần IVF, và hôm nay tôi làm bố",
+      "title": "Hôm nay, sau 5 năm cố gắng, hai lần sảy thai, ba lần thụ tinh trong ống nghiệm thất bại và 9 tháng đầy thăng trầm... tôi đã làm bố!",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1042,7 +1031,7 @@
     {
       "id": "podcast-81",
       "nativeStoryId": "9cd252a2-dd8a-53ae-906e-4934de830554",
-      "title": "Tôi nói với mọi người rằng tôi mồ côi",
+      "title": "Tôi nói với mọi người rằng tôi là một trẻ mồ côi",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1055,7 +1044,7 @@
     {
       "id": "podcast-82",
       "nativeStoryId": "43b4208e-3d72-5b79-8799-3b28e142e36e",
-      "title": "Bạn trai giận vì tôi bỏ cái thai ngoài tử cung",
+      "title": "Bạn trai tôi tức giận với tôi vì đã chấm dứt thai kỳ ngoài tử cung của mình",
       "hostName": "Ẩn danh",
       "genres": [
         "Bắt đầu lại",
@@ -1066,7 +1055,7 @@
     {
       "id": "podcast-83",
       "nativeStoryId": "4d350637-0b72-582d-bffd-a83647a49b95",
-      "title": "Đang ly hôn thì luật sư báo một tin quá tốt",
+      "title": "Tôi chuẩn bị ly hôn nhưng luật sư của tôi vừa báo tin tuyệt vời nhất từ trước đến nay",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình yêu",
@@ -1077,7 +1066,7 @@
     {
       "id": "podcast-84",
       "nativeStoryId": "ab47658a-3704-54a0-a31e-f7b7e1848d90",
-      "title": "Tôi vô tình biết đồng nghiệp không ưa mình",
+      "title": "Tôi vô tình phát hiện ra các đồng nghiệp không thích tôi.",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình bạn"
@@ -1087,7 +1076,7 @@
     {
       "id": "podcast-85",
       "nativeStoryId": "c082b470-2088-5a37-b6ac-841b13137143",
-      "title": "Chồng tôi làm cả nhà khánh kiệt vì một quyết định ngu ngốc",
+      "title": "[NAW] Chồng tôi đã hủy hoại chúng tôi về mặt tài chính bằng sự ngu ngốc của anh ta",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1100,7 +1089,7 @@
     {
       "id": "podcast-86",
       "nativeStoryId": "220fc602-bff7-5480-92fc-10befcf773dd",
-      "title": "Bố chồng tặng tôi cả một quỹ từ thiện, bố mẹ ruột thì quên sinh nhật tôi",
+      "title": "Bố chồng tôi đã mua tặng tôi một tổ chức phi lợi nhuận cho sinh nhật của tôi. Bố mẹ tôi (hai cặp) thậm chí còn không chúc mừng sinh nhật tôi.",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1113,7 +1102,7 @@
     {
       "id": "podcast-87",
       "nativeStoryId": "303dbdd8-e121-57cc-8b3a-90df2f7b9084",
-      "title": "Bồ cũ của người yêu cũ làm video TikTok so sánh tôi với cô ta",
+      "title": "Người yêu cũ của người yêu cũ tôi đã đăng một video tiktok so sánh \"tôi với cô gái anh ta ngoại tình cùng\" về tôi.",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1126,7 +1115,7 @@
     {
       "id": "podcast-88",
       "nativeStoryId": "413d4527-c98f-55bf-b516-a2cbfeef19f8",
-      "title": "Em sinh đôi mừng vì tôi sảy thai, để tôi đi dự đám cưới của nó được",
+      "title": "Em sinh đôi vui mừng vì tôi sảy thai để tôi có thể dự đám cưới của cô ấy.",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1141,7 +1130,7 @@
     {
       "id": "podcast-89",
       "nativeStoryId": "e3003724-b215-548b-9ff4-f911a8200533",
-      "title": "Tiệc sinh nhật tôi, bạn bè về sớm để rủ nhau đi bar",
+      "title": "Bạn bè tôi rời tiệc sinh nhật sớm và tất cả cùng đi câu lạc bộ",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình bạn",
@@ -1152,7 +1141,7 @@
     {
       "id": "podcast-90",
       "nativeStoryId": "2637d3ed-6baf-5bdb-a715-28fb8567bfc1",
-      "title": "Ba tháng bị đồng nghiệp ăn trộm cơm trưa",
+      "title": "Đồng nghiệp của tôi đã ăn trộm bữa trưa của tôi trong SUỐT BA THÁNG và khi tôi cuối cùng bắt được cô ấy, cô ấy bảo tôi nên \"coi đó là một lời khen\"",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình bạn",
@@ -1164,7 +1153,7 @@
     {
       "id": "podcast-91",
       "nativeStoryId": "3c560f44-a1c1-5dca-b92a-d1fd3c06473d",
-      "title": "Làm nghề dọn nhà, có những điều tôi muốn nói với khách",
+      "title": "Là một thợ dọn dẹp, có những điều tôi ước mình có thể nói với khách hàng của mình.",
       "hostName": "Ẩn danh",
       "genres": [
         "Tiếc nuối",
@@ -1176,7 +1165,7 @@
     {
       "id": "podcast-92",
       "nativeStoryId": "98fb0b32-2311-55d7-852d-300607868c8f",
-      "title": "Hơn 30 năm sau, tôi viết thư cho người cũ, và cô ấy hồi âm",
+      "title": "Tôi đã gửi một bức thư cho tình cũ, tôi đã không gặp cô ấy hơn 30 năm. Cô ấy đã hồi âm.",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1190,7 +1179,7 @@
     {
       "id": "podcast-93",
       "nativeStoryId": "a6352eb9-c2c3-5cae-8b2e-7802b79c7030",
-      "title": "Mẹ tôi mất khi cứu một đứa trẻ, và tôi ước bà đã không cứu",
+      "title": "Mẹ tôi đã qua đời khi cứu mạng một đứa trẻ 10 tuổi.....Tôi ước gì bà để cho đứa trẻ đó chết",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1203,7 +1192,7 @@
     {
       "id": "podcast-94",
       "nativeStoryId": "6f1fb64a-c8a1-58d8-b2a2-efcd17919026",
-      "title": "Sao người ta không để quá khứ của tôi ngủ yên",
+      "title": "Tại sao mọi người không thể để quá khứ của tôi ở lại trong quá khứ",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1217,7 +1206,7 @@
     {
       "id": "podcast-95",
       "nativeStoryId": "5e424e3a-9c05-53b9-a914-d9e4580f26ab",
-      "title": "Bạn không xấu, bạn chỉ trông giống chính bạn",
+      "title": "Bạn không xấu. Trông bạn chỉ giống bạn mà thôi.",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1230,7 +1219,7 @@
     {
       "id": "podcast-96",
       "nativeStoryId": "614c0406-0eb3-5c69-b93e-c7ae823395e3",
-      "title": "Thi điều dưỡng được 98 điểm, mà không có ai để khoe",
+      "title": "Tôi đạt chín mươi tám phần trăm trong kỳ thi trường điều dưỡng và không có ai để kể mà thực sự quan tâm.",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình yêu",
@@ -1242,7 +1231,7 @@
     {
       "id": "podcast-97",
       "nativeStoryId": "7495d4d1-b8ad-55ab-bb28-abbe71372563",
-      "title": "Bạn thân ngủ với bạn gái tôi suốt mấy tháng",
+      "title": "tôi phát hiện ra bạn thân của mình đã ngủ với bạn gái tôi trong 4-5 tháng",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1255,7 +1244,7 @@
     {
       "id": "podcast-98",
       "nativeStoryId": "3638a6bd-be2e-5f43-9cd6-2ea7e6162030",
-      "title": "Bị quay lén rồi đăng lên mạng, sao ai cũng thấy bình thường",
+      "title": "Tôi bị quay phim và đăng lên mạng xã hội và tôi thực sự không hiểu tại sao bất cứ ai lại nghĩ chuyện đó là ổn nữa!!!",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình bạn",
@@ -1266,7 +1255,7 @@
     {
       "id": "podcast-99",
       "nativeStoryId": "1a79bd3c-d249-5d94-824f-bd9874250cd3",
-      "title": "Lý do ly hôn của tôi nhỏ nhặt, và giờ tôi hiểu vì sao nhiều người chờ con lớn",
+      "title": "Tôi chỉ có những lý do ngốc nghếch để ly hôn và giờ tôi đã hiểu tại sao rất nhiều bậc cha mẹ đợi cho đến khi bọn trẻ qua tuổi 18.",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1278,7 +1267,7 @@
     {
       "id": "podcast-100",
       "nativeStoryId": "1b97daeb-8028-5ef2-bbc7-a21efdb95b5a",
-      "title": "Hôm nay chồng tôi rủ tôi đi hẹn hò",
+      "title": "Chồng tôi vừa rủ tôi đi chơi ngày hôm nay.",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình yêu",
@@ -1289,7 +1278,7 @@
     {
       "id": "podcast-101",
       "nativeStoryId": "f7da87b5-3117-5237-9e3a-93360fa4a702",
-      "title": "Bơi ở hồ bơi khác bơi ở sông hồ, xin hãy dạy con điều đó",
+      "title": "Vì tình yêu đối với mọi thứ, xin hãy dạy con cái các bạn rằng có sự khác biệt giữa bơi trong hồ bơi và vùng nước tự nhiên.",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình yêu",
@@ -1301,7 +1290,7 @@
     {
       "id": "podcast-102",
       "nativeStoryId": "a147f486-bcfe-53fa-b278-2e8277f3bf7e",
-      "title": "Tôi đang lén lấy tiền của chuỗi nhà hàng tôi làm",
+      "title": "Tôi đang biển thủ tiền từ chuỗi nhà hàng nơi tôi làm việc",
       "hostName": "Ẩn danh",
       "genres": [
         "Cuộc sống"
@@ -1311,7 +1300,7 @@
     {
       "id": "podcast-103",
       "nativeStoryId": "f41980f1-c216-5efc-87e2-20b91333fc05",
-      "title": "Một người mẹ bị cả nhà ngó lơ giữa nhà hàng",
+      "title": "Chứng kiến một người mẹ bị gia đình ghẻ lạnh hoàn toàn tại một nhà hàng",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1324,7 +1313,7 @@
     {
       "id": "podcast-104",
       "nativeStoryId": "4e22c7dc-5c77-5c89-ad58-c5b045af36f8",
-      "title": "Tôi vô tình \"huấn luyện\" bạn trai",
+      "title": "Tôi vô tình thuần hóa bạn trai mình...",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình yêu"
@@ -1334,7 +1323,7 @@
     {
       "id": "podcast-105",
       "nativeStoryId": "cc9e4520-10f7-539a-879e-2391d634bc35",
-      "title": "Đứa con sáu tuổi đang làm đổ vỡ cuộc sống và hôn nhân của tôi",
+      "title": "Con trai sáu tuổi của tôi đang hủy hoại cuộc đời và cuộc hôn nhân của tôi",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1344,20 +1333,9 @@
       "minutes": 1
     },
     {
-      "id": "podcast-106",
-      "nativeStoryId": "91a5281a-3c02-5b83-b7e5-bdd25608a2b9",
-      "title": "Mẹ người yêu cũ ôm tôi giữa siêu thị như con ruột",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Gia đình",
-        "Cuộc sống"
-      ],
-      "minutes": 1
-    },
-    {
       "id": "podcast-107",
       "nativeStoryId": "1de090b2-4e7f-5e4d-b1a3-d82f5c318f1a",
-      "title": "Trò đùa làm tôi đau thật",
+      "title": "Trò đùa thực sự làm tổn thương cảm xúc của tôi",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình yêu",
@@ -1367,19 +1345,9 @@
       "minutes": 2
     },
     {
-      "id": "podcast-108",
-      "nativeStoryId": "913374bb-9c2b-5127-a147-3e27386710cc",
-      "title": "21 trên 33 người hủy hẹn ngay ngày tiệc của tôi",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Cuộc sống"
-      ],
-      "minutes": 1
-    },
-    {
       "id": "podcast-109",
       "nativeStoryId": "3832e924-120b-59e5-84e5-7d765f09ec32",
-      "title": "Tôi sợ con gái năm tuổi của mình là kẻ thái nhân cách",
+      "title": "Tôi nghĩ con gái năm tuổi của mình có thể là một kẻ thái nhân cách",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1391,7 +1359,7 @@
     {
       "id": "podcast-110",
       "nativeStoryId": "9f11c824-94ad-5864-8839-7cc301927986",
-      "title": "Là con nuôi, tôi mệt khi ai cũng tô hồng chuyện nhận con nuôi",
+      "title": "Là một người được nhận làm con nuôi, vốn là một sang chấn rất riêng tư, tôi vô cùng mệt mỏi khi việc nhận con nuôi bị lý tưởng hóa và tôn sùng bởi toàn bộ xã hội toàn cầu",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1404,7 +1372,7 @@
     {
       "id": "podcast-111",
       "nativeStoryId": "e4357393-e860-5cd9-bf8f-6f22b37f6201",
-      "title": "Vợ tôi đúng là \"nhân vật chính\"",
+      "title": "vợ tôi có \"năng lượng nhân vật chính\"",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình yêu",
@@ -1416,18 +1384,18 @@
     {
       "id": "podcast-112",
       "nativeStoryId": "b27abe47-b956-5711-aafe-ee296bee6b99",
-      "title": "Đi vệ sinh quay lại, cả bàn sinh nhật đã biến mất",
+      "title": "Tôi đang ăn trưa cùng bạn bè nhân dịp sinh nhật của mình, tôi đi vệ sinh và khi quay lại, mọi người đã đi mất...",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình bạn",
         "Bắt đầu lại"
       ],
-      "minutes": 1
+      "minutes": 2
     },
     {
       "id": "podcast-113",
       "nativeStoryId": "5da24b00-7de8-5c0d-a47e-82f8923f6a9f",
-      "title": "Nghề tay chân lương cao, tay nghề cao, mà vẫn bị coi thường",
+      "title": "Điều thực sự làm tôi phiền lòng là công việc lao động chân tay có lương cao và tay nghề cao của tôi lại ngầm không được tôn trọng",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình bạn",
@@ -1438,7 +1406,7 @@
     {
       "id": "podcast-114",
       "nativeStoryId": "e43a4b62-99b7-57ab-9ce6-7f5c626d374e",
-      "title": "Chồng cũ mất tuần trước, và tôi mới biết hết những lời anh nói dối",
+      "title": "Chồng cũ của tôi qua đời tuần trước và tôi đã phát hiện ra tất cả những lời dối trá của anh ấy",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1453,7 +1421,7 @@
     {
       "id": "podcast-115",
       "nativeStoryId": "43a5cb2e-8402-53d1-a0e9-3acd5cefa000",
-      "title": "Nhờ một biểu tượng cảm xúc không đến mà mẹ tôi còn sống",
+      "title": "một biểu cảm cảm xúc bị thiếu là lý do duy nhất khiến mẹ tôi vẫn còn ở đây",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1467,7 +1435,7 @@
     {
       "id": "podcast-116",
       "nativeStoryId": "f2c156a0-0ec0-5cd0-b0e1-80e21c92d676",
-      "title": "Hôm nay con tôi mất, tuần trước ung thư của tôi tái phát",
+      "title": "Hôm nay con tôi đã chết. Một tuần trước bệnh ung thư của tôi tái phát. Tôi muốn chết.",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1478,32 +1446,9 @@
       "minutes": 1
     },
     {
-      "id": "podcast-117",
-      "nativeStoryId": "6f9f58c8-f923-5388-aa19-0d9c4736d919",
-      "title": "Tôi đậu kỳ thi luật sư rồi!",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Gia đình",
-        "Bắt đầu lại",
-        "Cuộc sống"
-      ],
-      "minutes": 1
-    },
-    {
-      "id": "podcast-118",
-      "nativeStoryId": "541cc45d-2509-5d2a-8455-4d3b5bbdc2f2",
-      "title": "Con bé làm đổ thạch",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Gia đình",
-        "Bắt đầu lại"
-      ],
-      "minutes": 1
-    },
-    {
       "id": "podcast-119",
       "nativeStoryId": "9962ad49-4429-569b-8c96-295ff6641832",
-      "title": "Tôi lén đặt hoa lên mộ anh",
+      "title": "Tôi lén lút đặt hoa ở mộ anh ấy",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1515,7 +1460,7 @@
     {
       "id": "podcast-120",
       "nativeStoryId": "eb1baf4b-2778-588a-be9c-5252b7223b96",
-      "title": "Em gái tôi tự tử, cả nhà không ai hay",
+      "title": "Em gái tôi tự sát và chúng tôi không hề hay biết",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1529,7 +1474,7 @@
     {
       "id": "podcast-121",
       "nativeStoryId": "af9630d5-7529-5202-8702-2a84b02d97dd",
-      "title": "Chồng tôi đúng là siêu nhân",
+      "title": "Chồng tôi là một kẻ ngầu lòi",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình yêu",
@@ -1540,7 +1485,7 @@
     {
       "id": "podcast-122",
       "nativeStoryId": "6bf15a2a-c6e2-5ba9-8610-5d179c70c92c",
-      "title": "Mẹ nằm hồi sức, và cách bạn gái phản ứng làm tôi gục ngã",
+      "title": "Mẹ tôi đang ở phòng hồi sức tích cực và phản ứng của bạn gái đã làm tôi suy sụp. Cần lời khuyên.",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1552,7 +1497,7 @@
     {
       "id": "podcast-123",
       "nativeStoryId": "a62fab96-6ebd-5e87-b297-fd6e715386ca",
-      "title": "Có lẽ tôi thoát một nhát dao nhờ... tử tế với gã đó",
+      "title": "Tôi nghĩ mình vừa tránh bị đâm bằng cách... đối xử tử tế với gã đó. Vẫn còn hoảng sợ.",
       "hostName": "Ẩn danh",
       "genres": [
         "Tiếc nuối",
@@ -1565,7 +1510,7 @@
     {
       "id": "podcast-124",
       "nativeStoryId": "46ce3a28-2128-5053-8d8b-f2a34faa668c",
-      "title": "Sáu năm bên nhau là một lời nói dối",
+      "title": "Mối quan hệ sáu năm của tôi là một lời dối trá hoàn toàn, và giờ tôi muốn thiêu rụi cuộc đời anh ta.",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình yêu",
@@ -1576,20 +1521,9 @@
       "minutes": 3
     },
     {
-      "id": "podcast-125",
-      "nativeStoryId": "277ff0f1-6b25-5a2e-a5b9-352860eed807",
-      "title": "Tôi hối hận vì đã làm cô bạn gái \"dễ chịu\"",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Tình yêu",
-        "Tiếc nuối"
-      ],
-      "minutes": 1
-    },
-    {
       "id": "podcast-126",
       "nativeStoryId": "622270c3-de6b-52a8-a733-bdc9a92fd00b",
-      "title": "Bạn thân lén lút với chồng tôi, và tôi khiến cô ta mất việc",
+      "title": "Tôi đã khiến bạn mình bị sa thải sau khi phát hiện ra cô ta lén lút ngoại tình với chồng tôi suốt thời gian qua.",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1602,7 +1536,7 @@
     {
       "id": "podcast-127",
       "nativeStoryId": "302bbc24-5395-55b4-a958-0d488ce4557e",
-      "title": "Tôi chưa từng nhận ra làm con trai dễ thế nào",
+      "title": "Tôi RẤT mừng vì mình là nam giới",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1614,7 +1548,7 @@
     {
       "id": "podcast-128",
       "nativeStoryId": "321b133c-f643-5682-ab8b-63317af74ae8",
-      "title": "Một bệnh nhân cho tôi thấy mình đã tệ đi đến mức nào",
+      "title": "Một bệnh nhân tại nơi làm việc đã cho tôi thấy mình đã sa ngã đến mức nào với tư cách là một con người",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình yêu",
@@ -1625,7 +1559,7 @@
     {
       "id": "podcast-129",
       "nativeStoryId": "00474282-7c1c-5317-8442-36730bc72514",
-      "title": "Tôi đã cưới một con quái vật, và tôi sợ cho con gái",
+      "title": "Tôi đã kết hôn với một con quái vật và tôi vô cùng sợ hãi cho tương lai của cả con gái lẫn mình",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1637,7 +1571,7 @@
     {
       "id": "podcast-130",
       "nativeStoryId": "77ae3d1f-2835-54ad-87ff-8589d628f68f",
-      "title": "Việc vợ tôi làm mỗi tối khiến tôi tan chảy",
+      "title": "Mỗi tối vợ tôi đều làm một việc khiến tôi suy sụp",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình yêu",
@@ -1648,7 +1582,7 @@
     {
       "id": "podcast-131",
       "nativeStoryId": "69a8ae99-6e94-5bd6-8b28-aca0d2c38f97",
-      "title": "Là người Anh, mà tôi sợ xem đội tuyển Anh đá ở chỗ đông người",
+      "title": "tôi sợ đi xem trận đấu của đội tuyển Anh ở nơi công cộng vì nạn lạm dụng phân biệt chủng tộc, dù tôi là người Anh",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình yêu",
@@ -1659,7 +1593,7 @@
     {
       "id": "podcast-132",
       "nativeStoryId": "37c3375f-f44f-5c7e-ad11-7d1f5c74a116",
-      "title": "Bố mẹ tôi không biết tôi đã có gia đình riêng",
+      "title": "Tôi có một người bạn đời và những đứa con mà bố mẹ tôi không biết gì về họ.",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1671,7 +1605,7 @@
     {
       "id": "podcast-133",
       "nativeStoryId": "55149cf3-d24a-5df2-96e1-5cebe7bba59b",
-      "title": "Sếp đòi tôi nhường vé hòa nhạc (phần sau)",
+      "title": "CẬP NHẬT Quản lý của tôi đã phát điên và không ngừng đòi tôi giao ra vé hòa nhạc mà tôi đang có. Tôi chỉ muốn xả giận vì tôi quá mệt mỏi vì chuyện đó",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1683,7 +1617,7 @@
     {
       "id": "podcast-134",
       "nativeStoryId": "7276f5e3-8f98-53e9-9072-70e7e8850487",
-      "title": "Em gái tôi tự tử, và tôi mừng vì con bé không được tìm thấy sớm hơn",
+      "title": "Em gái tôi đã tự sát và tôi mừng vì con bé không được tìm thấy sớm hơn",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1697,19 +1631,19 @@
     {
       "id": "podcast-135",
       "nativeStoryId": "6db1c28a-5801-5026-9e5c-b6e66edcd67b",
-      "title": "Liệt từ ngực trở xuống, mà ai cũng chỉ hỏi bao giờ tôi đi làm lại",
+      "title": "Tôi bị liệt từ ngực trở xuống sau khi một tài xế say rượu đâm phải, và tất cả những gì mọi người dường như quan tâm là đưa tôi trở lại làm việc và điều đó khiến tôi ước mình chết quách đi cho rồi",
       "hostName": "Ẩn danh",
       "genres": [
         "Mất mát",
         "Tiếc nuối",
         "Cuộc sống"
       ],
-      "minutes": 1
+      "minutes": 2
     },
     {
       "id": "podcast-136",
       "nativeStoryId": "515b3a0d-8311-5538-8963-1bc1171bdf94",
-      "title": "Tôi bị báo lên nhân sự vì ít nói",
+      "title": "Tôi đã bị báo cáo lên bộ phận nhân sự vì quá ít nói và phải tham gia một cuộc họp.",
       "hostName": "Ẩn danh",
       "genres": [
         "Cuộc sống"
@@ -1719,7 +1653,7 @@
     {
       "id": "podcast-137",
       "nativeStoryId": "adb717bf-6bf6-5e46-920b-1f8bba63e14b",
-      "title": "May mà hôm đó tôi về nhà sớm",
+      "title": "Tôi mừng vì đã về nhà sớm...",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1730,7 +1664,7 @@
     {
       "id": "podcast-138",
       "nativeStoryId": "cb16d505-1d4a-58f7-b860-44b1eaf48a2e",
-      "title": "Bố tôi bị bắt, và cả nhà chạy đi tìm luật sư",
+      "title": "Bố tôi đã bị ICE bắt đi.",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1743,7 +1677,7 @@
     {
       "id": "podcast-139",
       "nativeStoryId": "c41a01e8-4911-5d69-9e26-58fb50fbc7a7",
-      "title": "Gọi mẹ nhờ một chuyện, mà mẹ đã đi rồi",
+      "title": "Cố gọi cho mẹ để nhờ vả và bà đã mất",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1754,7 +1688,7 @@
     {
       "id": "podcast-140",
       "nativeStoryId": "bc896c0d-5a7f-5a41-ae8d-b6a04143fdaa",
-      "title": "Gặp ai tôi cũng đổi thành người khác, giờ không biết mình là ai",
+      "title": "Tôi thay đổi hoàn toàn tính cách tùy theo tình huống chỉ để xoay xở như thể tôi đang mặc trang phục của người khác, và tôi không biết mình thực sự là ai nữa",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1766,7 +1700,7 @@
     {
       "id": "podcast-141",
       "nativeStoryId": "02021d35-c34f-552a-9d6f-1b82d47662a7",
-      "title": "Con trai đồng nghiệp là người gây tai nạn làm bạn tôi chết",
+      "title": "Tôi phát hiện ra con trai của đồng nghiệp đã giết bạn tôi trong một vụ tai nạn xe hơi và giờ tôi phải làm việc cùng cô ấy.",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1780,7 +1714,7 @@
     {
       "id": "podcast-142",
       "nativeStoryId": "413f698c-e4d8-5df2-b486-abd3a197dc3c",
-      "title": "Tôi 55 tuổi, xuề xòa, và một người phụ nữ rất đẹp nói thích tôi",
+      "title": "Tôi là một gã năm mươi lăm tuổi luộm thuộm, kém thu hút, và một trong những người phụ nữ có ngoại hình hấp dẫn khách quan nhất mà tôi từng biết đã thổ lộ tình cảm với tôi.",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình yêu",
@@ -1792,7 +1726,7 @@
     {
       "id": "podcast-143",
       "nativeStoryId": "5a8d6301-b109-598f-9179-855b244ac61b",
-      "title": "Ngốc hết cỡ đã chữa trầm cảm cho tôi",
+      "title": "Đạt đến cảnh giới cực đỉnh của sự ngốc nghếch đã giúp tôi chữa khỏi chứng trầm cảm",
       "hostName": "Ẩn danh",
       "genres": [
         "Bắt đầu lại"
@@ -1802,7 +1736,7 @@
     {
       "id": "podcast-144",
       "nativeStoryId": "1c36eb68-f481-5a26-af2c-2f924f6e22a3",
-      "title": "Đồng nghiệp cứ phát ra tiếng động, và tôi sắp phát điên",
+      "title": "Đồng nghiệp của tôi liên tục phát ra âm thanh kích thích vô thức và tôi đang phát điên vì nó",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình bạn",
@@ -1813,7 +1747,7 @@
     {
       "id": "podcast-145",
       "nativeStoryId": "015f2008-f401-59e0-ba33-b7ca764a703f",
-      "title": "Vợ tôi việc gì cũng hỏi ChatGPT",
+      "title": "Vợ đã trở nên hoàn toàn phụ thuộc vào Chat GPT.",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1825,7 +1759,7 @@
     {
       "id": "podcast-146",
       "nativeStoryId": "6790c01d-aaf1-535c-bf86-0240b9e7b4b4",
-      "title": "Con mèo đã giữ tôi lại",
+      "title": "Con mèo đã ngăn cản tôi tự tử",
       "hostName": "Ẩn danh",
       "genres": [
         "Mất mát",
@@ -1836,7 +1770,7 @@
     {
       "id": "podcast-147",
       "nativeStoryId": "a7c57a25-a439-55fe-b721-973e3231da6b",
-      "title": "Mổ xong, chồng không đến đón",
+      "title": "Đón về sau phẫu thuật",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1850,7 +1784,7 @@
     {
       "id": "podcast-148",
       "nativeStoryId": "204e5044-5354-5454-a5e1-bb1e7ed91518",
-      "title": "Năm năm không nấu ngô ngọt với sốt pesto vì chồng không thích",
+      "title": "Tôi không bao giờ làm các món ăn với ngô ngọt và sốt pesto trong 5 năm vì chồng tôi không thích nó.",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1859,58 +1793,25 @@
       "minutes": 2
     },
     {
-      "id": "podcast-149",
-      "nativeStoryId": "f8835019-f28b-51ac-a6c6-a5453b25a728",
-      "title": "Đồ vô ơn",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Tình bạn",
-        "Cuộc sống"
-      ],
-      "minutes": 1
-    },
-    {
       "id": "podcast-150",
       "nativeStoryId": "3ded0764-9e35-585b-baba-3aa3e6b6a620",
-      "title": "Với phụ nữ, xấu là tội nặng nhất",
+      "title": "Xấu xí là tội ác tồi tệ nhất mà một người phụ nữ có thể phạm phải.",
       "hostName": "Ẩn danh",
       "genres": [],
       "minutes": 3
     },
     {
-      "id": "podcast-151",
-      "nativeStoryId": "0d86cf21-d3dd-5a4c-b60b-e50fafcf3633",
-      "title": "Đi làm về, tôi thích căn hộ trống của mình",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Tình yêu",
-        "Cuộc sống"
-      ],
-      "minutes": 1
-    },
-    {
       "id": "podcast-152",
       "nativeStoryId": "60cd0d50-283f-5927-aad7-edcd7310601f",
-      "title": "Đàn ông trưởng thành, tôi khóc vì cạo mất bộ râu",
+      "title": "Tôi, một người đàn ông trưởng thành, đã khóc vì một bộ râu bị cạo sạch",
       "hostName": "Ẩn danh",
       "genres": [],
       "minutes": 1
     },
     {
-      "id": "podcast-153",
-      "nativeStoryId": "380b5b01-ff45-51b6-bbe5-572961d6a83f",
-      "title": "Chồng có gan nhờ tôi nuôi đứa con riêng với bồ",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Gia đình",
-        "Tình yêu"
-      ],
-      "minutes": 1
-    },
-    {
       "id": "podcast-154",
       "nativeStoryId": "fbaf0b8a-2175-5086-a200-2e7b511b65be",
-      "title": "Một sở thích tôi không bao giờ dám để đội biết",
+      "title": "Tôi có một sở thích gây tranh cãi mà không bao giờ có thể để lộ ra ngoài",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình yêu",
@@ -1920,20 +1821,9 @@
       "minutes": 2
     },
     {
-      "id": "podcast-155",
-      "nativeStoryId": "68aa89a0-ebea-5620-a64b-2c705c461c47",
-      "title": "Thời gian của tôi ngắn hơn tôi nghĩ",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Tình yêu",
-        "Cuộc sống"
-      ],
-      "minutes": 1
-    },
-    {
       "id": "podcast-156",
       "nativeStoryId": "ae8ff5c8-e28c-5390-bf13-c11cbbefd936",
-      "title": "Tôi không biết làm sao vượt qua chuyện này",
+      "title": "Tôi không biết làm thế nào để vượt qua chuyện này",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình yêu",
@@ -1944,7 +1834,7 @@
     {
       "id": "podcast-157",
       "nativeStoryId": "b73067c9-fd48-500b-9800-c114c68bbf99",
-      "title": "Tôi thấy mình phí hoài tuổi hai mươi",
+      "title": "Tôi cảm thấy như mình đã lãng phí tuổi hai mươi và giờ cuộc sống của tôi đang từ từ sụp đổ",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1957,7 +1847,7 @@
     {
       "id": "podcast-158",
       "nativeStoryId": "1cf32113-17f7-51f8-864d-603bd31eff41",
-      "title": "Tôi không ổn",
+      "title": "Tôi không ổn.",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1968,7 +1858,7 @@
     {
       "id": "podcast-159",
       "nativeStoryId": "e635ea7a-40d9-58e6-ae70-06dd3264f392",
-      "title": "Chồng tôi đang để tang người tình",
+      "title": "Chồng tôi đang để tang nhân tình của anh ấy",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1982,7 +1872,7 @@
     {
       "id": "podcast-160",
       "nativeStoryId": "bbdb28d8-9741-50a1-a608-c33c69c8c3ad",
-      "title": "Là giáo viên, tôi nói thẳng: nhiều phụ huynh tệ lắm",
+      "title": "Là một giáo viên, tôi nói điều này với sự bất kính nhất có thể… RẤT NHIỀU người trong số các vị là những bậc cha mẹ tồi tệ",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -1994,7 +1884,7 @@
     {
       "id": "podcast-161",
       "nativeStoryId": "0417f9fb-6d5b-5830-a01d-b504ffbeed78",
-      "title": "Tôi đã làm mọi người thất vọng",
+      "title": "Tôi đã làm mọi người trong đời mình thất vọng",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -2006,7 +1896,7 @@
     {
       "id": "podcast-162",
       "nativeStoryId": "fa365e20-8c66-59c3-9590-b3f2aa336faa",
-      "title": "Em mất mà không biết cuốn sách tôi viết hai năm là về em",
+      "title": "bạn gái tôi qua đời mà chưa từng biết cuốn sách tôi mất hai năm để viết là về cô ấy",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình yêu",
@@ -2018,7 +1908,7 @@
     {
       "id": "podcast-163",
       "nativeStoryId": "b1276a07-04c5-5470-a6f2-633eb3816165",
-      "title": "Đang say, tôi phải ép tim cứu một người lạ",
+      "title": "tôi (18 nữ) phải hồi sinh một người đàn ông đã chết trong lúc say rượu.",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình bạn",
@@ -2030,7 +1920,7 @@
     {
       "id": "podcast-164",
       "nativeStoryId": "eb029324-1aac-573a-897c-bd3de34d2846",
-      "title": "Có lẽ tôi sắp mất việc",
+      "title": "Tôi có lẽ sắp bị sa thải",
       "hostName": "Ẩn danh",
       "genres": [
         "Cuộc sống"
@@ -2040,7 +1930,7 @@
     {
       "id": "podcast-165",
       "nativeStoryId": "9c2fe5e3-6db9-5933-85c5-f70b03fe8e1b",
-      "title": "Tôi mệt vì phải giả làm người Hồi giáo",
+      "title": "Tôi phát ngấy việc phải giả vờ làm người Hồi giáo",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -2051,7 +1941,7 @@
     {
       "id": "podcast-166",
       "nativeStoryId": "7891dac4-1d83-5751-8bed-2cd5a7b256e2",
-      "title": "Tiếc nuối cũ cứ đeo bám tôi",
+      "title": "Sự hối tiếc trong quá khứ ám ảnh tôi",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình yêu",
@@ -2063,7 +1953,7 @@
     {
       "id": "podcast-167",
       "nativeStoryId": "b0351fb9-6348-55f6-8f2e-c3730dd35c76",
-      "title": "Câu chuyện dễ thương tôi nghe lỏm trong sân trường",
+      "title": "Tôi vô tình nghe được một cuộc trò chuyện dễ thương trong khuôn viên trường tuần này",
       "hostName": "Ẩn danh",
       "genres": [
         "Cuộc sống"
@@ -2073,7 +1963,7 @@
     {
       "id": "podcast-168",
       "nativeStoryId": "d491d92c-2a36-5f41-b299-3dec307d23f9",
-      "title": "Cứ tưởng mình giấu nỗi buồn giỏi lắm",
+      "title": "Tôi cứ tưởng mình đã giấu kín nỗi buồn của bản thân",
       "hostName": "Ẩn danh",
       "genres": [
         "Cuộc sống"
@@ -2083,7 +1973,7 @@
     {
       "id": "podcast-169",
       "nativeStoryId": "eecf39cf-f1f5-50f2-8873-2491851d2ca3",
-      "title": "Chồng tôi thấy chuyện đó chẳng có gì sai",
+      "title": "Chồng tôi ổn...",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -2096,7 +1986,7 @@
     {
       "id": "podcast-170",
       "nativeStoryId": "adf14c6c-325b-5e54-adc0-543eae2b946a",
-      "title": "Tôi thấy tệ quá",
+      "title": "Tôi cảm thấy tồi tệ quá",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình bạn",
@@ -2106,55 +1996,9 @@
       "minutes": 2
     },
     {
-      "id": "podcast-171",
-      "nativeStoryId": "2c08230d-2219-519f-b052-c9ed58e549de",
-      "title": "Chẳng ai muốn ăn đồ tôi nấu",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Gia đình",
-        "Tình yêu",
-        "Cuộc sống"
-      ],
-      "minutes": 1
-    },
-    {
-      "id": "podcast-172",
-      "nativeStoryId": "eea0a1e6-3cad-5c6c-80db-ccf019c241f8",
-      "title": "Nhà không ai quan tâm, nên tôi khoe ở đây: GPA 4.0!",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Gia đình",
-        "Cuộc sống"
-      ],
-      "minutes": 1
-    },
-    {
-      "id": "podcast-173",
-      "nativeStoryId": "e199ffbb-c37b-5636-8a8f-72bc7c7b3e8a",
-      "title": "Tôi có việc rồi!",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Bắt đầu lại",
-        "Cuộc sống"
-      ],
-      "minutes": 1
-    },
-    {
-      "id": "podcast-174",
-      "nativeStoryId": "a58f8b3d-c599-58f2-8d7e-bf7783369e6f",
-      "title": "Mạng xã hội khiến tôi chia tay bạn trai",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Tình yêu",
-        "Tiếc nuối",
-        "Bắt đầu lại"
-      ],
-      "minutes": 1
-    },
-    {
       "id": "podcast-175",
       "nativeStoryId": "ea37cac2-3f40-5ad0-a0f3-ecb176930e29",
-      "title": "Ba mẹ trẻ ơi, mình cần nói chuyện về tiệc sinh nhật cho con",
+      "title": "Các bậc cha mẹ thế hệ Millennials có con nhỏ: chúng ta phải nói về các bữa tiệc sinh nhật của trẻ em.",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -2166,7 +2010,7 @@
     {
       "id": "podcast-176",
       "nativeStoryId": "00fa8691-a56c-54f4-8c90-8a5b38af9e55",
-      "title": "Bố của con không chịu dùng app chung, tôi tính ra tòa",
+      "title": "Cha mẹ chung không chịu dùng ứng dụng làm cha mẹ, nên tôi đang nghĩ đến việc nộp đơn lên tòa án. Tôi có sai không?",
       "hostName": "Ẩn danh",
       "genres": [
         "Gia đình",
@@ -2178,7 +2022,7 @@
     {
       "id": "podcast-177",
       "nativeStoryId": "f4f82b40-9936-5a4e-b37f-2ec56472b203",
-      "title": "Bị quấy rối ngay quầy đồ đông lạnh",
+      "title": "bị lăng mạ ở khu vực tủ đông",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình bạn"
@@ -2186,114 +2030,12 @@
       "minutes": 2
     },
     {
-      "id": "podcast-178",
-      "nativeStoryId": "ee5ccddb-d4ad-5c31-b462-777da06f7119",
-      "title": "Cô gái khiếm thính gửi tôi một đoạn video bằng ngôn ngữ ký hiệu",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Tình yêu",
-        "Bắt đầu lại",
-        "Cuộc sống"
-      ],
-      "minutes": 1
-    },
-    {
-      "id": "podcast-179",
-      "nativeStoryId": "cbefbc90-7e4c-5fb9-8fb5-47092b2f3c60",
-      "title": "Bạn trai đưa điện thoại cho tôi, không chút do dự",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Tình yêu"
-      ],
-      "minutes": 1
-    },
-    {
-      "id": "podcast-180",
-      "nativeStoryId": "8871b9f8-9151-57f7-8125-44b00a1e5e85",
-      "title": "Tôi biết mình già rồi mà còn đi giao pizza, xin đừng cười",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Tình yêu",
-        "Bắt đầu lại",
-        "Cuộc sống"
-      ],
-      "minutes": 1
-    },
-    {
-      "id": "podcast-181",
-      "nativeStoryId": "1f2b604a-0085-58ac-a0e2-1307fe48ce30",
-      "title": "Em trai tôi chơi Minecraft với một cô bé",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Gia đình",
-        "Tình yêu",
-        "Bắt đầu lại",
-        "Cuộc sống"
-      ],
-      "minutes": 1
-    },
-    {
-      "id": "podcast-182",
-      "nativeStoryId": "4005f8d9-511b-50d6-8709-4847b19cd09d",
-      "title": "Được mời làm việc lương cao hơn 30%, mà không thể kể với ai",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Gia đình",
-        "Bắt đầu lại",
-        "Cuộc sống"
-      ],
-      "minutes": 1
-    },
-    {
-      "id": "podcast-183",
-      "nativeStoryId": "85862c4a-0775-56e2-a504-46473fa50e1a",
-      "title": "Bố tôi bị bắt ngay lúc vừa tan làm",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Gia đình",
-        "Cuộc sống"
-      ],
-      "minutes": 1
-    },
-    {
       "id": "podcast-184",
       "nativeStoryId": "a5a22dd7-a581-52ef-9e27-1806c5296475",
-      "title": "Sao chẳng có gì suôn sẻ với tôi",
+      "title": "Tại sao chẳng có chuyện gì thuận lợi với tôi vậy",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình bạn",
-        "Cuộc sống"
-      ],
-      "minutes": 1
-    },
-    {
-      "id": "podcast-185",
-      "nativeStoryId": "05194155-0498-56be-a6fe-ab773110cd7b",
-      "title": "Tôi gọi cảnh sát vì mẹ mình",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Gia đình"
-      ],
-      "minutes": 1
-    },
-    {
-      "id": "podcast-186",
-      "nativeStoryId": "aa6d4a26-d164-5aea-a5de-be4dc7737c3f",
-      "title": "Không ai nhớ sinh nhật tôi (phần sau)",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Gia đình",
-        "Tình yêu",
-        "Tiếc nuối"
-      ],
-      "minutes": 1
-    },
-    {
-      "id": "podcast-187",
-      "nativeStoryId": "7e2a3e04-e283-5234-9d0c-4017df517849",
-      "title": "Xin hãy ở bên thú cưng đến phút cuối",
-      "hostName": "Ẩn danh",
-      "genres": [
         "Cuộc sống"
       ],
       "minutes": 1
@@ -2301,144 +2043,13 @@
     {
       "id": "podcast-188",
       "nativeStoryId": "774d6389-87b0-554c-a65a-eb424e7861f6",
-      "title": "Tám tháng tôi dùng chiêu \"nói ngược\" với đồng nghiệp",
+      "title": "Tôi đã áp dụng tâm lý đảo ngược với đồng nghiệp nữ của mình trong 8 tháng và cô ấy không hề hay biết",
       "hostName": "Ẩn danh",
       "genres": [
         "Tình bạn",
         "Cuộc sống"
       ],
       "minutes": 2
-    },
-    {
-      "id": "podcast-189",
-      "nativeStoryId": "3f51b913-3087-5092-895a-7200562c96a0",
-      "title": "Bạn mất, và cô ấy vẫn biến mọi chuyện thành chuyện của mình",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Tình yêu",
-        "Tình bạn",
-        "Mất mát",
-        "Bắt đầu lại"
-      ],
-      "minutes": 1
-    },
-    {
-      "id": "podcast-190",
-      "nativeStoryId": "3460b25b-6432-519c-a56e-583297c18658",
-      "title": "Tôi báo mình sắp chết, bạn thân chỉ hỏi xin túi xách",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Tình yêu",
-        "Tình bạn"
-      ],
-      "minutes": 1
-    },
-    {
-      "id": "podcast-191",
-      "nativeStoryId": "325cf2a4-984d-51f6-a308-6871daabca7c",
-      "title": "Tối nay tôi sẽ không chết",
-      "hostName": "Ẩn danh",
-      "genres": [],
-      "minutes": 1
-    },
-    {
-      "id": "podcast-192",
-      "nativeStoryId": "d4c64cdd-5452-5d8a-8a8d-84f2bfc6aef5",
-      "title": "Con gái 12 tuổi của tôi đã thắng ung thư não!",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Gia đình"
-      ],
-      "minutes": 1
-    },
-    {
-      "id": "podcast-193",
-      "nativeStoryId": "07309554-76e3-5279-9cd2-929aa0f1edac",
-      "title": "Người trên mạng ác quá",
-      "hostName": "Ẩn danh",
-      "genres": [],
-      "minutes": 1
-    },
-    {
-      "id": "podcast-194",
-      "nativeStoryId": "b6445167-51d4-56dd-8bc8-c2aca913ff23",
-      "title": "Bạn tôi mất trong đêm nhạc ấy",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Tình bạn",
-        "Bắt đầu lại"
-      ],
-      "minutes": 1
-    },
-    {
-      "id": "podcast-195",
-      "nativeStoryId": "589c65da-31d8-53bc-b554-d034c3169354",
-      "title": "Hôm nay, một cô gái tôi quen đã mất",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Tình bạn",
-        "Mất mát",
-        "Bắt đầu lại",
-        "Cuộc sống"
-      ],
-      "minutes": 1
-    },
-    {
-      "id": "podcast-196",
-      "nativeStoryId": "882bef04-1916-5e2e-9e92-e62e1ee69ace",
-      "title": "Con chó của tôi mất khi tôi đang đi công tác",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Tình yêu",
-        "Mất mát",
-        "Bắt đầu lại"
-      ],
-      "minutes": 1
-    },
-    {
-      "id": "podcast-197",
-      "nativeStoryId": "4a17c79e-dd7a-5b08-bae0-e0ef67355203",
-      "title": "Đàn ông dịu dàng với mèo có gì đó rất cuốn",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Tình yêu"
-      ],
-      "minutes": 1
-    },
-    {
-      "id": "podcast-198",
-      "nativeStoryId": "ec40688a-b515-5a49-8402-a4ef7b6c2252",
-      "title": "Hôm nay bố tôi mất",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Gia đình",
-        "Tình bạn",
-        "Mất mát"
-      ],
-      "minutes": 1
-    },
-    {
-      "id": "podcast-199",
-      "nativeStoryId": "d094c635-6de3-5d50-9a75-7a66f6e82d43",
-      "title": "Sao, hết vui rồi à?",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Tình bạn",
-        "Bí mật",
-        "Cuộc sống"
-      ],
-      "minutes": 1
-    },
-    {
-      "id": "podcast-200",
-      "nativeStoryId": "0bfdf8ff-3534-57c4-8bd5-48009ea086ca",
-      "title": "Chia tay xong, tôi thành một người không phải tôi",
-      "hostName": "Ẩn danh",
-      "genres": [
-        "Tình yêu",
-        "Tình bạn"
-      ],
-      "minutes": 1
     }
   ]
 }

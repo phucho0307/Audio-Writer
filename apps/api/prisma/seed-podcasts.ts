@@ -5,7 +5,8 @@ import { AuthorType, PrismaClient, Role, StoryStatus, Visibility } from '@prisma
 import { PODCAST_COLLECTION, podcastPostedAt } from '../src/stories/podcast';
 
 /**
- * "Podcast tâm sự": 200 translated confessions, one story of one chapter each.
+ * "Tâm sự": translated confessions, one story of one chapter each. Of the 200,
+ * those under MIN_WORDS are left out.
  *
  * The texts live in prisma/podcast-stories/ (ignored by git, like the other
  * imported texts). This script always rewrites the web catalogue
@@ -25,6 +26,8 @@ const prisma = new PrismaClient();
 const words = (text: string) => text.trim().split(/\s+/u).filter(Boolean).length;
 /** Narration runs at about this many Vietnamese syllables a minute. */
 const PER_MINUTE = 180;
+/** Under about a minute of listening is too short to be an episode: left off the shelf. */
+const MIN_WORDS = 200;
 
 function stableId(key: string): string {
   const bytes = createHash('sha256').update(`audio-writer:podcast:v1:${key}`).digest();
@@ -63,11 +66,13 @@ async function main() {
   const data: { stories: Source[] } = JSON.parse(
     await readFile(join(__dirname, 'podcast-stories', 'stories.vi.json'), 'utf8'),
   );
-  const episodes = [...data.stories].sort((a, b) => a.rank - b.rank);
-  if (episodes.length !== 200 || new Set(episodes.map((e) => e.id)).size !== 200) {
-    throw new Error('Expected 200 distinct episodes.');
+  const all = [...data.stories].sort((a, b) => a.rank - b.rank);
+  if (all.length !== 200 || new Set(all.map((e) => e.id)).size !== 200) {
+    throw new Error('Expected 200 distinct stories.');
   }
-  for (const e of episodes) {
+  const episodes = all.filter((e) => words(e.content) >= MIN_WORDS);
+  const short = all.filter((e) => words(e.content) < MIN_WORDS);
+  for (const e of all) {
     if (!e.title.trim() || !e.content.trim() || !(e.source_id in SOURCES) || !e.source_url.startsWith('https://')) {
       throw new Error(`Damaged episode ${e.id}`);
     }
@@ -86,7 +91,7 @@ async function main() {
   };
   const out = join(__dirname, '..', '..', 'web', 'lib', 'podcast-catalog.json');
   await writeFile(out, `${JSON.stringify(catalog, null, 2)}\n`);
-  console.log(`catalogue: ${catalog.works.length} episodes -> ${out}`);
+  console.log(`catalogue: ${catalog.works.length} episodes (${short.length} too short, left out) -> ${out}`);
   if (!process.argv.includes('--db')) return;
 
   const owner = await prisma.user.findFirst({ where: { role: Role.ADMIN }, orderBy: { createdAt: 'asc' } });
@@ -158,8 +163,13 @@ async function main() {
       created++;
     }, { timeout: 30_000 });
   }
+  // Too short: one already put up is taken back down (kept, not deleted).
+  const hidden = await prisma.story.updateMany({
+    where: { id: { in: short.map((e) => stableId(e.id)) }, visibility: { not: Visibility.PRIVATE } },
+    data: { visibility: Visibility.PRIVATE },
+  });
   const open = await prisma.story.count({ where: { id: { in: episodes.map((e) => stableId(e.id)) }, visibility: Visibility.PUBLIC } });
-  console.log(JSON.stringify({ created, verified, renamed, retexted, retitled, public: open }));
+  console.log(JSON.stringify({ created, verified, renamed, retexted, retitled, hidden: hidden.count, public: open }));
 }
 
 main()
