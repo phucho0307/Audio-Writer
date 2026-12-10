@@ -360,7 +360,7 @@ function WritingRow({
   );
 }
 
-const KIND: Record<AdminFeedback['kind'], string> = { BUG: 'Lỗi', IDEA: 'Ý tưởng', OTHER: 'Khác', STORY: 'Tâm sự gửi podcast' };
+const KIND: Record<AdminFeedback['kind'], string> = { BUG: 'Lỗi', IDEA: 'Ý tưởng', OTHER: 'Khác', STORY: 'Tâm sự người nghe gửi' };
 
 /** What people sent through Góp ý. Unread first; ticking one moves it down. */
 function FeedbackList() {

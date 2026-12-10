@@ -698,7 +698,7 @@ Database chỉ 118 MB, nhưng lượng dữ liệu tải ra từ Supabase vượ
 - **Vì sao kiểm ở API:** web chỉ hiện lỗi API trả về. Vì vậy không ai lách được bằng cách gọi API thẳng, và chỉ có một chỗ giữ luật.
 - **Chưa chặn:** truyện đã công khai mà sau đó bị xoá trắng chương 1. Luật chỉ giữ ở lúc đăng.
 
-## 11u. Kệ "Podcast tâm sự" (10/12/2026)
+## 11u. Kệ "Tâm sự" (lúc đầu tên "Podcast tâm sự") (10/12/2026)
 
 - **Nội dung:** 200 bài tâm sự Codex gom và dịch sang tiếng Việt từ các diễn đàn nước ngoài. Đã báo rủi ro bản quyền; người làm chủ chọn đăng bản dịch.
 - **Ẩn danh hoàn toàn:** người làm chủ không muốn người nghe thấy nguồn. Mọi tập ghi "Ẩn danh", không link, không ô nguồn. 12 tập có nhắc tên diễn đàn ngay trong bài được sửa đúng chỗ đó ("trên mạng", "mọi người"); giọng đọc cũ của các tập này bị xoá để lần nghe sau đọc theo chữ mới. Link gốc chỉ giữ trong file nguồn trên máy, ngoài git.
@@ -709,6 +709,7 @@ Database chỉ 118 MB, nhưng lượng dữ liệu tải ra từ Supabase vượ
 - **Gửi tâm sự:** dùng lại hệ thống Góp ý với loại mới `STORY`, dài tối đa 8000 ký tự (góp ý thường vẫn 2000). Admin đọc trong mục Góp ý. Trang Quyền riêng tư ghi thêm điều này.
 - **Không nằm trong "Tất cả":** podcast không phải truyện.
 - **Trang chủ, mục "Tâm sự hôm nay":** ngay dưới màn hình đầu, mỗi ngày (giờ Việt Nam) một tập, ai vào cũng thấy giống nhau, lần lượt đi hết kệ. Số "N truyện · N chương" ở trang chủ không đếm podcast.
+- **Sửa bản dịch (cùng ngày):** bản dịch bám từng câu nên tiêu đề nghe cứng và lộ dấu vết diễn đàn ("(28 tuổi, nữ)", "[NAW]", "CẬP NHẬT", chữ in hoa, "!!!!"). Viết lại cả 200 tiêu đề cho ngắn và tự nhiên. Trong bài: bỏ các đoạn "Chỉnh sửa: cảm ơn mọi người, bài này nổi quá", đổi nhãn "Chỉnh sửa/EDIT" thành "Viết thêm", bỏ tiếng lóng kiểu "lmao", "vãi chưởng", sửa vài câu dịch sai nghĩa, bỏ đoạn mở đầu giới thiệu trang nguồn ở một tập. Không viết lại toàn bộ 90 nghìn chữ: phần thân giữ nguyên trừ những chỗ trên. Kệ đổi tên từ "Podcast tâm sự" thành "Tâm sự". Seed thấy chữ khác thì cập nhật bài và xoá giọng đọc cũ của tập đó.
 
 ## 12. Làm việc với hai AI agent trong cùng một repo
 

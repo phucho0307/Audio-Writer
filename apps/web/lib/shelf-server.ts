@@ -154,7 +154,7 @@ function build(all: Story[]): Loaded {
         href: `/doc/${work.nativeStoryId}`,
         title: work.title,
         coverUrl: work.coverUrl ?? story.coverUrl,
-        coverLabel: 'Podcast tâm sự',
+        coverLabel: 'Tâm sự',
         chapters: story.contributionCount,
         genres: work.genres,
         author: { name: work.hostName },

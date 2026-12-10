@@ -45,7 +45,7 @@ export default function PodcastBar() {
     if (!current || busy) return;
     if (!user) {
       pending.current = true;
-      signIn('Đăng nhập để theo dõi Podcast tâm sự và biết ngay khi có tập mới.');
+      signIn('Đăng nhập để theo dõi mục Tâm sự và biết ngay khi có tập mới.');
       return;
     }
     setBusy(true);

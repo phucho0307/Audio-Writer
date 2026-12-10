@@ -41,7 +41,7 @@ export default function PrivacyPage() {
           mở và rời web.
         </li>
         <li>
-          <strong>Góp ý và tâm sự gửi Podcast:</strong> nội dung bạn gửi, trang bạn đang xem, và email nếu bạn
+          <strong>Góp ý và tâm sự bạn gửi:</strong> nội dung bạn gửi, trang bạn đang xem, và email nếu bạn
           để lại. Chỉ quản trị viên đọc được. Tâm sự bạn gửi có thể được chọn kể thành một tập podcast, không
           kèm tên hay email của bạn.
         </li>

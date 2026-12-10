@@ -102,7 +102,7 @@ export default function FollowBell() {
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-[13px]">Podcast tâm sự</span>
+                <span className="truncate text-[13px]">Tâm sự</span>
                 <span className={`text-[11.5px] ${podcast.newEpisodes > 0 ? 'text-[var(--color-accent)]' : 'text-[var(--color-faint)]'}`}>
                   {podcast.newEpisodes > 0 ? `${podcast.newEpisodes} tập mới` : 'Chưa có tập mới'}
                 </span>

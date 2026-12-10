@@ -204,7 +204,7 @@ export default function Explore({
       {!featured && head && (
         <Reveal as="header" className="flex max-w-[48ch] flex-col gap-3">
           <SpiritText
-            text={shelf === 'chinese' ? CHINESE_SHELF_NAME : shelf === 'podcast' ? 'Podcast tâm sự.' : shelf === 'famous' ? 'Truyện của những tác giả bạn yêu thích.' : 'Tìm câu chuyện tiếp theo của bạn.'}
+            text={shelf === 'chinese' ? CHINESE_SHELF_NAME : shelf === 'podcast' ? 'Tâm sự.' : shelf === 'famous' ? 'Truyện của những tác giả bạn yêu thích.' : 'Tìm câu chuyện tiếp theo của bạn.'}
             className="display text-[2.4rem] leading-[1.05] sm:text-[2.9rem]"
           />
           <p className="text-[15px] leading-relaxed text-[var(--color-muted)]">
@@ -220,7 +220,7 @@ export default function Explore({
       <section className="flex flex-col gap-6">
         <div className="flex flex-wrap items-baseline justify-between gap-4">
           <h2 className="label">
-            {mode === 'ai' ? 'Tìm truyện' : selectedAuthor ? selectedAuthor.name : picked.length ? `Thể loại · ${picked.map(labelOf).join(' + ')}` : shelf === 'chinese' ? 'Truyện Trung' : shelf === 'podcast' ? 'Podcast tâm sự' : shelf === 'famous' ? 'Tác giả nổi tiếng' : shelf === 'library' ? `Truyện trên ${BRAND}` : 'Tất cả truyện'}
+            {mode === 'ai' ? 'Tìm truyện' : selectedAuthor ? selectedAuthor.name : picked.length ? `Thể loại · ${picked.map(labelOf).join(' + ')}` : shelf === 'chinese' ? 'Truyện Trung' : shelf === 'podcast' ? 'Tâm sự' : shelf === 'famous' ? 'Tác giả nổi tiếng' : shelf === 'library' ? `Truyện trên ${BRAND}` : 'Tất cả truyện'}
           </h2>
           {mode === 'plain' && head && (
             <span className="text-[12.5px] text-[var(--color-faint)]">
@@ -256,7 +256,7 @@ export default function Explore({
               { id: 'library', label: `Truyện trên ${BRAND}` },
               { id: 'chinese', label: 'Truyện Trung' },
               { id: 'famous', label: 'Tác giả nổi tiếng' },
-              { id: 'podcast', label: 'Podcast tâm sự' }] as const)
+              { id: 'podcast', label: 'Tâm sự' }] as const)
               // Hidden until there is something on it.
               .filter((option) => option.id !== 'podcast' || (head?.counts?.podcast ?? 0) > 0 || shelf === 'podcast')
               .map((option) => (

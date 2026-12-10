@@ -74,7 +74,7 @@ async function main() {
   }
 
   const catalog = {
-    name: 'Podcast tâm sự',
+    name: 'Tâm sự',
     works: episodes.map((e) => ({
       id: `podcast-${e.rank}`,
       nativeStoryId: stableId(e.id),
