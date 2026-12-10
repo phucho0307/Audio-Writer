@@ -119,6 +119,7 @@ export default function Contents({
   const minutes = Math.round(
     audio.reduce((n, a) => n + (a.durationMs ?? 0), 0) / 1000 / rate / 60,
   );
+  const podcast = story.textSource?.collectionId === 'podcast-tam-su';
 
   return (
     <>
@@ -146,12 +147,15 @@ export default function Contents({
         {current && <BranchBanner story={story} branch={current} />}
 
         <Reveal as="header" className="flex flex-col gap-6 sm:flex-row sm:gap-7">
-          <div className="cover aspect-[3/4] w-[150px] flex-none self-start sm:w-[176px]">
-            {story.coverUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={thumbUrl(story.coverUrl)} alt="" />
-            )}
-          </div>
+          {/* A podcast episode has no cover and needs none: the words lead. */}
+          {!(podcast && !story.coverUrl) && (
+            <div className="cover aspect-[3/4] w-[150px] flex-none self-start sm:w-[176px]">
+              {story.coverUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={thumbUrl(story.coverUrl)} alt="" />
+              )}
+            </div>
+          )}
 
           <div className="flex flex-col items-start gap-3.5">
             {story.genres.length > 0 && (
@@ -174,13 +178,19 @@ export default function Contents({
             </p>
 
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12.5px] text-[var(--color-faint)]">
-              <span>{story.contributionCount} chương</span>
-              <Sep />
-              <span>{story.wordCount.toLocaleString('vi-VN')} từ</span>
-              {minutes > 0 && (
+              {podcast ? (
+                <span>~{minutes || Math.max(1, Math.round(story.wordCount / 180))} phút nghe</span>
+              ) : (
                 <>
+                  <span>{story.contributionCount} chương</span>
                   <Sep />
-                  <span>~{minutes} phút nghe</span>
+                  <span>{story.wordCount.toLocaleString('vi-VN')} từ</span>
+                  {minutes > 0 && (
+                    <>
+                      <Sep />
+                      <span>~{minutes} phút nghe</span>
+                    </>
+                  )}
                 </>
               )}
               <Sep />
@@ -218,7 +228,7 @@ export default function Contents({
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                     <path d="M8 5.5v13l11-6.5-11-6.5Z" />
                   </svg>
-                  Đọc từ đầu
+                  {podcast ? 'Nghe ngay' : 'Đọc từ đầu'}
                 </Link>
               )}
               <StoryActions storyId={story.id} />

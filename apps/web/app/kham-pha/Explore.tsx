@@ -8,6 +8,7 @@ import dynamic from 'next/dynamic';
 import Safe from '../Safe';
 import ContinueShelf from './ContinueShelf';
 import PodcastBar from './PodcastBar';
+import PodcastCard from './PodcastCard';
 import ListeningPerks from './ListeningPerks';
 import SpiritText from '../SpiritText';
 import Tilt, { Sheen } from '../Tilt';
@@ -291,7 +292,7 @@ export default function Explore({
             <button
               onClick={() => setPicked([])}
               aria-pressed={picked.length === 0}
-              className={`chip ${picked.length === 0 ? 'chip-on' : ''}`}
+              className={`chip shrink-0 whitespace-nowrap ${picked.length === 0 ? 'chip-on' : ''}`}
             >
               Tất cả
             </button>
@@ -302,7 +303,7 @@ export default function Explore({
                 key={g}
                 onClick={() => toggleGenre(g)}
                 aria-pressed={picked.includes(g)}
-                className={`chip ${picked.includes(g) ? 'chip-on' : ''}`}
+                className={`chip shrink-0 whitespace-nowrap ${picked.includes(g) ? 'chip-on' : ''}`}
               >
                 {label}
                 <span className="text-[10.5px] opacity-55">{n}</span>
@@ -315,7 +316,8 @@ export default function Explore({
 
         <div
           aria-busy={loading}
-          className={`grid grid-cols-2 gap-x-5 gap-y-9 transition-opacity sm:grid-cols-3 lg:grid-cols-4 ${loading && head ? 'opacity-50' : ''}`}
+          // Podcast cards are words, not covers: fewer and wider.
+          className={`grid transition-opacity ${shelf === 'podcast' ? 'grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3' : 'grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 lg:grid-cols-4'} ${loading && head ? 'opacity-50' : ''}`}
         >
           {items.map((item, i) => (
             <div
@@ -325,7 +327,7 @@ export default function Explore({
               // does not keep the last cards waiting.
               style={{ animationDelay: `${Math.min(i % 24, 11) * 45}ms` }}
             >
-              <ItemCard item={item} />
+              {item.minutes ? <PodcastCard item={item} /> : <ItemCard item={item} />}
             </div>
           ))}
         </div>
