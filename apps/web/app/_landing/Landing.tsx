@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import { api, type HomeShelf } from '@/lib/api';
+import type { ShelfItem } from '@/lib/shelf';
 import Hero from './Hero';
 import { ScrollTrigger } from '@/lib/motion';
 import Features from './Features';
 import Journey from './Journey';
 import Bento from './Bento';
+import TodayConfession from './TodayConfession';
 import { Faq, FinalCta } from './Closing';
 
 /** How many sections follow the first screen. */
@@ -23,7 +25,7 @@ const SECTIONS = 5;
  * Public and needs no account - the first visit is the one that decides
  * whether there is a second.
  */
-export default function Landing({ home }: { home: HomeShelf | null }) {
+export default function Landing({ home, today }: { home: HomeShelf | null; today: ShelfItem | null }) {
   const [shown, setShown] = useState(home);
 
   // Normally the stories came with the page. When the API was slow or down
@@ -64,6 +66,7 @@ export default function Landing({ home }: { home: HomeShelf | null }) {
   return (
     <main className="overflow-x-clip">
       <Hero stories={stories} totals={totals} />
+      {today && <TodayConfession item={today} />}
       <noscript>
         <style>{'.later{content-visibility:visible}'}</style>
       </noscript>

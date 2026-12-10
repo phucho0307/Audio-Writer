@@ -195,6 +195,17 @@ async function shelf(): Promise<Loaded> {
   return held;
 }
 
+/**
+ * "Tâm sự hôm nay" on the front page: one episode per day in Vietnam, the
+ * same for everyone, walking through the shelf a day at a time.
+ */
+export async function podcastToday(now = Date.now()): Promise<ShelfItem | null> {
+  const { podcast } = await shelf();
+  if (!podcast.length) return null;
+  const day = Math.floor((now + 7 * 3_600_000) / 86_400_000);
+  return podcast[day % podcast.length].item;
+}
+
 /** The numbers a sort reads. Catalogue works sort by the story they are read as. */
 function sortKey(story: Story | undefined, by: SortBy): number {
   if (!story) return -1;

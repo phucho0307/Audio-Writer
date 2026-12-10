@@ -707,6 +707,7 @@ Database chỉ 118 MB, nhưng lượng dữ liệu tải ra từ Supabase vượ
 - **Theo dõi cả kệ:** bảng `shelf_follows`. Chuông đếm số tập tạo sau lần cuối người đó mở kệ: một câu `count`, không có dòng nào gửi về, và ra tập mới không phải ghi gì cho từng người theo dõi.
 - **Gửi tâm sự:** dùng lại hệ thống Góp ý với loại mới `STORY`, dài tối đa 8000 ký tự (góp ý thường vẫn 2000). Admin đọc trong mục Góp ý. Trang Quyền riêng tư ghi thêm điều này.
 - **Không nằm trong "Tất cả":** podcast không phải truyện.
+- **Trang chủ, mục "Tâm sự hôm nay":** ngay dưới màn hình đầu, mỗi ngày (giờ Việt Nam) một tập, ai vào cũng thấy giống nhau, lần lượt đi hết kệ. Số "N truyện · N chương" ở trang chủ không đếm podcast.
 
 ## 12. Làm việc với hai AI agent trong cùng một repo
 

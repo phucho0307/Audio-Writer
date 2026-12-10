@@ -3,6 +3,7 @@ import { Visibility } from '@prisma/client';
 import { DomainEvents } from '../events/domain-events';
 import { PrismaService } from '../prisma/prisma.service';
 import { RedisService } from '../redis/redis.service';
+import { PODCAST_COLLECTION } from './podcast';
 
 const KEY = 'shelf:public:v1';
 /** Present while the stored copy is current; its absence means "rebuild". */
@@ -86,7 +87,9 @@ export class ShelfCache implements OnApplicationBootstrap {
       contributionCount: number;
       branchCount: number;
       wordCount: number;
-    }>).filter((s) => s.contributionCount > 0);
+    }>)
+      // Podcast episodes are not stories: they stay out of the counts and covers.
+      .filter((s) => s.contributionCount > 0 && (s.textSource as { collectionId?: string } | null)?.collectionId !== PODCAST_COLLECTION);
     const covers = all.filter((s) => s.coverUrl).slice(0, 5);
     const own = all.filter((s) => s.textSource == null);
     const ids = new Set([...covers, ...own].map((s) => s.id));
