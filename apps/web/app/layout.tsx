@@ -11,6 +11,7 @@ import AuthDialog from './AuthDialog';
 import FeedbackLink from './FeedbackLink';
 import VerifyBanner from './VerifyBanner';
 import Heartbeat from './Heartbeat';
+import SignInNudge from './SignInNudge';
 import FollowBell from './FollowBell';
 import Safe from './Safe';
 import './fonts.css';
@@ -127,6 +128,7 @@ export default function RootLayout({
         <MobileTabs />
         <AuthDialog />
         <Safe><Heartbeat /></Safe>
+        <Safe><SignInNudge /></Safe>
         {/* Cloudflare Web Analytics: page views without cookies, so no consent
             banner. Off unless a token is compiled in. */}
         {CF_BEACON && (

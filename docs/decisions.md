@@ -720,6 +720,13 @@ Database chỉ 118 MB, nhưng lượng dữ liệu tải ra từ Supabase vượ
 - **Chống gửi trùng** giờ tính trên cả truyện thay vì từng chương.
 - **Lỗi tìm thấy khi làm:** trong lib/api.ts có một ký tự backspace thật nằm ở chỗ đáng lẽ là `\b` trong regex, nên bộ nhớ đệm kệ truyện phía trình duyệt không bao giờ được xoá sau khi ghi. Đã sửa.
 
+## 11w. Thỉnh thoảng nhắc khách đăng nhập (10/12/2026)
+
+- Khách chưa đăng nhập ở trang đủ **3 phút** (chỉ tính lúc tab đang mở trước mặt) thì hiện hộp đăng nhập, kèm lý do: lưu chỗ đang nghe trên mọi máy, theo dõi truyện, bình luận. Sau đó **2 ngày** mới hỏi lại, dù khách đăng nhập hay tắt đi.
+- **Không chen vào lúc nghe:** không hiện khi đang đọc truyện thành tiếng, và chờ thêm 2 phút sau khi tiếng dừng, vì đó thường là lúc chuyển chương hoặc tạm dừng một chút. Dùng lại tín hiệu "đang đọc" có sẵn (lib/ambience.ts) mà nền trang vốn đang dùng.
+- Cũng không hiện khi khách đang gõ chữ, khi hộp đăng nhập đã mở, hoặc ở trang đặt lại mật khẩu, xác minh email, quản trị, quyền riêng tư.
+- Trình duyệt chặn localStorage thì không bao giờ hỏi, thay vì hỏi mỗi lần vào.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.
