@@ -726,6 +726,7 @@ Database chỉ 118 MB, nhưng lượng dữ liệu tải ra từ Supabase vượ
 - **Không chen vào lúc nghe:** không hiện khi đang đọc truyện thành tiếng, và chờ thêm 2 phút sau khi tiếng dừng, vì đó thường là lúc chuyển chương hoặc tạm dừng một chút. Dùng lại tín hiệu "đang đọc" có sẵn (lib/ambience.ts) mà nền trang vốn đang dùng.
 - Cũng không hiện khi khách đang gõ chữ, khi hộp đăng nhập đã mở, hoặc ở trang đặt lại mật khẩu, xác minh email, quản trị, quyền riêng tư.
 - Trình duyệt chặn localStorage thì không bao giờ hỏi, thay vì hỏi mỗi lần vào.
+- **Không bao giờ hỏi người đã đăng nhập**, kể cả người từng đăng nhập trên trình duyệt đó rồi đăng xuất. Lý do: nếu mạng rớt đúng lúc mở trang, web tạm coi người đã đăng nhập là khách; ghi nhớ "trình duyệt này từng đăng nhập" để tránh hỏi nhầm họ.
 
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
