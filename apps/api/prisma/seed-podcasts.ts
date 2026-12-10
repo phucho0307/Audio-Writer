@@ -92,7 +92,7 @@ async function main() {
   const owner = await prisma.user.findFirst({ where: { role: Role.ADMIN }, orderBy: { createdAt: 'asc' } });
   if (!owner) throw new Error('An existing library administrator is required.');
   const importedAt = new Date().toISOString();
-  let created = 0, verified = 0, renamed = 0, retexted = 0;
+  let created = 0, verified = 0, renamed = 0, retexted = 0, retitled = 0;
   for (const [i, e] of episodes.entries()) {
     const storyId = stableId(e.id);
     const branchId = stableId(`${e.id}:main`);
@@ -116,10 +116,13 @@ async function main() {
             where: { id: storyId },
             data: { title: e.title.trim(), synopsis: synopsisOf(text), wordCount: words(text) },
           });
-          // The narration said the old words; the next listener gets it made again.
-          await tx.audioClip.deleteMany({ where: { contributionId: chapterId } });
           await tx.storyCard.updateMany({ where: { storyId }, data: { stale: true } });
-          retexted++;
+          // The narration reads the chapter, not the title: a new title alone
+          // keeps it. New words: the next listener gets it made again.
+          if (existing.textPlain !== text) {
+            await tx.audioClip.deleteMany({ where: { contributionId: chapterId } });
+            retexted++;
+          } else retitled++;
         }
         const was = story.textSource as Record<string, unknown>;
         const source = SOURCES[e.source_id];
@@ -156,7 +159,7 @@ async function main() {
     }, { timeout: 30_000 });
   }
   const open = await prisma.story.count({ where: { id: { in: episodes.map((e) => stableId(e.id)) }, visibility: Visibility.PUBLIC } });
-  console.log(JSON.stringify({ created, verified, renamed, retexted, public: open }));
+  console.log(JSON.stringify({ created, verified, renamed, retexted, retitled, public: open }));
 }
 
 main()
