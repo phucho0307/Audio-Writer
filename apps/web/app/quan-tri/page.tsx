@@ -259,12 +259,23 @@ function Visitors() {
                   {PERIODS.map((p) => <td key={p.key} className="px-4 py-2.5">{data[p.key][g.key].toLocaleString('vi-VN')}</td>)}
                 </tr>
               ))}
+              <tr className="border-t border-[var(--color-line)]">
+                <th scope="colgroup" colSpan={PERIODS.length + 1} className="px-4 pb-1.5 pt-4 text-left text-[12px] font-normal text-[var(--color-muted)]">
+                  Trong đó đã quay lại
+                </th>
+              </tr>
+              {GROUPS.map((g) => (
+                <tr key={`back-${g.key}`} className={`border-t border-[var(--color-line)] ${g.key === 'total' ? 'font-semibold' : ''}`}>
+                  <th scope="row" className="px-4 py-2.5 text-left font-[inherit]">{g.label}</th>
+                  {PERIODS.map((p) => <td key={p.key} className="px-4 py-2.5">{data[p.key].back[g.key].toLocaleString('vi-VN')}</td>)}
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
       )}
       <p className="text-[12.5px] text-[var(--color-muted)]">
-        Mỗi người tính một lần. Khách chưa đăng nhập đếm theo trình duyệt, từ ngày 2/12/2026.
+        Mỗi người tính một lần. Khách chưa đăng nhập đếm theo trình duyệt, từ ngày 2/12/2026. Quay lại: có ghé vào một ngày sau ngày đầu tiên (giờ Việt Nam).
       </p>
     </section>
   );

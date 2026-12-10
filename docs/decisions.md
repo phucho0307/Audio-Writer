@@ -854,6 +854,11 @@ Tự đo bằng heartbeat, không dùng Google Analytics.
 - *Tổng số người:* nhịp đầu tiên trong ngày (giờ Việt Nam) của mỗi người mới ghi vào
   database. Các nhịp khác chỉ ở Redis, nên database không phải ghi mỗi phút. Từ đó tính được
   người mới, người quay lại, số người mỗi ngày.
+- *Người quay lại, kể cả khách:* ô "Người dùng quay lại" ban đầu chỉ tính tài khoản (có phiên đăng
+  nhập vào 2 ngày khác nhau). Thêm hàng "Trong đó đã quay lại" vào bảng số người: ai có ngày ghé
+  gần nhất sau ngày ghé đầu tiên. Không cần lưu thêm gì, vì bảng visitors đã có hai mốc đó. Ngày
+  tính theo giờ Việt Nam bằng cột UTC + 7 giờ. Lúc làm phát hiện truy vấn cũ viết
+  `AT TIME ZONE` trên cột không có múi giờ, nên ngày bị lệch, sửa luôn.
 - *Lịch sử từng lượt:* với người đã đăng nhập, mỗi lượt vào ghi một dòng (giờ vào, giờ rời)
   khi người đó vắng đủ 15 phút. Hai tiến trình API cùng đóng một lượt thì chỉ một bên ghi.
 - *Lọc nhiễu:* bỏ bot theo User-Agent (crawler, headless, link preview). Mỗi IP tối đa 300

@@ -223,14 +223,29 @@ export class PresenceService {
     await this.owner();
     const now = Date.now();
     const count = async (since: Date) => {
-      const [r] = await this.prisma.$queryRaw<{ guests: number; members: number }[]>`
+      // Came back: seen on a later Vietnam day than the first. Columns hold
+      // UTC without a zone, and Vietnam is UTC+7 all year.
+      const [r] = await this.prisma.$queryRaw<
+        { guests: number; members: number; guestsBack: number; membersBack: number }[]
+      >`
+        WITH v AS (
+          SELECT *, (("lastSeen" + interval '7 hours')::date > ("firstSeen" + interval '7 hours')::date) AS back
+          FROM visitors
+        )
         SELECT COUNT(*) FILTER (WHERE v.kind = 'ANON' AND NOT v.claimed)::int AS guests,
-               COUNT(*) FILTER (WHERE v.kind = 'USER' AND u.id IS NOT NULL)::int AS members
-        FROM visitors v
+               COUNT(*) FILTER (WHERE v.kind = 'USER' AND u.id IS NOT NULL)::int AS members,
+               COUNT(*) FILTER (WHERE v.kind = 'ANON' AND NOT v.claimed AND v.back)::int AS "guestsBack",
+               COUNT(*) FILTER (WHERE v.kind = 'USER' AND u.id IS NOT NULL AND v.back)::int AS "membersBack"
+        FROM v
         LEFT JOIN users u ON v.kind = 'USER' AND u.id = v.id
           AND u.role::text <> 'ADMIN' AND u.email NOT LIKE '%.local'
         WHERE v."lastSeen" >= ${since}`;
-      return { ...r, total: r.guests + r.members };
+      return {
+        guests: r.guests,
+        members: r.members,
+        total: r.guests + r.members,
+        back: { guests: r.guestsBack, members: r.membersBack, total: r.guestsBack + r.membersBack },
+      };
     };
     const [today, week, month, all] = await Promise.all([
       count(vnMidnight(now)),

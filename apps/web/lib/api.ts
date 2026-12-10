@@ -571,7 +571,9 @@ export type PremiumOrder = {
   premiumUntil: string | null;
 };
 
-export interface VisitorCount { guests: number; members: number; total: number }
+interface VisitorGroups { guests: number; members: number; total: number }
+/** `back`: of those, people seen on a later day than their first. */
+export interface VisitorCount extends VisitorGroups { back: VisitorGroups }
 /** Who is on the site now, and when signed-in people were (GET /admin/online). */
 export interface AdminOnline {
   guests: number;

@@ -110,10 +110,10 @@ export class AdminService {
     const since = (days: number) => new Date(now - days * DAY);
     const notAdmin = { user: REAL };
 
-    // Distinct (user, day) pairs over the last 30 days, in the site's own
-    // timezone, so a late-night session is not split across two dates.
+    // Distinct (user, day) pairs over the last 30 days, in Vietnam's days.
+    // Columns hold UTC without a zone, and Vietnam is UTC+7 all year.
     const days = await this.prisma.$queryRaw<{ userId: string; days: bigint; last: Date }[]>`
-      SELECT s."userId", COUNT(DISTINCT (s."createdAt" AT TIME ZONE 'Asia/Ho_Chi_Minh')::date) AS days,
+      SELECT s."userId", COUNT(DISTINCT (s."createdAt" + interval '7 hours')::date) AS days,
              MAX(s."createdAt") AS last
       FROM sessions s JOIN users u ON u.id = s."userId"
       WHERE u.role <> 'ADMIN' AND u.email NOT LIKE '%.local' AND s."createdAt" > ${since(30)}
