@@ -6,9 +6,9 @@ import { PODCAST_COLLECTION, podcastPostedAt } from '../src/stories/podcast';
 
 /**
  * "Tâm sự": confessions, one story of one chapter each. Ranks 1-200 are
- * translated; from 201 they were written in Vietnamese (`native`), and sit
- * between the translated ones on the shelf, one in every four. Those under
- * MIN_WORDS are left out.
+ * translated, and were put up one a day by rank. From 201 they were written in
+ * Vietnamese (`native`) and carry the day they were first posted
+ * (`posted_at`). The shelf runs newest first. Those under MIN_WORDS are left out.
  *
  * The texts live in prisma/podcast-stories/ (ignored by git, like the other
  * imported texts). This script always rewrites the web catalogue
@@ -23,6 +23,8 @@ type Source = {
   rank: number; id: string; title: string; content: string;
   author_display: string; source_id: keyof typeof SOURCES; source_url: string; tags: string[];
   native?: boolean;
+  /** ISO time the writer first posted it; native ones only. */
+  posted_at?: string;
 };
 
 const prisma = new PrismaClient();
@@ -67,18 +69,19 @@ const SOURCES = {
 } as const;
 
 const TRANSLATED = 200;
-/**
- * Days back from the newest, which is also the shelf order. The translated
- * ones were first put up one a day by rank; a native one goes in after every
- * fourth of those.
- */
-const ageOf = (e: Source) => (e.rank <= TRANSLATED ? e.rank - 1 : (e.rank - TRANSLATED - 1) * 4 + 1.5);
+/** When the site says it was posted. */
+function releaseOf(e: Source): Date {
+  if (e.rank <= TRANSLATED) return podcastPostedAt(e.rank - 1);
+  const at = Date.parse(e.posted_at ?? '');
+  if (Number.isNaN(at)) throw new Error(`No posting date: ${e.id}`);
+  return new Date(at);
+}
 
 async function main() {
   const data: { stories: Source[] } = JSON.parse(
     await readFile(join(__dirname, 'podcast-stories', 'stories.vi.json'), 'utf8'),
   );
-  const all = [...data.stories].sort((a, b) => ageOf(a) - ageOf(b));
+  const all = [...data.stories].sort((a, b) => releaseOf(b).getTime() - releaseOf(a).getTime());
   if (all.filter((e) => e.rank <= TRANSLATED).length !== TRANSLATED || new Set(all.map((e) => e.id)).size !== all.length
     || new Set(all.map((e) => e.rank)).size !== all.length) {
     throw new Error(`Expected ${TRANSLATED} translated stories and distinct ids and ranks.`);
@@ -110,13 +113,13 @@ async function main() {
   const owner = await prisma.user.findFirst({ where: { role: Role.ADMIN }, orderBy: { createdAt: 'asc' } });
   if (!owner) throw new Error('An existing library administrator is required.');
   const importedAt = new Date().toISOString();
-  let created = 0, verified = 0, renamed = 0, retexted = 0, retitled = 0;
+  let created = 0, verified = 0, renamed = 0, retexted = 0, retitled = 0, redated = 0;
   for (const e of episodes) {
     const storyId = stableId(e.id);
     const branchId = stableId(`${e.id}:main`);
     const chapterId = stableId(`${e.id}:chapter:0`);
     const text = e.content.trim();
-    const releaseAt = podcastPostedAt(ageOf(e));
+    const releaseAt = releaseOf(e);
     await prisma.$transaction(async (tx) => {
       const existing = await tx.contribution.findUnique({ where: { id: chapterId } });
       if (existing) {
@@ -142,7 +145,13 @@ async function main() {
             retexted++;
           } else retitled++;
         }
-        const was = story.textSource as Record<string, unknown>;
+        let was = story.textSource as Record<string, unknown>;
+        // Native ones first went up on made-up days; they now carry the real one.
+        if (e.native && was.releaseAt !== releaseAt.toISOString()) {
+          was = { ...was, releaseAt: releaseAt.toISOString() };
+          await tx.story.update({ where: { id: storyId }, data: { textSource: was as object } });
+          redated++;
+        }
         const source = SOURCES[e.source_id];
         if (was.authorName !== source.authorName || was.name !== source.name || was.url !== '') {
           await tx.story.update({ where: { id: storyId }, data: { textSource: { ...was, authorName: source.authorName, name: source.name, url: '' } } });
@@ -184,7 +193,7 @@ async function main() {
     data: { visibility: Visibility.PRIVATE },
   });
   const open = await prisma.story.count({ where: { id: { in: episodes.map((e) => stableId(e.id)) }, visibility: Visibility.PUBLIC } });
-  console.log(JSON.stringify({ created, verified, renamed, retexted, retitled, hidden: hidden.count, public: open }));
+  console.log(JSON.stringify({ created, verified, renamed, retexted, retitled, redated, hidden: hidden.count, public: open }));
 }
 
 main()
