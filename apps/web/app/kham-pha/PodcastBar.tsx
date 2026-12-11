@@ -110,7 +110,7 @@ function ConfessionForm({ signedIn, onDone }: { signedIn: boolean; onDone: () =>
         kind: 'STORY',
         body: body.trim(),
         ...(!signedIn && contact.trim() ? { contact: contact.trim() } : {}),
-        page: '/kham-pha?ke=podcast',
+        page: '/kham-pha?ke=tam-su',
       });
       setState('sent');
       setBody('');

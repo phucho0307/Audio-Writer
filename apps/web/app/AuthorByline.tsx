@@ -18,7 +18,7 @@ export default function AuthorByline({ source, handle, nested = false, className
   const href = source.collectionId === 'chinese-drama'
     ? '/kham-pha?ke=truyen-trung'
     : source.collectionId === 'podcast-tam-su'
-      ? '/kham-pha?ke=podcast'
+      ? '/kham-pha?ke=tam-su'
       : `/kham-pha?tacgia=${source.authorId}`;
   const cls = `transition-colors hover:text-[var(--color-accent)] hover:underline underline-offset-2 ${className}`;
   if (!nested) return <Link href={href} className={cls} title="Tác giả">{source.authorName}</Link>;

@@ -94,7 +94,7 @@ export default function FollowBell() {
           <div className="border-b border-[var(--color-line)] px-3.5 py-2.5 text-[12.5px] font-medium">Truyện theo dõi</div>
           {podcast && (
             <Link
-              href="/kham-pha?ke=podcast"
+              href="/kham-pha?ke=tam-su"
               onClick={() => setOpen(false)}
               className="flex items-center gap-3 border-b border-[var(--color-line)] px-3.5 py-2.5 transition-colors hover:bg-[var(--color-raised)]"
             >

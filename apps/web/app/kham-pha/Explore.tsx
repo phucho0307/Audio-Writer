@@ -167,7 +167,7 @@ export default function Explore({
     const url = new URL(window.location.href);
     url.searchParams.delete('tacgia');
     if (next === 'chinese') url.searchParams.set('ke', 'truyen-trung');
-    else if (next === 'podcast') url.searchParams.set('ke', 'podcast');
+    else if (next === 'podcast') url.searchParams.set('ke', 'tam-su');
     else url.searchParams.delete('ke');
     window.history.replaceState(null, '', url);
   }

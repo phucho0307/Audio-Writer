@@ -23,7 +23,7 @@ export default function TodayConfession({ item }: { item: ShelfItem }) {
           </p>
           <div className="flex flex-wrap gap-2">
             <Link href={item.href} className="btn btn-primary">Nghe ngay</Link>
-            <Link href="/kham-pha?ke=podcast" className="btn btn-ghost">Thêm tâm sự</Link>
+            <Link href="/kham-pha?ke=tam-su" className="btn btn-ghost">Thêm tâm sự</Link>
           </div>
         </div>
         <div aria-hidden className="hidden w-[260px] flex-none sm:block">

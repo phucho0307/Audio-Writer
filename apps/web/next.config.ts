@@ -38,6 +38,11 @@ const config: NextConfig = {
     ];
   },
 
+  // A short address for the confession shelf, easy to say and to share.
+  async redirects() {
+    return [{ source: '/tam-su', destination: '/kham-pha?ke=tam-su', permanent: false }];
+  },
+
   async rewrites() {
     return [
       {
