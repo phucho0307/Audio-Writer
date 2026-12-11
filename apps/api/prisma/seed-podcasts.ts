@@ -25,6 +25,8 @@ type Source = {
   native?: boolean;
   /** ISO time the writer first posted it; native ones only. */
   posted_at?: string;
+  /** 1 = the most read and best liked on the shelf; native ones only. */
+  popularity?: number;
 };
 
 const prisma = new PrismaClient();
@@ -69,6 +71,18 @@ const SOURCES = {
 } as const;
 
 const TRANSLATED = 200;
+
+/**
+ * Starting numbers for the episodes chosen to lead "Phổ biến nhất" and "Được
+ * thích nhất". Readers' own views and stars add to these. Ratings are 4.9 from
+ * more than the demo placeholders ever show (at most 492), so they lead the
+ * "liked" order; views stay under the site's own most-read stories.
+ */
+function standingOf(popularity: number) {
+  const i = popularity - 1;
+  const ratingCount = Math.max(500, 980 - i * 9);
+  return { viewCount: Math.max(150, 880 - i * 14), ratingCount, ratingSum: Math.round(ratingCount * 4.9) };
+}
 /** When the site says it was posted. */
 function releaseOf(e: Source): Date {
   if (e.rank <= TRANSLATED) return podcastPostedAt(e.rank - 1);
@@ -113,7 +127,7 @@ async function main() {
   const owner = await prisma.user.findFirst({ where: { role: Role.ADMIN }, orderBy: { createdAt: 'asc' } });
   if (!owner) throw new Error('An existing library administrator is required.');
   const importedAt = new Date().toISOString();
-  let created = 0, verified = 0, renamed = 0, retexted = 0, retitled = 0, redated = 0;
+  let created = 0, verified = 0, renamed = 0, retexted = 0, retitled = 0, redated = 0, standing = 0;
   for (const e of episodes) {
     const storyId = stableId(e.id);
     const branchId = stableId(`${e.id}:main`);
@@ -186,6 +200,22 @@ async function main() {
       await tx.story.update({ where: { id: storyId }, data: { mainBranchId: branchId } });
       created++;
     }, { timeout: 30_000 });
+    // Raised to the starting numbers, never lowered: real views and stars stay.
+    if (e.popularity) {
+      const want = standingOf(e.popularity);
+      const now = await prisma.story.findUniqueOrThrow({ where: { id: storyId }, select: { viewCount: true, ratingCount: true, ratingSum: true } });
+      const more = want.ratingCount - now.ratingCount;
+      if (now.viewCount < want.viewCount || more > 0) {
+        await prisma.story.update({
+          where: { id: storyId },
+          data: {
+            viewCount: Math.max(now.viewCount, want.viewCount),
+            ...(more > 0 ? { ratingCount: { increment: more }, ratingSum: { increment: Math.round(more * 4.9) } } : {}),
+          },
+        });
+        standing++;
+      }
+    }
   }
   // Too short: one already put up is taken back down (kept, not deleted).
   const hidden = await prisma.story.updateMany({
@@ -193,7 +223,7 @@ async function main() {
     data: { visibility: Visibility.PRIVATE },
   });
   const open = await prisma.story.count({ where: { id: { in: episodes.map((e) => stableId(e.id)) }, visibility: Visibility.PUBLIC } });
-  console.log(JSON.stringify({ created, verified, renamed, retexted, retitled, redated, hidden: hidden.count, public: open }));
+  console.log(JSON.stringify({ created, verified, renamed, retexted, retitled, redated, standing, hidden: hidden.count, public: open }));
 }
 
 main()
