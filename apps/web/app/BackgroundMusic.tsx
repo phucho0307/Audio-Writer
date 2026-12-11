@@ -45,12 +45,61 @@ function useLive() {
         setLive(false);
       }
     });
+    // Back on screen after the phone froze the page: a timer that was due
+    // while it slept may not have run, so ask again rather than trust it.
+    const wake = () => {
+      if (document.hidden || isNarrating()) return;
+      clearTimeout(linger);
+      fadeOut.current = PAUSE_FADE_MS;
+      setLive(false);
+    };
+    document.addEventListener('visibilitychange', wake);
+    window.addEventListener('pageshow', wake);
     return () => {
       clearTimeout(linger);
       stop();
+      document.removeEventListener('visibilitychange', wake);
+      window.removeEventListener('pageshow', wake);
     };
   }, []);
   return { live, fadeOut };
+}
+
+/**
+ * Keeps the music silent whenever it is not wanted, whoever started it.
+ *
+ * A phone can start a media element by itself: iPhone resumes whatever was
+ * playing when the page was put away, and the lock screen's play button may
+ * belong to the music rather than the narrator. So the story ended, both went
+ * quiet, and opening the site again brought the music back alone. Any start
+ * that the page did not ask for is undone at once, and so is music found
+ * playing when the page comes back.
+ */
+function useStayQuiet(
+  ref: React.RefObject<HTMLAudioElement | null>,
+  wanted: React.MutableRefObject<boolean>,
+  allowed: React.MutableRefObject<boolean>,
+) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const check = () => {
+      if (!wanted.current && !allowed.current && !el.paused) el.pause();
+    };
+    const onShow = () => {
+      if (!document.hidden) check();
+    };
+    el.addEventListener('play', check);
+    el.addEventListener('playing', check);
+    document.addEventListener('visibilitychange', onShow);
+    window.addEventListener('pageshow', onShow);
+    return () => {
+      el.removeEventListener('play', check);
+      el.removeEventListener('playing', check);
+      document.removeEventListener('visibilitychange', onShow);
+      window.removeEventListener('pageshow', onShow);
+    };
+  });
 }
 
 export default function BackgroundMusic() {
@@ -68,12 +117,18 @@ function Music() {
   // How much of the music level is let through: ramps to 0 before a pause and back up after a play.
   const gain = useRef(0);
   const ramp = useRef(0);
+  const wanted = useRef(false);
+  /** True while fading out: still sounding, on purpose. */
+  const fading = useRef(false);
+  useStayQuiet(ref, wanted, fading);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const want = live && track !== null;
     const target = want ? 1 : 0;
+    wanted.current = want;
+    fading.current = !want && !el.paused;
     clearInterval(ramp.current);
     if (want && el.paused) {
       gain.current = 0;
@@ -92,6 +147,7 @@ function Music() {
       el.volume = Math.max(0, Math.min(1, level * gain.current));
       if (t < 1) return;
       clearInterval(ramp.current);
+      fading.current = false;
       if (!want) el.pause();
     };
     ramp.current = window.setInterval(step, 30);
@@ -118,6 +174,9 @@ function QuietMusic() {
   const ref = useRef<HTMLAudioElement>(null);
   const { live } = useLive();
   const wanted = useRef(false);
+  /** True during the moment of silence that unlocks the element. */
+  const unlocking = useRef(false);
+  useStayQuiet(ref, wanted, unlocking);
 
   useEffect(() => {
     let done = false;
@@ -126,12 +185,16 @@ function QuietMusic() {
       if (done || !el || !(e.target as Element | null)?.closest?.('button')) return;
       if (!document.querySelector('audio:not([aria-hidden])')) return;
       if (!el.src) el.src = URL.createObjectURL(silentWav(0.5));
+      unlocking.current = true;
       el.play().then(
         () => {
           done = true;
+          unlocking.current = false;
           if (!wanted.current) el.pause();
         },
-        () => {},
+        () => {
+          unlocking.current = false;
+        },
       );
     };
     document.addEventListener('click', unlock, true);

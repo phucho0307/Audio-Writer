@@ -630,6 +630,7 @@ phiên đăng nhập đúng, nhưng ghép lại thì kẻ xấu ở lại trong 
 - **Tên tác giả** lấy từ `story.textSource`. Đã so 1.055 truyện với danh sách cũ: khớp hết.
 - **Sương mù** viết thẳng bằng WebGL, bỏ three.js. Vẽ dưới 15 hình/giây thì tự tắt và nhớ cho lần sau.
 - **Nhạc nền** cố định 15%, theo giọng đọc. iPhone phát bản đã làm nhỏ sẵn trên R2, không giải nén vào bộ nhớ nữa.
+- **Nhạc nền tự bật lại khi mở web (10/12/2026):** truyện hết, cả giọng lẫn nhạc đã tắt, nhưng mở lại trên điện thoại thì nhạc chạy tiếp một mình. Điện thoại có thể tự phát lại thứ đang phát lúc trang bị cất đi (iPhone), hoặc nút phát trên màn hình khoá thuộc về nhạc. Sửa: nhạc tự kiểm tra mỗi lần bắt đầu và mỗi lần trang hiện lại; không có giọng đang đọc thì tắt ngay, không đợi hẹn giờ có thể đã bị đóng băng.
 - **Kết quả (Chrome, CPU chậm 4 lần, 4 lượt mỗi bản, trung vị):** code trang chương 619 → 246 KB. Nội dung chính
   của Khám phá 14,2 → 6,1 giây, trang chương 8,0 → 6,0 giây. Trang chủ lúc đó chưa nhanh hơn.
 - **Sửa tiếp trang chủ và Khám phá:** server gửi sẵn truyện trong HTML (trước đó ảnh phải chờ code, đăng nhập rồi danh sách).
