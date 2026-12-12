@@ -51,6 +51,10 @@ model User {
   /// loses days.
   premiumUntil DateTime?
 
+  /// When the owner last opened the bell. Ratings and comments on their
+  /// stories after this are "new". Null: nothing has been looked at yet.
+  activitySeenAt DateTime?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

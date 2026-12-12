@@ -7,6 +7,7 @@ function shelfOf(name: string): FollowableShelf {
   return name as FollowableShelf;
 }
 import { ProgressService } from './progress.service';
+import { ActivityService } from './activity.service';
 
 class ProgressDto {
   @IsOptional()
@@ -34,7 +35,20 @@ export class ReadingController {
   constructor(
     private readonly progress: ProgressService,
     private readonly follows: FollowsService,
+    private readonly activity: ActivityService,
   ) {}
+
+  // ---- ratings and comments on your stories, for the bell
+
+  @Get('me/activity')
+  myActivity() {
+    return this.activity.mine();
+  }
+
+  @Post('me/activity/seen')
+  activitySeen() {
+    return this.activity.seen();
+  }
 
   // ---- where the reader stopped
 

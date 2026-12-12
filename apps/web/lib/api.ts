@@ -51,6 +51,26 @@ export type ServerProgress = {
 export type FollowState = { following: boolean; followers: number };
 
 export type ShelfFollowState = { following: boolean; followers: number; newEpisodes: number };
+/** Stars and comments other people left on your stories, for the bell. */
+export interface ActivityItem {
+  kind: 'rating' | 'comment';
+  id: string;
+  storyId: string;
+  storyTitle: string;
+  chapter: number | null;
+  who: { name: string; handle: string };
+  stars: number | null;
+  body: string | null;
+  at: string;
+  /** After the bell was last opened. */
+  fresh: boolean;
+}
+
+export interface MyActivity {
+  unseen: number;
+  items: ActivityItem[];
+}
+
 export type FollowedShelf = { shelf: 'podcast'; newEpisodes: number };
 
 export type FollowedStory = {
@@ -407,7 +427,7 @@ const READ_MS = 5 * 60_000;
  * every few seconds and narrating the next chapter is a POST: clearing
  * everything on those would throw away exactly the copies kept for moving on.
  */
-const UNRELATED_WRITE = /^\/(me\/progress|comments|(chapters|stories)\/[^/]+\/comments)|\/(view|follow|follow\/seen)$/;
+const UNRELATED_WRITE = /^\/(me\/progress|me\/activity|comments|(chapters|stories)\/[^/]+\/comments)|\/(view|follow|follow\/seen)$/;
 
 function forgetChangedBy(path: string): void {
   if (UNRELATED_WRITE.test(path)) return;
@@ -955,6 +975,8 @@ export const api = {
     call<{ ok: true }>(`/stories/${storyId}/follow/seen`, { method: 'POST' }),
   myFollows: () => call<FollowedStory[]>('/me/follows'),
   myShelfFollows: () => call<FollowedShelf[]>('/me/shelf-follows'),
+  myActivity: () => call<MyActivity>('/me/activity'),
+  activitySeen: () => call<{ ok: true }>('/me/activity/seen', { method: 'POST' }),
   shelfFollowState: (shelf: 'podcast') => call<ShelfFollowState>(`/shelves/${shelf}/follow`),
   followShelf: (shelf: 'podcast') => call<ShelfFollowState>(`/shelves/${shelf}/follow`, { method: 'PUT' }),
   unfollowShelf: (shelf: 'podcast') => call<ShelfFollowState>(`/shelves/${shelf}/follow`, { method: 'DELETE' }),

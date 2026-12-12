@@ -763,6 +763,14 @@ Gói thử hết khoảng giữa tháng 2/2027. Điều kiện: đặt ở **Sin
 - **Sửa:** mỗi kệ có tên trên địa chỉ (`?ke=nhip-but | truyen-trung | tac-gia | tam-su`, `?ke=podcast` cũ vẫn chạy). Trang đi theo địa chỉ: chọn kệ thì ghi lên địa chỉ, địa chỉ đổi từ chỗ khác (nút menu, nút Back) thì trang đổi theo; `/kham-pha` trống thì về lại từ đầu. Link chia sẻ cũng mở đúng kệ.
 - **Kệ nổi bật hơn:** năm kệ thành năm ô lớn ở hàng riêng, có số truyện, thay cho một dòng chip nhỏ lẫn trong bộ lọc. Trên điện thoại là một hàng cuộn ngang.
 
+### 11z. Chuông thông báo: đánh giá và bình luận trên truyện của mình
+
+- **Yêu cầu (12/12/2026):** chuông không chỉ cho truyện theo dõi; hiện chấm đỏ khi có người đánh giá hay bình luận truyện của mình.
+- **Cách làm:** giống truyện theo dõi, không tạo bảng thông báo. Tài khoản có thêm một mốc `activitySeenAt` (lần cuối mở chuông). Khi hỏi, server đếm đánh giá và bình luận của người khác trên truyện mình viết sau mốc đó. Viết một đánh giá hay bình luận không phải ghi thêm dòng nào, và không có thông báo nào bị sót hay phải dọn.
+- **Đánh giá sửa lại** cũng tính là mới (theo `updatedAt`). Đánh giá, bình luận của chính mình trên truyện mình thì không tính.
+- **Giao diện:** chuông tên "Thông báo", chấm đỏ thay cho số đếm. Mở chuông là coi như đã xem; mục mới vẫn được tô cho tới khi đóng.
+- **Chưa có "thích":** site chưa có nút thích bài, nên chuông mới chỉ báo đánh giá và bình luận.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.
