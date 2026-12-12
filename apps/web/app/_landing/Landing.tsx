@@ -9,6 +9,7 @@ import Features from './Features';
 import Journey from './Journey';
 import Bento from './Bento';
 import TodayConfession from './TodayConfession';
+import LatestStories from './LatestStories';
 import { Faq, FinalCta } from './Closing';
 
 /** How many sections follow the first screen. */
@@ -25,7 +26,7 @@ const SECTIONS = 5;
  * Public and needs no account - the first visit is the one that decides
  * whether there is a second.
  */
-export default function Landing({ home, today }: { home: HomeShelf | null; today: ShelfItem | null }) {
+export default function Landing({ home, today, latest }: { home: HomeShelf | null; today: ShelfItem | null; latest: ShelfItem[] }) {
   const [shown, setShown] = useState(home);
 
   // Normally the stories came with the page. When the API was slow or down
@@ -67,6 +68,7 @@ export default function Landing({ home, today }: { home: HomeShelf | null; today
     <main className="overflow-x-clip">
       <Hero stories={stories} totals={totals} />
       {today && <TodayConfession item={today} />}
+      {latest.length > 0 && <LatestStories items={latest} />}
       <noscript>
         <style>{'.later{content-visibility:visible}'}</style>
       </noscript>

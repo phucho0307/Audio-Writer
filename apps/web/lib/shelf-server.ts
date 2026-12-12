@@ -206,6 +206,19 @@ export async function podcastToday(now = Date.now()): Promise<ShelfItem | null> 
   return podcast[day % podcast.length].item;
 }
 
+/** A front-page row needs something to read; stories published before the 300-word rule may not have it. */
+const LATEST_OVER_WORDS = 300;
+
+/** "Truyện mới đăng" on the front page: stories written here, newest first. */
+export async function latestStories(n = 6): Promise<ShelfItem[]> {
+  const { own } = await shelf();
+  return own
+    .filter((e) => e.story!.wordCount > LATEST_OVER_WORDS)
+    .map((e) => e.item)
+    .sort((a, b) => (b.posted ?? 0) - (a.posted ?? 0))
+    .slice(0, n);
+}
+
 /** The numbers a sort reads. Catalogue works sort by the story they are read as. */
 function sortKey(story: Story | undefined, by: SortBy): number {
   if (!story) return -1;

@@ -91,7 +91,7 @@ export default function PublishPanel({
           <p className="text-[12px] text-[var(--color-muted)]">
             {isPublic
               ? 'Truyện đang hiện ở Khám phá, ai cũng đọc được.'
-              : 'Chỉ mình bạn thấy. Truyện nằm yên ở đây cho tới khi bạn đăng.'}
+              : 'Chỉ mình bạn thấy. Truyện cần hơn 300 chữ mới đăng công khai được.'}
           </p>
           {locked && (
             <p className="text-[12px] text-[var(--color-muted)]">

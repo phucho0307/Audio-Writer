@@ -1,4 +1,4 @@
-// A story goes public only once chapter 1 has text, against a real Postgres.
+// A story goes public only once chapter 1 has text and it is over 300 words, against a real Postgres.
 // NEVER the live database: this file creates and deletes rows.
 //
 //   ITEST_DATABASE_URL=postgresql://user:pass@localhost:5432/aw_itest \
@@ -31,6 +31,10 @@ test('publishing needs words in chapter 1', { skip: !url && 'ITEST_DATABASE_URL 
     const c = await chapter(root.id, 0, '  \n ');
     await assert.rejects(publish(), (e) => code(e) === 'FIRST_CHAPTER_EMPTY'); // only spaces
     await p.contribution.update({ where: { id: c.id }, data: { textPlain: 'Ngày xưa' } });
+    await assert.rejects(publish(), (e) => code(e) === 'STORY_TOO_SHORT');
+    await p.contribution.update({ where: { id: c.id }, data: { textPlain: 'chữ '.repeat(300) } });
+    await assert.rejects(publish(), (e) => code(e) === 'STORY_TOO_SHORT'); // 300 is not over 300
+    await chapter(root.id, 1, 'nữa'); // every chapter counts
     assert.equal((await publish()).visibility, 'PUBLIC');
 
     // Taking it private and back again is checked against the main branch.

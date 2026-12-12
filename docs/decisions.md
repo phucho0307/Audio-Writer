@@ -772,6 +772,13 @@ Gói thử hết khoảng giữa tháng 2/2027. Điều kiện: đặt ở **Sin
 - **Giao diện:** chuông tên "Thông báo", chấm đỏ thay cho số đếm. Mở chuông là coi như đã xem; mục mới vẫn được tô cho tới khi đóng.
 - **Chưa có "thích":** site chưa có nút thích bài, nên chuông mới chỉ báo đánh giá và bình luận.
 
+## 11aa. Truyện mới đăng, và hơn 300 chữ mới được công khai (12/12/2026)
+
+- **Vấn đề:** người vừa đăng truyện không được ai thấy, và trên kệ có truyện công khai mà chưa có chữ nào (đăng trước khi có luật chương 1 ở mục 11t).
+- **Truyện mới đăng:** bảng 6 truyện mới nhất do người dùng viết, ngay dưới "Tâm sự hôm nay" ở trang chủ. Lấy từ cùng bản kệ mà Khám phá đang giữ, nên không thêm truy vấn nào.
+- **Luật 300 chữ:** server đếm chữ của mọi chương người đọc sẽ thấy; 300 trở xuống thì từ chối và báo đang có bao nhiêu chữ. Chỉ xét lúc chuyển sang công khai. Truyện đã công khai từ trước không tự bị ẩn, nhưng ngắn quá thì không vào bảng ở trang chủ.
+- **Không làm đánh giá giả:** từng có ý tự chấm 4–5 sao cho truyện mới. Bỏ, vì người viết là người thật và sẽ tưởng có người đọc thật khen mình. Thay bằng chỗ đứng ở trang chủ để có người đọc thật.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.

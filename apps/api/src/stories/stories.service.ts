@@ -43,6 +43,8 @@ const NO_FIRST_CHAPTER = {
   code: 'FIRST_CHAPTER_EMPTY',
   message: 'Viết ít nhất vài chữ vào chương 1 rồi mới đăng công khai được.',
 };
+/** A story needs more words than this, all chapters together, to go public. */
+const PUBLIC_OVER_WORDS = 300;
 
 @Injectable()
 export class StoriesService {
@@ -326,9 +328,9 @@ export class StoriesService {
       });
     }
 
-    // Readers landing on an empty chapter 1 is a broken story on the shelf.
+    // Readers landing on an empty or barely begun story is a broken shelf.
     if (story.visibility === Visibility.PRIVATE && visibility !== Visibility.PRIVATE) {
-      await this.assertFirstChapterWritten(story);
+      await this.assertEnoughToRead(story);
     }
 
     const updated = await this.prisma.story.update({
@@ -423,16 +425,23 @@ export class StoriesService {
    * about what a branch actually contains. Takes a transaction client so a
    * revise sees a consistent snapshot.
    */
-  /** Chapter 1 of the version readers would get has some text in it. */
-  private async assertFirstChapterWritten(story: { id: string; mainBranchId: string | null }) {
+  /** The version readers would get has text in chapter 1, and over 300 words in all. */
+  private async assertEnoughToRead(story: { id: string; mainBranchId: string | null }) {
     const live = await this.prisma.branch.findFirst({
       where: story.mainBranchId
         ? { id: story.mainBranchId }
         : { storyId: story.id, isRoot: true },
     });
-    const first = live ? (await this.readableChapters(this.prisma, live))[0] : undefined;
-    if (!first || !first.textPlain.trim()) {
+    const chapters = live ? await this.readableChapters(this.prisma, live) : [];
+    if (!chapters[0]?.textPlain.trim()) {
       throw new BadRequestException(NO_FIRST_CHAPTER);
+    }
+    const words = chapters.reduce((n, c) => n + countWords(c.textPlain), 0);
+    if (words <= PUBLIC_OVER_WORDS) {
+      throw new BadRequestException({
+        code: 'STORY_TOO_SHORT',
+        message: `Truyện cần hơn ${PUBLIC_OVER_WORDS} chữ mới đăng công khai được. Hiện có ${words} chữ.`,
+      });
     }
   }
 
