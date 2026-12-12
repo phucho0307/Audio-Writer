@@ -730,6 +730,7 @@ Database chỉ 118 MB, nhưng lượng dữ liệu tải ra từ Supabase vượ
 - Cũng không hiện khi khách đang gõ chữ, khi hộp đăng nhập đã mở, hoặc ở trang đặt lại mật khẩu, xác minh email, quản trị, quyền riêng tư.
 - Trình duyệt chặn localStorage thì không bao giờ hỏi, thay vì hỏi mỗi lần vào.
 - **Không bao giờ hỏi người đã đăng nhập**, kể cả người từng đăng nhập trên trình duyệt đó rồi đăng xuất. Lý do: nếu mạng rớt đúng lúc mở trang, web tạm coi người đã đăng nhập là khách; ghi nhớ "trình duyệt này từng đăng nhập" để tránh hỏi nhầm họ.
+- **Đổi lại (12/12/2026, theo yêu cầu):** hỏi sau 5 phút dùng site, tính theo đồng hồ nên nghe tắt màn hình cũng được tính. Không còn né lúc đang nghe: hộp đăng nhập chỉ mở đè lên trang, âm thanh vẫn phát. Màn hình đang tắt thì đợi, bật lên là thấy. Vẫn không hỏi người đã từng đăng nhập, không hỏi lúc đang gõ, tối đa 2 ngày một lần.
 
 ## 11x. Máy chủ sau khi hết gói thử Google Cloud (ghi 10/12/2026)
 

@@ -2,15 +2,12 @@
 
 import { useEffect } from 'react';
 import { getDialog, getSnapshot, signIn } from '@/lib/auth';
-import { isNarrating, onNarrating } from '@/lib/ambience';
 import { useAuth } from '@/lib/useAuth';
 
-/** Time spent looking at the site, this visit, before the first ask. */
-const FIRST_AFTER_MS = 3 * 60_000;
+/** Time on the site this visit, reading or listening, before the first ask. */
+const FIRST_AFTER_MS = 5 * 60_000;
 /** Then not again for this long, whatever the visitor did with it. */
 const AGAIN_AFTER_MS = 2 * 86_400_000;
-/** After narration stops: the gap between chapters, or a short pause. */
-const QUIET_AFTER_LISTENING_MS = 2 * 60_000;
 const TICK_MS = 15_000;
 const KEY = 'aw-signin-nudge';
 /**
@@ -43,12 +40,12 @@ function lastShown(): number {
 /**
  * Now and then, asks a signed-out visitor to sign in. Draws nothing itself.
  *
- * Only after a few minutes of actually looking at the site, at most once every
- * two days, and never over a story being read aloud: not while it plays, and
- * not in the couple of minutes after it stops, which is when the next chapter
- * is on its way or the listener has paused for a moment. Nor while they are
- * typing, or when the sign-in box is already open. Never to someone signed in,
- * or who has ever signed in on this browser.
+ * After five minutes on the site, listening included, at most once every two
+ * days. A story being read aloud does not hold it back and is not touched by
+ * it: the box only opens over the page and the sound plays on. With the
+ * screen off it waits, and is there when they look at the page again. Not
+ * while they are typing, or when the sign-in box is already open. Never to
+ * someone signed in, or who has ever signed in on this browser.
  */
 export default function SignInNudge() {
   const { user, ready } = useAuth();
@@ -66,18 +63,15 @@ export default function SignInNudge() {
     if (!ready || user || wasMember()) return;
     if (Date.now() - lastShown() < AGAIN_AFTER_MS) return;
 
-    let seen = 0;
-    let quietUntil = isNarrating() ? Infinity : 0;
-    const off = onNarrating((live) => {
-      quietUntil = live ? Infinity : Date.now() + QUIET_AFTER_LISTENING_MS;
-    });
-
-    const tick = setInterval(() => {
-      if (document.visibilityState !== 'visible') return;
-      seen += TICK_MS;
-      if (seen < FIRST_AFTER_MS) return;
-      if (isNarrating() || Date.now() < quietUntil) return;
-      if (getSnapshot().user || wasMember()) return clearInterval(tick);
+    // The clock, not visible time: five minutes of listening with the screen
+    // off count too. A hidden page's timers are slowed, so the page coming
+    // back into view checks at once rather than at the next tick.
+    const since = Date.now();
+    let done = false;
+    const check = () => {
+      if (done || document.visibilityState !== 'visible') return;
+      if (Date.now() - since < FIRST_AFTER_MS) return;
+      if (getSnapshot().user || wasMember()) return stop();
       if (NOT_ON.test(location.pathname) || getDialog().open) return;
       const typing = document.activeElement;
       if (typing instanceof HTMLElement && (typing.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(typing.tagName))) return;
@@ -87,14 +81,17 @@ export default function SignInNudge() {
       } catch {
         return;
       }
-      clearInterval(tick);
+      stop();
       signIn(REASON);
-    }, TICK_MS);
-
-    return () => {
-      clearInterval(tick);
-      off();
     };
+    const tick = setInterval(check, TICK_MS);
+    document.addEventListener('visibilitychange', check);
+    function stop() {
+      done = true;
+      clearInterval(tick);
+      document.removeEventListener('visibilitychange', check);
+    }
+    return stop;
     // Moving between pages does not restart the count.
   }, [ready, user]);
 
