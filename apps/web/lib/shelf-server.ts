@@ -206,8 +206,8 @@ export async function podcastToday(now = Date.now()): Promise<ShelfItem | null> 
   return podcast[day % podcast.length].item;
 }
 
-/** A front-page row needs something to read; stories published before the 300-word rule may not have it. */
-const LATEST_OVER_WORDS = 300;
+/** A front-page row needs something to read; stories published before the 100-word rule may not have it. */
+const LATEST_OVER_WORDS = 100;
 
 /** "Truyện mới đăng" on the front page: stories written here, newest first. */
 export async function latestStories(n = 6): Promise<ShelfItem[]> {

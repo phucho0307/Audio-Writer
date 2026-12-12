@@ -44,7 +44,7 @@ const NO_FIRST_CHAPTER = {
   message: 'Viết ít nhất vài chữ vào chương 1 rồi mới đăng công khai được.',
 };
 /** A story needs more words than this, all chapters together, to go public. */
-const PUBLIC_OVER_WORDS = 300;
+const PUBLIC_OVER_WORDS = 100;
 
 @Injectable()
 export class StoriesService {
@@ -425,7 +425,7 @@ export class StoriesService {
    * about what a branch actually contains. Takes a transaction client so a
    * revise sees a consistent snapshot.
    */
-  /** The version readers would get has text in chapter 1, and over 300 words in all. */
+  /** The version readers would get has text in chapter 1, and over 100 words in all. */
   private async assertEnoughToRead(story: { id: string; mainBranchId: string | null }) {
     const live = await this.prisma.branch.findFirst({
       where: story.mainBranchId
