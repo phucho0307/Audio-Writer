@@ -94,6 +94,7 @@ export default function Explore({
     setShelf(want);
     setAuthorId(wantAuthor);
     setPicked([]);
+    setSortBy('popular');
     if (want === 'all') {
       setTyped('');
       setMode('plain');
@@ -183,10 +184,13 @@ export default function Explore({
     return () => io.disconnect();
   }, [more, loading, loadingMore, loadMore, items.length]);
 
+  // Every shelf opens on its most read: that is what someone arriving wants
+  // to see first, whatever order they last chose somewhere else.
   function chooseShelf(next: Shelf) {
     setShelf(next);
     setAuthorId(null);
     setPicked([]);
+    setSortBy('popular');
     const url = new URL(window.location.href);
     url.searchParams.delete('tacgia');
     const ke = shelfParam(next);
