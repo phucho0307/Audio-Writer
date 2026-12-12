@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, Injectable, Logger, Module, NotFoundException, Post, Req } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Role } from '@prisma/client';
-import { IsUUID } from 'class-validator';
+import { IsBoolean, IsOptional, IsUUID } from 'class-validator';
 import type { Request } from 'express';
 import { clientIp } from '../auth/auth-failure.limiter';
 import { AuthModule } from '../auth/auth.module';
@@ -34,6 +34,11 @@ export const vnMidnight = (now: number) => new Date(Math.floor((now + VN_MS) / D
 class BeatDto {
   @IsUUID()
   id!: string;
+
+  /** The first beat of a newly opened tab: one more visit. */
+  @IsOptional()
+  @IsBoolean()
+  fresh?: boolean;
 }
 
 /**
@@ -61,9 +66,9 @@ export class PresenceService {
   }
 
   /** Never fails a page: a missing number is better than an error. */
-  async beat(id: string, ip: string, agent = ''): Promise<{ online: number | null }> {
+  async beat(id: string, ip: string, agent = '', fresh = false): Promise<{ online: number | null }> {
     try {
-      if (!BOT.test(agent)) await this.record(id.toLowerCase(), ip);
+      if (!BOT.test(agent)) await this.record(id.toLowerCase(), ip, fresh);
       const online = await this.online();
       const user = await this.currentUser.optional();
       // Keep the real count private even when someone calls the API directly.
@@ -74,7 +79,7 @@ export class PresenceService {
     }
   }
 
-  private async record(id: string, ip: string): Promise<void> {
+  private async record(id: string, ip: string, fresh: boolean): Promise<void> {
     const now = Date.now();
     const user = await this.currentUser.optional();
     const who = user ? `u:${user.id}` : `a:${id}`;
@@ -96,12 +101,15 @@ export class PresenceService {
 
     try {
       const at = new Date(now);
+      const key = { kind: user ? 'USER' : 'ANON', id: user?.id ?? id };
       if (first) {
         await this.prisma.visitor.upsert({
-          where: { kind_id: { kind: user ? 'USER' : 'ANON', id: user?.id ?? id } },
-          create: { kind: user ? 'USER' : 'ANON', id: user?.id ?? id, firstSeen: at, lastSeen: at },
-          update: { lastSeen: at },
+          where: { kind_id: key },
+          create: { ...key, firstSeen: at, lastSeen: at },
+          update: { lastSeen: at, ...(fresh ? { visits: { increment: 1 } } : {}) },
         });
+      } else if (fresh) {
+        await this.prisma.visitor.updateMany({ where: key, data: { visits: { increment: 1 } } });
       }
       // Once per browser and account: this browser belongs to an account now.
       if (user && (await this.redis.client.set(`presence:claim:${id}`, '1', 'EX', 30 * 86_400, 'NX')) === 'OK') {
@@ -223,13 +231,12 @@ export class PresenceService {
     await this.owner();
     const now = Date.now();
     const count = async (since: Date) => {
-      // Came back: seen on a later Vietnam day than the first. Columns hold
-      // UTC without a zone, and Vietnam is UTC+7 all year.
+      // Came back: opened the site again after closing it, whenever.
       const [r] = await this.prisma.$queryRaw<
         { guests: number; members: number; guestsBack: number; membersBack: number }[]
       >`
         WITH v AS (
-          SELECT *, (("lastSeen" + interval '7 hours')::date > ("firstSeen" + interval '7 hours')::date) AS back
+          SELECT *, ("visits" >= 2) AS back
           FROM visitors
         )
         SELECT COUNT(*) FILTER (WHERE v.kind = 'ANON' AND NOT v.claimed)::int AS guests,
@@ -264,7 +271,7 @@ export class PresenceController {
   @Post('presence')
   @HttpCode(200)
   beat(@Body() dto: BeatDto, @Req() req: Request) {
-    return this.presence.beat(dto.id, clientIp(req), req.headers['user-agent']);
+    return this.presence.beat(dto.id, clientIp(req), req.headers['user-agent'], dto.fresh === true);
   }
 
   @Get('admin/visitors')

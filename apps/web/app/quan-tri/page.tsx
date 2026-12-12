@@ -56,7 +56,7 @@ export default function AdminPage() {
         <p className="text-[12.5px] leading-relaxed text-[var(--color-muted)]">
           {reached
             ? 'Đã đạt mục tiêu: đến lúc chuyển sang máy chủ trả phí.'
-            : 'Từ trước tới nay, cả khách chưa đăng nhập: ai đã ghé lại vào một ngày sau ngày đầu tiên.'}
+            : 'Từ trước tới nay, cả khách chưa đăng nhập: ai đã tắt trang rồi mở lại ít nhất một lần.'}
         </p>
       </section>
 

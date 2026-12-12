@@ -120,13 +120,13 @@ export class AdminService {
       GROUP BY s."userId"`;
     const activeWithin = (d: number) => days.filter((r) => r.last > since(d)).length;
 
-    // Columns hold UTC without a zone, and Vietnam is UTC+7 all year.
+    // Came back: opened the site again after closing it, whenever.
     const [{ returning }] = await this.prisma.$queryRaw<{ returning: number }[]>`
       SELECT COUNT(*)::int AS returning
       FROM visitors v
       LEFT JOIN users u ON v.kind = 'USER' AND u.id = v.id
         AND u.role::text <> 'ADMIN' AND u.email NOT LIKE '%.local'
-      WHERE ("lastSeen" + interval '7 hours')::date > ("firstSeen" + interval '7 hours')::date
+      WHERE v."visits" >= 2
         AND ((v.kind = 'ANON' AND NOT v.claimed) OR (v.kind = 'USER' AND u.id IS NOT NULL))`;
 
     const [users, newWeek, verified, listeners, comments, follows, ratings, signups] = await Promise.all([

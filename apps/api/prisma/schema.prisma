@@ -768,6 +768,9 @@ model Visitor {
   firstSeen DateTime @default(now())
   /// Moved once a day, not on every heartbeat.
   lastSeen  DateTime @default(now())
+  /// Times the site was opened afresh (a new tab, not a reload). Two or more
+  /// is "came back".
+  visits    Int      @default(1)
 
   @@id([kind, id])
   @@index([lastSeen])

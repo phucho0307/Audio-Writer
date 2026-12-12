@@ -855,7 +855,8 @@ export const api = {
   adminStats: () => call<AdminStats>('/admin/stats'),
   sendFeedback: (f: { kind: FeedbackKind; body: string; contact?: string; page?: string }) =>
     call<{ ok: true }>('/feedback', { method: 'POST', body: JSON.stringify(f) }),
-  beat: (id: string) => call<{ online: number | null }>('/presence', { method: 'POST', body: JSON.stringify({ id }) }),
+  beat: (id: string, fresh = false) =>
+    call<{ online: number | null }>('/presence', { method: 'POST', body: JSON.stringify(fresh ? { id, fresh } : { id }) }),
   adminWriting: () => call<AdminWriting>('/admin/writing'),
   adminOnline: () => call<AdminOnline>('/admin/online'),
   adminVisitors: () => call<AdminVisitors>('/admin/visitors'),
