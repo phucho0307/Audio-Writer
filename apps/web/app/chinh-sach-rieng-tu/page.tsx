@@ -37,8 +37,7 @@ export default function PrivacyPage() {
         <li>
           <strong>Đếm lượt người vào:</strong> trình duyệt giữ một mã ngẫu nhiên và báo về máy chủ khi bạn đang mở trang,
           để biết bao nhiêu người đang online và đã ghé. Chúng tôi lưu mã đó (hoặc tài khoản của bạn nếu đã đăng
-          nhập) và ngày ghé, không kèm IP hay trang bạn xem. Nếu đã đăng nhập, chúng tôi lưu thêm giờ bạn
-          mở và rời web.
+          nhập) và ngày ghé, cùng giờ bạn mở và rời web, không kèm IP hay trang bạn xem.
         </li>
         <li>
           <strong>Góp ý và tâm sự bạn gửi:</strong> nội dung bạn gửi, trang bạn đang xem, và email nếu bạn

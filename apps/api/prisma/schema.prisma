@@ -761,6 +761,20 @@ model Visit {
   @@map("visits")
 }
 
+/// The same for a signed-out browser, by the random id it keeps (visitors.id
+/// with kind ANON). No address and no pages: when it opened the site and when
+/// it went quiet, for the owner's table.
+model GuestVisit {
+  id        String   @id @default(uuid()) @db.Uuid
+  visitorId String   @db.Uuid
+  startedAt DateTime
+  endedAt   DateTime
+
+  @@index([startedAt])
+  @@index([visitorId])
+  @@map("guest_visits")
+}
+
 model Visitor {
   kind      String // USER | ANON
   id        String   @db.Uuid

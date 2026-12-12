@@ -596,14 +596,16 @@ export type PremiumOrder = {
 interface VisitorGroups { guests: number; members: number; total: number }
 /** `back`: of those, people seen on a later day than their first. */
 export interface VisitorCount extends VisitorGroups { back: VisitorGroups }
-/** Who is on the site now, and when signed-in people were (GET /admin/online). */
+/** Who is on the site now, and when people were (GET /admin/online). */
 export interface AdminOnline {
   guests: number;
+  /** Signed-out browsers online now, named by their random id ("Khách #3FA2"). */
+  guestList: { user: OnlineUser; lastSeen: string; since: string }[];
   members: { user: OnlineUser; lastSeen: string; since: string }[];
   /** Newest first. `now`: still going. */
   history: { user: OnlineUser; startedAt: string; endedAt: string; now: boolean }[];
 }
-export interface OnlineUser { handle: string; displayName: string; admin: boolean }
+export interface OnlineUser { handle: string; displayName: string; admin: boolean; guest?: boolean }
 export interface AdminVisitors { today: VisitorCount; week: VisitorCount; month: VisitorCount; all: VisitorCount }
 
 export type FeedbackKind = 'BUG' | 'IDEA' | 'OTHER' | 'STORY';

@@ -19,6 +19,14 @@ const ONLINE_MS = 15 * 60_000;
 const OPEN = 'presence:visits:open';
 /** When each open visit began. */
 const STARTED = 'presence:visits:start';
+/** The same two for signed-out browsers, by their random id. */
+const GUEST_OPEN = 'presence:gvisits:open';
+const GUEST_STARTED = 'presence:gvisits:start';
+
+/** A guest's name in the owner's table: the start of their random id. */
+export const guestCode = (id: string) => id.replace(/-/g, '').slice(0, 4).toUpperCase();
+
+type Visits = { open: string; started: string; write: (id: string, startedAt: Date, endedAt: Date) => Promise<unknown> };
 /** How far back the history goes on one page. */
 const HISTORY_DAYS = 31;
 /** Signed-out browsers one network may add in a day, so nobody can inflate the count. */
@@ -95,9 +103,15 @@ export class PresenceService {
     }
 
     await this.redis.client.zadd(ONLINE, now, who);
-    if (user) await this.visit(user.id, now);
-    // Signing in must not leave the same person online twice.
-    if (user) await this.redis.client.zrem(ONLINE, `a:${id}`);
+    if (user) {
+      await this.visit(this.members, user.id, now);
+      // Signing in must not leave the same person online twice, or their
+      // signed-out visit running on beside the account's.
+      await this.redis.client.zrem(ONLINE, `a:${id}`);
+      await this.close(this.guests, id);
+    } else {
+      await this.visit(this.guests, id, now);
+    }
 
     try {
       const at = new Date(now);
@@ -132,58 +146,87 @@ export class PresenceService {
    * visit from OPEN is what claims the right to write it down, so two API
    * processes never record the same visit twice.
    */
-  private async visit(userId: string, now: number): Promise<void> {
+  private readonly members: Visits = {
+    open: OPEN,
+    started: STARTED,
+    write: (userId, startedAt, endedAt) => this.prisma.visit.create({ data: { userId, startedAt, endedAt } }),
+  };
+
+  private readonly guests: Visits = {
+    open: GUEST_OPEN,
+    started: GUEST_STARTED,
+    write: (visitorId, startedAt, endedAt) => this.prisma.guestVisit.create({ data: { visitorId, startedAt, endedAt } }),
+  };
+
+  private async visit(kind: Visits, id: string, now: number): Promise<void> {
     const r = this.redis.client;
-    const last = await r.zscore(OPEN, userId);
-    if (last !== null && now - Number(last) > ONLINE_MS) await this.close(userId);
-    if (last === null || now - Number(last) > ONLINE_MS) await r.hset(STARTED, userId, String(now));
-    await r.zadd(OPEN, now, userId);
-    await this.closeQuiet(now);
+    const last = await r.zscore(kind.open, id);
+    if (last !== null && now - Number(last) > ONLINE_MS) await this.close(kind, id);
+    if (last === null || now - Number(last) > ONLINE_MS) await r.hset(kind.started, id, String(now));
+    await r.zadd(kind.open, now, id);
+    await this.closeQuiet(kind, now);
   }
 
-  private async closeQuiet(now: number): Promise<void> {
-    for (const id of await this.redis.client.zrangebyscore(OPEN, 0, now - ONLINE_MS)) await this.close(id);
+  private async closeQuiet(kind: Visits, now: number): Promise<void> {
+    for (const id of await this.redis.client.zrangebyscore(kind.open, 0, now - ONLINE_MS)) await this.close(kind, id);
   }
 
-  private async close(userId: string): Promise<void> {
+  private async close(kind: Visits, id: string): Promise<void> {
     const r = this.redis.client;
-    const [last, started] = await Promise.all([r.zscore(OPEN, userId), r.hget(STARTED, userId)]);
-    if ((await r.zrem(OPEN, userId)) !== 1 || last === null) return;
-    await r.hdel(STARTED, userId);
+    const [last, started] = await Promise.all([r.zscore(kind.open, id), r.hget(kind.started, id)]);
+    if ((await r.zrem(kind.open, id)) !== 1 || last === null) return;
+    await r.hdel(kind.started, id);
     const end = Number(last);
-    await this.prisma.visit.create({
-      data: { userId, startedAt: new Date(Number(started ?? end)), endedAt: new Date(end) },
-    });
+    await kind.write(id, new Date(Number(started ?? end)), new Date(end));
   }
 
   /** Who is here now, by name, and when signed-in people were here before. */
   async people() {
     await this.owner();
     const now = Date.now();
-    await this.closeQuiet(now).catch((err: Error) => this.logger.warn(`presence close: ${err.message}`));
+    for (const kind of [this.members, this.guests]) {
+      await this.closeQuiet(kind, now).catch((err: Error) => this.logger.warn(`presence close: ${err.message}`));
+    }
     const r = this.redis.client;
-    const [beats, open, started] = await Promise.all([
+    const [beats, open, started, guestOpen, guestStarted] = await Promise.all([
       r.zrangebyscore(ONLINE, now - ONLINE_MS, '+inf', 'WITHSCORES'),
       r.zrange(OPEN, 0, -1, 'WITHSCORES'),
       r.hgetall(STARTED),
+      r.zrange(GUEST_OPEN, 0, -1, 'WITHSCORES'),
+      r.hgetall(GUEST_STARTED),
     ]);
     const lastBeat = new Map<string, number>();
-    let guests = 0;
+    const guestBeat = new Map<string, number>();
     for (let i = 0; i < beats.length; i += 2) {
       if (beats[i].startsWith('u:')) lastBeat.set(beats[i].slice(2), Number(beats[i + 1]));
-      else guests++;
+      else guestBeat.set(beats[i].slice(2), Number(beats[i + 1]));
     }
-    const ongoing = new Map<string, { start: number; last: number }>();
-    for (let i = 0; i < open.length; i += 2) {
-      ongoing.set(open[i], { start: Number(started[open[i]] ?? open[i + 1]), last: Number(open[i + 1]) });
-    }
+    const openOf = (list: string[], starts: Record<string, string>) => {
+      const m = new Map<string, { start: number; last: number }>();
+      for (let i = 0; i < list.length; i += 2) m.set(list[i], { start: Number(starts[list[i]] ?? list[i + 1]), last: Number(list[i + 1]) });
+      return m;
+    };
+    const ongoing = openOf(open, started);
+    const guestOngoing = openOf(guestOpen, guestStarted);
     const since = new Date(now - HISTORY_DAYS * DAY_MS);
-    const past = await this.prisma.visit.findMany({
-      where: { endedAt: { gte: since } },
-      orderBy: { startedAt: 'desc' },
-      take: 1000,
-      select: { userId: true, startedAt: true, endedAt: true },
-    });
+    const [past, guestPast] = await Promise.all([
+      this.prisma.visit.findMany({
+        where: { endedAt: { gte: since } },
+        orderBy: { startedAt: 'desc' },
+        take: 1000,
+        select: { userId: true, startedAt: true, endedAt: true },
+      }),
+      this.prisma.guestVisit.findMany({
+        where: { endedAt: { gte: since } },
+        orderBy: { startedAt: 'desc' },
+        take: 2000,
+        select: { visitorId: true, startedAt: true, endedAt: true },
+      }),
+    ]);
+    const guest = (id: string) => {
+      const code = guestCode(id);
+      return { handle: `khach-${code.toLowerCase()}`, displayName: `Khách #${code}`, admin: false, guest: true };
+    };
     const ids = [...new Set([...lastBeat.keys(), ...ongoing.keys(), ...past.map((v) => v.userId)])];
     const users = new Map(
       (
@@ -195,7 +238,10 @@ export class PresenceService {
     );
     const who = (id: string) => users.get(id) ?? null;
     return {
-      guests,
+      guests: guestBeat.size,
+      guestList: [...guestBeat.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(([id, at]) => ({ user: guest(id), lastSeen: new Date(at), since: new Date(guestOngoing.get(id)?.start ?? at) })),
       members: [...lastBeat.entries()]
         .filter(([id]) => who(id))
         .sort((a, b) => b[1] - a[1])
@@ -209,8 +255,12 @@ export class PresenceService {
         ...past.map((v) => ({ ...v, now: false })),
       ]
         .filter((v) => who(v.userId))
-        .sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime())
-        .map(({ userId, ...v }) => ({ ...v, user: who(userId)! })),
+        .map(({ userId, ...v }) => ({ ...v, user: who(userId)! as { handle: string; displayName: string; admin: boolean; guest?: boolean } }))
+        .concat([
+          ...[...guestOngoing.entries()].map(([id, v]) => ({ startedAt: new Date(v.start), endedAt: new Date(v.last), now: true, user: guest(id) })),
+          ...guestPast.map((v) => ({ startedAt: v.startedAt, endedAt: v.endedAt, now: false, user: guest(v.visitorId) })),
+        ])
+        .sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime()),
     };
   }
 

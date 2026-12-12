@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { api, type AdminFeedback, type AdminOnline, type AdminPayments, type AdminStats, type AdminVisitors, type AdminWriting } from '@/lib/api';
+import { api, type AdminFeedback, type AdminOnline, type AdminPayments, type AdminStats, type AdminVisitors, type AdminWriting, type OnlineUser } from '@/lib/api';
 import { useAuth } from '@/lib/useAuth';
 
 /**
@@ -120,8 +120,10 @@ const RANGES = [
 ];
 
 /**
- * Who is here now, by name, and when signed-in people came before. Guests are
- * a number only: they have no name to show. Refreshes every minute.
+ * Who is here now and when people came before: accounts by name, guests by
+ * the start of the random id their browser keeps ("Khách #3FA2"), so one
+ * guest's visits can be followed without knowing who they are. Refreshes
+ * every minute.
  */
 function OnlineNow() {
   const [data, setData] = useState<AdminOnline | null>(null);
@@ -142,9 +144,9 @@ function OnlineNow() {
   const vnToday = new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
   const from = range === 1 ? Date.parse(`${vnToday}T00:00:00+07:00`) : Date.now() - range * 86_400_000;
   const rows = data.history.filter((v) => Date.parse(v.endedAt) >= from && (!only || v.user.handle === only));
-  const name = (u: { handle: string; displayName: string; admin: boolean }) => (
+  const name = (u: OnlineUser) => (
     <button type="button" onClick={() => setOnly(only === u.handle ? null : u.handle)} className="min-w-0 truncate text-left hover:underline">
-      {u.displayName} <span className="text-[var(--color-muted)]">@{u.handle}</span>
+      {u.guest ? <span className="text-[var(--color-muted)]">{u.displayName}</span> : <>{u.displayName} <span className="text-[var(--color-muted)]">@{u.handle}</span></>}
       {u.admin && <span className="ml-1 text-[11px] text-[var(--color-faint)]">admin</span>}
     </button>
   );
@@ -157,11 +159,11 @@ function OnlineNow() {
           {data.members.length} đã đăng nhập · {data.guests} khách
         </span>
       </div>
-      {data.members.length === 0 ? (
-        <p className="text-[13px] text-[var(--color-muted)]">Không ai đăng nhập đang mở web.</p>
+      {data.members.length + (data.guestList?.length ?? 0) === 0 ? (
+        <p className="text-[13px] text-[var(--color-muted)]">Không ai đang mở web.</p>
       ) : (
-        <ul className="card divide-y divide-[var(--color-line)]">
-          {data.members.map((m) => (
+        <ul className="card max-h-[360px] divide-y divide-[var(--color-line)] overflow-auto">
+          {[...data.members, ...(data.guestList ?? [])].map((m) => (
             <li key={m.user.handle} className="flex items-center justify-between gap-3 px-4 py-2.5 text-[13px]">
               {name(m.user)}
               <span className="flex-none text-right text-[12px] tabular-nums text-[var(--color-muted)]">
@@ -174,7 +176,7 @@ function OnlineNow() {
 
       <div className="mt-2 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-[14px] font-medium">
-          Lịch sử online{only && <> của @{only} <button type="button" onClick={() => setOnly(null)} className="text-[12.5px] font-normal text-[var(--color-accent)] hover:underline">bỏ lọc</button></>}
+          Lịch sử online{only && <> của {only.startsWith('khach-') ? `Khách #${only.slice(6).toUpperCase()}` : `@${only}`} <button type="button" onClick={() => setOnly(null)} className="text-[12.5px] font-normal text-[var(--color-accent)] hover:underline">bỏ lọc</button></>}
         </h2>
         <div className="flex gap-1.5">
           {RANGES.map((r) => (
@@ -213,7 +215,7 @@ function OnlineNow() {
         </div>
       )}
       <p className="text-[12.5px] text-[var(--color-muted)]">
-        Giờ Việt Nam. Một lượt là lúc mở web tới lúc rời đi 15 phút. Lịch sử bắt đầu từ lần deploy này. Bấm tên để chỉ xem người đó.
+        Giờ Việt Nam. Một lượt là lúc mở web tới lúc rời đi 15 phút. Khách chưa đăng nhập mang tên theo mã ngẫu nhiên của trình duyệt (cùng trình duyệt thì cùng mã); giờ của khách được ghi từ lần deploy này. Bấm tên để chỉ xem người đó.
       </p>
     </section>
   );
