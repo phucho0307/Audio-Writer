@@ -757,6 +757,12 @@ Gói thử hết khoảng giữa tháng 2/2027. Điều kiện: đặt ở **Sin
   - Hetzner Singapore: khoảng 49 EUR.
   - Contabo Singapore: các nguồn ghi giá khác nhau, và lần kiểm tra 18/11 gói rẻ đã hết hàng.
 
+### 11y. Khám phá: kệ nằm trên địa chỉ
+
+- **Vấn đề (12/12/2026):** chọn kệ chỉ đổi state trong trang. Đang ở Tâm sự mà bấm "Khám phá" trên menu thì địa chỉ về `/kham-pha` nhưng trang vẫn ở Tâm sự, vì trang đã mở sẵn với kệ "Tất cả" nên React không dựng lại.
+- **Sửa:** mỗi kệ có tên trên địa chỉ (`?ke=nhip-but | truyen-trung | tac-gia | tam-su`, `?ke=podcast` cũ vẫn chạy). Trang đi theo địa chỉ: chọn kệ thì ghi lên địa chỉ, địa chỉ đổi từ chỗ khác (nút menu, nút Back) thì trang đổi theo; `/kham-pha` trống thì về lại từ đầu. Link chia sẻ cũng mở đúng kệ.
+- **Kệ nổi bật hơn:** năm kệ thành năm ô lớn ở hàng riêng, có số truyện, thay cho một dòng chip nhỏ lẫn trong bộ lọc. Trên điện thoại là một hàng cuộn ngang.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.

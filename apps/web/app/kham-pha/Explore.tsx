@@ -3,6 +3,7 @@
 import { thumbUrl } from '@/lib/thumb';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import Reveal from '../Reveal';
 import dynamic from 'next/dynamic';
 import Safe from '../Safe';
@@ -17,7 +18,7 @@ import { calm, gsap, lowPower, useGSAP } from '@/lib/motion';
 import AuthorByline from '@/app/AuthorByline';
 import Handle from '@/app/Handle';
 import ShelfCard from './ShelfCard';
-import type { Shelf, ShelfFeature, ShelfItem, ShelfPage, SortBy } from '@/lib/shelf';
+import { shelfFromParams, shelfParam, type Shelf, type ShelfFeature, type ShelfItem, type ShelfPage, type SortBy } from '@/lib/shelf';
 import { BRAND } from '@/lib/brand';
 
 const AiFinder = dynamic(() => import('./AiFinder'));
@@ -78,6 +79,28 @@ export default function Explore({
   const asking = useRef<AbortController | null>(null);
   const [sortBy, setSortBy] = useState<SortBy>('popular');
   const [mode, setMode] = useState<SearchMode>(initial.mode);
+
+  // The address leads. Choosing a shelf here writes it there (chooseShelf),
+  // which lands back here and changes nothing. Anything else that moves the
+  // address - the Khám phá button while a shelf is open, Back - is followed,
+  // and plain /kham-pha starts over from everything.
+  const search = useSearchParams();
+  const urlKe = search.get('ke');
+  const urlAuthor = search.get('tacgia');
+  useEffect(() => {
+    const want = shelfFromParams(urlKe, urlAuthor);
+    const wantAuthor = want === 'famous' ? urlAuthor : null;
+    if (want === shelf && wantAuthor === authorId) return;
+    setShelf(want);
+    setAuthorId(wantAuthor);
+    setPicked([]);
+    if (want === 'all') {
+      setTyped('');
+      setMode('plain');
+    }
+    // Only the address moving should run this, never the state catching up.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urlKe, urlAuthor]);
 
   useEffect(() => {
     const t = setTimeout(() => setQuery(typed), typed ? TYPING_MS : 0);
@@ -166,8 +189,8 @@ export default function Explore({
     setPicked([]);
     const url = new URL(window.location.href);
     url.searchParams.delete('tacgia');
-    if (next === 'chinese') url.searchParams.set('ke', 'truyen-trung');
-    else if (next === 'podcast') url.searchParams.set('ke', 'tam-su');
+    const ke = shelfParam(next);
+    if (ke) url.searchParams.set('ke', ke);
     else url.searchParams.delete('ke');
     window.history.replaceState(null, '', url);
   }
@@ -177,7 +200,7 @@ export default function Explore({
     setShelf('famous');
     setPicked([]);
     const url = new URL(window.location.href);
-    url.searchParams.delete('ke');
+    url.searchParams.set('ke', shelfParam('famous')!);
     if (id) url.searchParams.set('tacgia', id);
     else url.searchParams.delete('tacgia');
     window.history.replaceState(null, '', url);
@@ -249,22 +272,46 @@ export default function Explore({
         </div>
 
         {mode === 'ai' ? <Safe what="tìm bằng AI"><AiFinder /></Safe> : (<>
+        {/* The shelves are the first choice on the page, so they are drawn
+            as large tabs rather than one more row of small filter chips.
+            One row that scrolls on a phone, never wrapped. */}
+        <div
+          role="group"
+          aria-label="Kệ truyện"
+          className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {([{ id: 'all', label: 'Tất cả' },
+            { id: 'library', label: `Truyện trên ${BRAND}` },
+            { id: 'chinese', label: 'Truyện Trung' },
+            { id: 'famous', label: 'Tác giả nổi tiếng' },
+            { id: 'podcast', label: 'Tâm sự' }] as const)
+            // Hidden until there is something on it.
+            .filter((option) => option.id !== 'podcast' || (head?.counts?.podcast ?? 0) > 0 || shelf === 'podcast')
+            .map((option) => {
+              const on = shelf === option.id;
+              const count = head?.counts?.[option.id];
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => chooseShelf(option.id)}
+                  aria-pressed={on}
+                  className={`flex min-w-[8.5rem] shrink-0 flex-col items-start gap-0.5 rounded-xl border px-4 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] sm:min-w-0 ${
+                    on
+                      ? 'border-[var(--color-accent)] bg-[var(--color-accent)] text-[var(--color-on-accent)] shadow-sm'
+                      : 'border-[var(--color-line)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:border-[var(--color-line-strong)]'
+                  }`}
+                >
+                  <span className="whitespace-nowrap text-[15px] font-semibold leading-tight">{option.label}</span>
+                  <span className={`text-[12px] tabular-nums ${on ? 'opacity-80' : 'text-[var(--color-faint)]'}`}>
+                    {count !== undefined ? `${count} truyện` : '\u00a0'}
+                  </span>
+                </button>
+              );
+            })}
+        </div>
         {shelf === 'podcast' && <PodcastBar />}
         <div className="flex flex-col gap-4 rounded-lg border border-[var(--color-line)] bg-[var(--color-surface)] p-4 sm:p-5">
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Lọc thư viện">
-            {([{ id: 'all', label: 'Tất cả' },
-              { id: 'library', label: `Truyện trên ${BRAND}` },
-              { id: 'chinese', label: 'Truyện Trung' },
-              { id: 'famous', label: 'Tác giả nổi tiếng' },
-              { id: 'podcast', label: 'Tâm sự' }] as const)
-              // Hidden until there is something on it.
-              .filter((option) => option.id !== 'podcast' || (head?.counts?.podcast ?? 0) > 0 || shelf === 'podcast')
-              .map((option) => (
-              <button key={option.id} type="button" onClick={() => chooseShelf(option.id)} aria-pressed={shelf === option.id} className={`chip ${shelf === option.id ? 'chip-on' : ''}`}>
-                {option.label}<span className="text-[10.5px] opacity-60">{head?.counts?.[option.id] ?? ''}</span>
-              </button>
-            ))}
-          </div>
           <label className="flex flex-col gap-2">
             <span className="sr-only">Tìm truyện hoặc tác giả</span>
             <input type="search" value={typed} maxLength={100} onChange={(event) => setTyped(event.target.value)} placeholder="Tìm tên truyện, tác giả…" className="field" />

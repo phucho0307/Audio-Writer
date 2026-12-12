@@ -5,6 +5,29 @@ import type { Rating } from './ratings';
 export type Shelf = 'all' | 'library' | 'famous' | 'chinese' | 'podcast';
 export type SortBy = 'popular' | 'latest' | 'liked';
 
+/**
+ * Each shelf's name in the address (?ke=), so the address alone says which
+ * shelf is open: a shared link opens the same one, and the Khám phá button
+ * (plain /kham-pha) can be told apart from a shelf chosen on the page.
+ */
+const SHELF_PARAM: Record<Exclude<Shelf, 'all'>, string> = {
+  library: 'nhip-but',
+  chinese: 'truyen-trung',
+  famous: 'tac-gia',
+  podcast: 'tam-su',
+};
+
+export function shelfParam(shelf: Shelf): string | null {
+  return shelf === 'all' ? null : SHELF_PARAM[shelf];
+}
+
+/** The shelf an address names. `podcast` is the old name for Tâm sự. */
+export function shelfFromParams(ke: string | null | undefined, author: string | null | undefined): Shelf {
+  if (ke === 'podcast') return 'podcast';
+  const named = (Object.keys(SHELF_PARAM) as (keyof typeof SHELF_PARAM)[]).find((s) => SHELF_PARAM[s] === ke);
+  return named ?? (author ? 'famous' : 'all');
+}
+
 export interface ShelfItem {
   id: string;
   href: string;
