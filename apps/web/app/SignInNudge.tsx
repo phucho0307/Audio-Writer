@@ -7,7 +7,7 @@ import { useAuth } from '@/lib/useAuth';
 /** Time on the site this visit, reading or listening, before the first ask. */
 const FIRST_AFTER_MS = 5 * 60_000;
 /** Then not again for this long, whatever the visitor did with it. */
-const AGAIN_AFTER_MS = 2 * 86_400_000;
+const AGAIN_AFTER_MS = 3 * 3_600_000;
 const TICK_MS = 15_000;
 const KEY = 'aw-signin-nudge';
 /**
@@ -40,8 +40,8 @@ function lastShown(): number {
 /**
  * Now and then, asks a signed-out visitor to sign in. Draws nothing itself.
  *
- * After five minutes on the site, listening included, at most once every two
- * days. A story being read aloud does not hold it back and is not touched by
+ * After five minutes on the site, listening included, at most once every three
+ * hours. A story being read aloud does not hold it back and is not touched by
  * it: the box only opens over the page and the sound plays on. With the
  * screen off it waits, and is there when they look at the page again. Not
  * while they are typing, or when the sign-in box is already open. Never to
