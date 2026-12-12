@@ -42,7 +42,7 @@ function Row({ item }: { item: ShelfItem }) {
         )}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="truncate text-[15px] font-medium transition-colors group-hover:text-[var(--color-accent)]">{item.title}</span>
+        <span className="line-clamp-2 text-[15px] font-medium leading-snug transition-colors group-hover:text-[var(--color-accent)]">{item.title}</span>
         <span className="truncate text-[12.5px] text-[var(--color-muted)]">
           {[item.author.handle ? `@${item.author.handle}` : item.author.name, `${item.chapters} chương`].filter(Boolean).join(' · ')}
         </span>
