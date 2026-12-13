@@ -550,7 +550,7 @@ export type HomeShelf = { covers: string[]; stories: HomeStory[]; totals: HomeTo
 export type HomeStory = Pick<Story, 'id' | 'title' | 'coverUrl' | 'contributionCount'> & { imported: boolean };
 
 interface VisitorGroups { guests: number; members: number; total: number }
-/** `back`: of those, people seen on a later day than their first. */
+/** `back`: of those, people who opened the site again after closing it. */
 export interface VisitorCount extends VisitorGroups { back: VisitorGroups }
 /** Who is on the site now, and when people were (GET /admin/online). */
 export interface AdminOnline {
@@ -795,8 +795,9 @@ export const api = {
   adminStats: () => call<AdminStats>('/admin/stats'),
   sendFeedback: (f: { kind: FeedbackKind; body: string; contact?: string; page?: string }) =>
     call<{ ok: true }>('/feedback', { method: 'POST', body: JSON.stringify(f) }),
-  beat: (id: string, fresh = false) =>
-    call<{ online: number | null }>('/presence', { method: 'POST', body: JSON.stringify(fresh ? { id, fresh } : { id }) }),
+  /** `leaving`: sent as the page goes away, so it must outlive it. */
+  beat: (id: string, fresh = false, leaving = false) =>
+    call<{ online: number | null }>('/presence', { method: 'POST', keepalive: leaving, body: JSON.stringify(fresh ? { id, fresh } : { id }) }),
   adminWriting: () => call<AdminWriting>('/admin/writing'),
   adminOnline: () => call<AdminOnline>('/admin/online'),
   adminVisitors: () => call<AdminVisitors>('/admin/visitors'),

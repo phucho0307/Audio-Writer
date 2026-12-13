@@ -117,7 +117,6 @@ async function seedOne(story: SampleStory, authorId: string) {
       unlockPrice: 0,
       contributionCount: story.chapters.length,
       wordCount: words,
-      viewCount: Math.floor(rng(story.slug)() * 900) + 80,
     },
   });
 

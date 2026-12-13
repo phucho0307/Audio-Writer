@@ -109,9 +109,15 @@ const VN = { timeZone: 'Asia/Ho_Chi_Minh' } as const;
 const clock = (iso: string) => new Date(iso).toLocaleTimeString('vi-VN', { ...VN, hour: '2-digit', minute: '2-digit' });
 const day = (iso: string) => new Date(iso).toLocaleDateString('vi-VN', { ...VN, weekday: 'short', day: 'numeric', month: 'numeric' });
 function span(from: string, to: string): string {
-  const m = Math.max(1, Math.round((Date.parse(to) - Date.parse(from)) / 60_000));
+  const s = Math.round((Date.parse(to) - Date.parse(from)) / 1000);
+  // Nothing after the first beat: all that is known is that they left early.
+  if (s === 0) return 'dưới 1 phút';
+  if (s < 60) return `${s} giây`;
+  const m = Math.round(s / 60);
   return m < 60 ? `${m} phút` : `${Math.floor(m / 60)} giờ ${m % 60 ? `${m % 60} phút` : ''}`.trim();
 }
+/** A page beats every minute; two missed and it is taken as closed. */
+const stillOpen = (lastSeen: string) => Date.now() - Date.parse(lastSeen) < 2 * 60_000;
 const RANGES = [
   { days: 1, label: 'Hôm nay' },
   { days: 7, label: '7 ngày' },
@@ -139,6 +145,9 @@ function OnlineNow() {
   if (failed && !data) return <p className="text-[13px] text-[var(--color-son)]">Không tải được ai đang online.</p>;
   if (!data) return null;
 
+  const listed = [...data.members, ...(data.guestList ?? [])].sort((a, b) => Number(stillOpen(b.lastSeen)) - Number(stillOpen(a.lastSeen)));
+  const openNow = listed.filter((m) => stillOpen(m.lastSeen)).length;
+
   // Midnight in Vietnam (UTC+7 all year), whatever the browser's own zone.
   const vnToday = new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
   const from = range === 1 ? Date.parse(`${vnToday}T00:00:00+07:00`) : Date.now() - range * 86_400_000;
@@ -155,18 +164,18 @@ function OnlineNow() {
       <div className="flex items-baseline justify-between gap-4">
         <h2 className="text-[14px] font-medium">Đang online</h2>
         <span className="text-[12.5px] text-[var(--color-muted)]">
-          {data.members.length} đã đăng nhập · {data.guests} khách
+          {openNow} đang mở web · {listed.length - openNow} vừa rời
         </span>
       </div>
-      {data.members.length + (data.guestList?.length ?? 0) === 0 ? (
+      {listed.length === 0 ? (
         <p className="text-[13px] text-[var(--color-muted)]">Không ai đang mở web.</p>
       ) : (
         <ul className="card max-h-[360px] divide-y divide-[var(--color-line)] overflow-auto">
-          {[...data.members, ...(data.guestList ?? [])].map((m) => (
+          {listed.map((m) => (
             <li key={m.user.handle} className="flex items-center justify-between gap-3 px-4 py-2.5 text-[13px]">
               {name(m.user)}
               <span className="flex-none text-right text-[12px] tabular-nums text-[var(--color-muted)]">
-                từ {clock(m.since)} · {Date.now() - Date.parse(m.lastSeen) < 2 * 60_000 ? 'đang mở' : `vắng từ ${clock(m.lastSeen)}`}
+                vào lúc {clock(m.since)} · {stillOpen(m.lastSeen) ? <span className="text-[var(--color-accent)]">đang mở</span> : `rời lúc ${clock(m.lastSeen)}`}
               </span>
             </li>
           ))}
@@ -204,7 +213,7 @@ function OnlineNow() {
                   <td className="max-w-[220px] px-4 py-2">{name(v.user)}</td>
                   <td className="whitespace-nowrap px-4 py-2 text-[var(--color-muted)]">{day(v.startedAt)}</td>
                   <td className="whitespace-nowrap px-4 py-2">
-                    {clock(v.startedAt)}–{v.now ? <span className="text-[var(--color-accent)]">nay</span> : clock(v.endedAt)}
+                    {clock(v.startedAt)}–{v.now && stillOpen(v.endedAt) ? <span className="text-[var(--color-accent)]">nay</span> : clock(v.endedAt)}
                   </td>
                   <td className="whitespace-nowrap px-4 py-2 text-right text-[var(--color-muted)]">{span(v.startedAt, v.endedAt)}</td>
                 </tr>
@@ -214,7 +223,7 @@ function OnlineNow() {
         </div>
       )}
       <p className="text-[12.5px] text-[var(--color-muted)]">
-        Giờ Việt Nam. Một lượt là lúc mở web tới lúc rời đi 15 phút. Khách chưa đăng nhập mang tên theo mã ngẫu nhiên của trình duyệt (cùng trình duyệt thì cùng mã); giờ của khách được ghi từ lần deploy này. Bấm tên để chỉ xem người đó.
+        Giờ Việt Nam. Người vừa rời còn nằm trong “Đang online” thêm 15 phút; quay lại trong lúc đó thì tính chung một lượt. Khách chưa đăng nhập mang tên theo mã ngẫu nhiên của trình duyệt (cùng trình duyệt thì cùng mã). Bấm tên để chỉ xem người đó.
       </p>
     </section>
   );
@@ -276,7 +285,7 @@ function Visitors() {
         </div>
       )}
       <p className="text-[12.5px] text-[var(--color-muted)]">
-        Mỗi người tính một lần. Khách chưa đăng nhập đếm theo trình duyệt, từ ngày 2/12/2026. Quay lại: có ghé vào một ngày sau ngày đầu tiên (giờ Việt Nam).
+        Mỗi người tính một lần. Khách chưa đăng nhập đếm theo trình duyệt, từ ngày 2/12/2026. Quay lại: đã đóng web rồi mở lại ít nhất một lần.
       </p>
     </section>
   );

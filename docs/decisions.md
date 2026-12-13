@@ -804,6 +804,22 @@ Thạch Lam, cùng 31 video nhúng):
   phục vụ; xoá cột ngay thì API cũ lỗi cho tới khi bản mới lên. Cách đúng là hai lần deploy: lần
   này code thôi dùng, lần sau mới xoá cột.
 
+## 11cc. Lượt xem thật, và thời gian khách ở lại (14/12/2026)
+
+**Lượt xem:** 57 truyện (6 truyện đầu tiên, 51 tập Tâm sự) được gán sẵn tổng 31.035 lượt xem lúc
+đưa lên, nên luôn chiếm đầu "Phổ biến nhất". Một migration trừ đúng số đã gán của từng truyện, còn
+lại là lượt đếm thật. Script đưa truyện lên cũng thôi gán lượt xem, để chạy lại không sinh ra nữa.
+
+**Vì sao khách nào cũng "1 phút":** trang chỉ báo "còn ở đây" lúc mở rồi mỗi phút một lần. Ai rời
+trong phút đầu chỉ có một nhịp, dài 0 giây, mà giao diện làm tròn lên 1 phút. 184 trong 196 lượt
+khách như vậy. Giờ báo thêm ở giây 10, giây 30 và **lúc rời trang** (`visibilitychange` +
+`fetch keepalive`, vì request thường bị huỷ khi trang đóng). Dữ liệu cũ ghi "dưới 1 phút": chỉ
+biết được đến vậy.
+
+**Nghi có robot:** hơn nửa các lượt 0 giây cách nhau đúng khoảng 7 phút hoặc bội số của 7, mỗi lần
+một mã mới. Người thật không đều như vậy. Trình duyệt tự khai là bị điều khiển
+(`navigator.webdriver`) không được tính nữa; loại giấu đi thì chưa chặn được.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.

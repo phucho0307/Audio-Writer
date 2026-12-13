@@ -73,15 +73,14 @@ const SOURCES = {
 const TRANSLATED = 200;
 
 /**
- * Starting numbers for the episodes chosen to lead "Phổ biến nhất" and "Được
- * thích nhất". Readers' own views and stars add to these. Ratings are 4.9 from
- * more than the demo placeholders ever show (at most 492), so they lead the
- * "liked" order; views stay under the site's own most-read stories.
+ * Starting stars for the episodes chosen to lead "Được thích nhất". Readers'
+ * own stars add to these: 4.9 from more than the demo placeholders ever show
+ * (at most 492). Views are never given: "Phổ biến nhất" is the real order.
  */
 function standingOf(popularity: number) {
   const i = popularity - 1;
   const ratingCount = Math.max(500, 980 - i * 9);
-  return { viewCount: Math.max(150, 880 - i * 14), ratingCount, ratingSum: Math.round(ratingCount * 4.9) };
+  return { ratingCount, ratingSum: Math.round(ratingCount * 4.9) };
 }
 /** When the site says it was posted. */
 function releaseOf(e: Source): Date {
@@ -200,17 +199,17 @@ async function main() {
       await tx.story.update({ where: { id: storyId }, data: { mainBranchId: branchId } });
       created++;
     }, { timeout: 30_000 });
-    // Raised to the starting numbers, never lowered: real views and stars stay.
+    // Raised to the starting numbers, never lowered: real stars stay.
     if (e.popularity) {
       const want = standingOf(e.popularity);
-      const now = await prisma.story.findUniqueOrThrow({ where: { id: storyId }, select: { viewCount: true, ratingCount: true, ratingSum: true } });
+      const now = await prisma.story.findUniqueOrThrow({ where: { id: storyId }, select: { ratingCount: true } });
       const more = want.ratingCount - now.ratingCount;
-      if (now.viewCount < want.viewCount || more > 0) {
+      if (more > 0) {
         await prisma.story.update({
           where: { id: storyId },
           data: {
-            viewCount: Math.max(now.viewCount, want.viewCount),
-            ...(more > 0 ? { ratingCount: { increment: more }, ratingSum: { increment: Math.round(more * 4.9) } } : {}),
+            ratingCount: { increment: more },
+            ratingSum: { increment: Math.round(more * 4.9) },
           },
         });
         standing++;
