@@ -285,7 +285,7 @@ function Visitors() {
         </div>
       )}
       <p className="text-[12.5px] text-[var(--color-muted)]">
-        Mỗi người tính một lần. Khách chưa đăng nhập đếm theo trình duyệt, từ ngày 2/12/2026. Quay lại: đã đóng web rồi mở lại ít nhất một lần.
+        Mỗi người tính một lần, khi đã chạm vào trang hoặc ở lại 10 giây (từ 14/12/2026, để bớt robot). Khách chưa đăng nhập đếm theo trình duyệt, từ ngày 2/12/2026. Quay lại: đã đóng web rồi mở lại ít nhất một lần.
       </p>
     </section>
   );

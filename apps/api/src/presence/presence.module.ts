@@ -34,7 +34,7 @@ const ANON_PER_IP_DAY = 300;
 const DAY_MS = 86_400_000;
 /** Vietnam is UTC+7 all year. */
 const VN_MS = 7 * 3_600_000;
-const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit/i;
+const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|externalagent|phantomjs|puppeteer|playwright|selenium|python|curl/i;
 
 export const vnDay = (now: number) => new Date(now + VN_MS).toISOString().slice(0, 10);
 export const vnMidnight = (now: number) => new Date(Math.floor((now + VN_MS) / DAY_MS) * DAY_MS - VN_MS);

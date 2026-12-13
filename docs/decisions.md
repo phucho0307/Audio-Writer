@@ -818,7 +818,16 @@ biết được đến vậy.
 
 **Nghi có robot:** hơn nửa các lượt 0 giây cách nhau đúng khoảng 7 phút hoặc bội số của 7, mỗi lần
 một mã mới. Người thật không đều như vậy. Trình duyệt tự khai là bị điều khiển
-(`navigator.webdriver`) không được tính nữa; loại giấu đi thì chưa chặn được.
+(`navigator.webdriver`) không được tính nữa.
+
+**Bớt robot:**
+- **Đếm:** chỉ tính là khách, và chỉ cộng lượt đọc, khi có người chạm vào trang (chuột, ngón tay,
+  bàn phím; sự kiện do script tạo ra không tính) hoặc để trang trước mắt 10 giây. Không chặn ai.
+  Đổi lại, người vào rồi thoát ngay cũng không được đếm.
+- **robots.txt:** mời công cụ tìm kiếm, xin robot gom dữ liệu AI và công cụ SEO đừng vào. Đây là
+  lời đề nghị, robot không nghe lời thì vẫn vào.
+- **Chưa dùng Cloudflare proxy:** phải sửa cách lấy IP trước, nếu không giới hạn lượt gọi sẽ gộp
+  nhiều người làm một. Để dành khi có robot phá thật. Không dùng CAPTCHA: làm phiền người đọc.
 
 ## 12. Làm việc với hai AI agent trong cùng một repo
 

@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { mainBranch, api, type BranchRead, type Story } from '@/lib/api';
+import { whenPerson } from '@/lib/person';
 import { useAuth } from '@/lib/useAuth';
 import { signIn } from '@/lib/auth';
 import ChapterNarration from './ChapterNarration';
@@ -126,7 +127,8 @@ export default function Reader({
   }, [id, wantedBranch, depth, first]);
 
   useEffect(() => {
-    if (story) api.recordView(id).catch(() => {});
+    // Counted as read only for a person: this is what "Phổ biến nhất" sorts by.
+    if (story) return whenPerson(() => void api.recordView(id).catch(() => {}));
   }, [story, id]);
 
   // Opening a chapter is a place to come back to, even without listening.

@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { api } from '@/lib/api';
+import { COUNTED, whenPerson } from '@/lib/person';
 import { setOnline, visitorId } from '@/lib/presence';
 import { useAuth } from '@/lib/useAuth';
 
@@ -11,16 +12,15 @@ const EVERY_MS = 60_000;
  * who left within the first minute looked as if they had stayed no time.
  */
 const EARLY_MS = [10_000, 30_000];
-/**
- * Present for as long as this tab lives, reloads included. Its absence means
- * the site was just opened: the first beat then counts one more visit, which
- * is how a visitor who closed the site and came back is told apart.
- */
-const OPENED = 'aw-visit-open';
 
+/**
+ * COUNTED is there for as long as this tab lives, reloads included. Its
+ * absence means the site was just opened: the first beat then counts one more
+ * visit, which is how a visitor who closed the site and came back is told apart.
+ */
 function justOpened(): boolean {
   try {
-    return sessionStorage.getItem(OPENED) !== '1';
+    return sessionStorage.getItem(COUNTED) !== '1';
   } catch {
     return false;
   }
@@ -32,8 +32,7 @@ export default function Heartbeat() {
   const who = user?.id ?? null;
 
   useEffect(() => {
-    // A browser driven by a program is not a visitor.
-    if (!ready || navigator.webdriver) return;
+    if (!ready) return;
     const id = visitorId();
     if (!id) return;
     let alive = true;
@@ -44,7 +43,7 @@ export default function Heartbeat() {
       api.beat(id, fresh, leaving).then((r) => {
         if (fresh) {
           try {
-            sessionStorage.setItem(OPENED, '1');
+            sessionStorage.setItem(COUNTED, '1');
           } catch {}
         }
         if (alive && r.online !== null) setOnline(r.online);
@@ -57,12 +56,17 @@ export default function Heartbeat() {
       if (document.visibilityState === 'hidden') beat(true);
       if (document.visibilityState === 'visible' && Date.now() - last > EVERY_MS / 2) beat();
     };
-    beat();
-    const early = EARLY_MS.map((ms) => setTimeout(beat, ms));
-    const timer = setInterval(beat, EVERY_MS);
-    document.addEventListener('visibilitychange', back);
+    let early: ReturnType<typeof setTimeout>[] = [];
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const cancel = whenPerson(() => {
+      beat();
+      early = EARLY_MS.map((ms) => setTimeout(beat, ms));
+      timer = setInterval(beat, EVERY_MS);
+      document.addEventListener('visibilitychange', back);
+    });
     return () => {
       alive = false;
+      cancel();
       early.forEach(clearTimeout);
       clearInterval(timer);
       document.removeEventListener('visibilitychange', back);
