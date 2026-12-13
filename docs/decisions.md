@@ -830,8 +830,13 @@ một mã mới. Người thật không đều như vậy. Trình duyệt tự k
   Chỉ **đánh dấu** (cột `robot`), không xoá; ai bị nhầm mà quay lại thì tự được tính lại.
 - **robots.txt:** mời công cụ tìm kiếm, xin robot gom dữ liệu AI và công cụ SEO đừng vào. Đây là
   lời đề nghị, robot không nghe lời thì vẫn vào.
-- **Chưa dùng Cloudflare proxy:** phải sửa cách lấy IP trước, nếu không giới hạn lượt gọi sẽ gộp
-  nhiều người làm một. Để dành khi có robot phá thật. Không dùng CAPTCHA: làm phiền người đọc.
+- **Cloudflare đứng trước web:** robot này giả làm Chrome và đổi trình duyệt mỗi lần, nên web không tự
+  nhận ra để chặn. Cloudflare thấy robot trên hàng triệu web khác nên có cơ sở hơn, dù không chắc 100%.
+- **Phải sửa cách lấy IP trước khi bật.** Qua Cloudflare, mọi kết nối đều đến từ Cloudflare, giới hạn lượt
+  gọi sẽ gộp nhiều người làm một. Caddy giờ đọc `CF-Connecting-IP`, nhưng **chỉ tin khi kết nối đến từ
+  dải IP của Cloudflare**, vì ai cũng tự viết được header đó. Cùng một cấu hình chạy đúng cả khi có và
+  không có Cloudflare, nên bật tắt lúc nào cũng được.
+- **Không dùng CAPTCHA cho mọi người:** làm phiền người đọc.
 
 ## 12. Làm việc với hai AI agent trong cùng một repo
 

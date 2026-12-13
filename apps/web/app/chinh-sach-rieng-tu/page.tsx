@@ -46,7 +46,7 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Phiên đăng nhập:</strong> một cookie <em>httpOnly</em> giữ bạn đăng nhập. Đây là cookie duy
-          nhất, chỉ dùng để đăng nhập.
+          nhất của chúng tôi, chỉ dùng để đăng nhập.
         </li>
         <li>
           <strong>Trên trình duyệt của bạn</strong> (không gửi về máy chủ): giao diện sáng/tối, cài đặt đọc,
@@ -58,6 +58,11 @@ export default function PrivacyPage() {
       <ul>
         <li><strong>Google Cloud</strong> (Singapore): máy chủ chạy trang web.</li>
         <li><strong>Supabase</strong> (Singapore): cơ sở dữ liệu.</li>
+        <li>
+          <strong>Cloudflare</strong>: đứng trước trang web để chặn robot và tấn công. Mọi lượt truy cập có thể đi qua
+          đây, nên Cloudflare xử lý địa chỉ IP và thông tin trình duyệt của bạn, và có thể đặt cookie để phân biệt
+          người với robot.
+        </li>
         <li><strong>Cloudflare R2</strong>: lưu ảnh bìa, ảnh đại diện và file giọng đọc; bản sao lưu cơ sở dữ liệu hằng đêm.</li>
         <li>
           <strong>Cloudflare Web Analytics</strong>: đếm lượt xem trang, không dùng cookie và không theo dõi

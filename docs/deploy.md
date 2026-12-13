@@ -71,6 +71,24 @@ hết tín dụng hoặc hết 90 ngày thì máy dừng, trừ khi tự bấm n
 11. **Đếm người dùng:** trang `/quan-tri` (chỉ tài khoản admin). Cloudflare Web
     Analytics: thêm site trong Cloudflare, chép token vào `CF_BEACON_TOKEN` rồi build lại.
 
+### Bật Cloudflare chặn robot
+
+Tên miền mua ở Spaceship, DNS cũng ở đó. Làm đúng thứ tự, sai là web hoặc email chết:
+
+1. Deploy bản có `trusted_proxies` trong Caddyfile, rồi `dc restart caddy` (sửa Caddyfile thì
+   `up -d` không tự nạp lại).
+2. Spaceship: **tắt DNSSEC**, chờ **hơn 24 giờ** (bản ghi DS có TTL một ngày). Đổi nameserver khi DNSSEC
+   còn bật thì tên miền không phân giải được.
+3. Cloudflare: thêm `nhipbut.com`, gói Free. Đối chiếu đủ bản ghi: A `@` và `www`; CNAME `send`, TXT
+   `resend._domainkey`, TXT `_dmarc` (ba cái này cho email). Để tất cả **DNS only** (mây xám).
+4. Spaceship: đổi nameserver sang hai cái Cloudflare đưa. Chờ Cloudflare báo Active.
+5. *SSL/TLS*: **Full (strict)**; chờ Edge Certificate thành Active. Không bật *Always Use HTTPS*, Caddy đã
+   tự chuyển, và nó cần cổng 80 để gia hạn chứng chỉ.
+6. DNS: bật mây cam cho A `@` và `www`. **Không** bật cho `send`.
+7. *Security → Bots*: bật **Bot Fight Mode** và chặn robot AI. Thử đăng nhập, nghe, viết, dán link vào Facebook.
+
+Có sự cố: đổi mây cam về xám, web lại chạy thẳng sau vài phút.
+
 ### Hết 90 ngày
 
 Chuyển sang máy trả phí (decisions.md 11d) chỉ cần lặp lại bước 4–6 và 9 trên máy mới,
