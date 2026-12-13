@@ -19,7 +19,7 @@ export default function AuthorByline({ source, handle, nested = false, className
     ? '/kham-pha?ke=truyen-trung'
     : source.collectionId === 'podcast-tam-su'
       ? '/kham-pha?ke=tam-su'
-      : `/kham-pha?tacgia=${source.authorId}`;
+      : '/kham-pha';
   const cls = `transition-colors hover:text-[var(--color-accent)] hover:underline underline-offset-2 ${className}`;
   if (!nested) return <Link href={href} className={cls} title="Tác giả">{source.authorName}</Link>;
   const go = (event: React.SyntheticEvent) => {

@@ -1,4 +1,3 @@
-import { isPremium } from '../premium/premium';
 import {
   BadRequestException,
   ForbiddenException,
@@ -13,7 +12,6 @@ import { Inject } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { CurrentUserService } from '../auth/current-user.service';
-import { PaywallService } from '../stories/paywall.service';
 import { StoriesService } from '../stories/stories.service';
 import { NarrationQueue } from '../queue/narration.queue';
 import { DomainEvents } from '../events/domain-events';
@@ -40,7 +38,6 @@ export interface ChapterAudio {
   durationMs: number | null;
   /** First line, so the player can label the track. */
   preview: string;
-  locked: boolean;
 }
 
 export interface NarrationTicket {
@@ -68,7 +65,6 @@ export class TtsService implements OnModuleInit {
     private readonly config: ConfigService,
     private readonly prisma: PrismaService,
     private readonly stories: StoriesService,
-    private readonly paywall: PaywallService,
     private readonly currentUser: CurrentUserService,
     private readonly queue: NarrationQueue,
     private readonly events: DomainEvents,
@@ -146,7 +142,7 @@ export class TtsService implements OnModuleInit {
    */
   async list(branchId: string, voice?: string): Promise<ChapterAudio[]> {
     voice ??= this.driver.defaultVoice;
-    const { contributions, access } = await this.stories.readBranch(branchId);
+    const { contributions } = await this.stories.readBranch(branchId);
 
     const clips = await this.prisma.audioClip.findMany({
       where: {
@@ -156,32 +152,16 @@ export class TtsService implements OnModuleInit {
     });
     const byId = new Map(clips.map((c) => [c.contributionId, c]));
 
-    return contributions
-      .map((c) => {
-        const clip = byId.get(c.id);
-        return {
-          depth: c.depth,
-          contributionId: c.id,
-          url: clip?.url ?? null,
-          durationMs: clip?.durationMs ?? null,
-          preview: c.textPlain.split('\n')[0].slice(0, 80),
-          // readBranch already withholds locked chapters, so anything returned
-          // here is readable; the flag is kept for the client's benefit.
-          locked: false,
-        };
-      })
-      .concat(
-        access.lockedCount > 0
-          ? Array.from({ length: access.lockedCount }, (_, i) => ({
-              depth: contributions.length + i,
-              contributionId: '',
-              url: null,
-              durationMs: null,
-              preview: 'Chương bị khoá',
-              locked: true,
-            }))
-          : [],
-      );
+    return contributions.map((c) => {
+      const clip = byId.get(c.id);
+      return {
+        depth: c.depth,
+        contributionId: c.id,
+        url: clip?.url ?? null,
+        durationMs: clip?.durationMs ?? null,
+        preview: c.textPlain.split('\n')[0].slice(0, 80),
+      };
+    });
   }
 
   /** Where a queued narration has got to. Polled by the player. */
@@ -202,7 +182,7 @@ export class TtsService implements OnModuleInit {
   // Queueing
   //
   // Everything that needs to know who is asking happens here, in the request:
-  // permission, the paywall, and whether the clip already exists. The worker
+  // permission, and whether the clip already exists. The worker
   // runs with no request context at all, so anything it needs has to be
   // decided before the job is created.
   // -------------------------------------------------------------------------
@@ -226,22 +206,16 @@ export class TtsService implements OnModuleInit {
     const chapter = contributions.find((c) => c.depth === depth);
 
     if (!chapter) {
-      // Either it does not exist or the paywall withheld it - both are a
-      // refusal to narrate, and distinguishing them would leak what is behind
-      // the wall.
       throw new NotFoundException(
         `Chapter ${depth + 1} is not available on this branch.`,
       );
     }
 
-    // Premium readers go to the front of the queue. A job already queued
-    // keeps the priority it was queued with; this only orders new work.
-    const premium = isPremium(await this.currentUser.optional().catch(() => null));
     const ticket = await this.enqueueOne(
       branchId,
       chapter,
       voice,
-      premium ? PRIORITY.PREMIUM : PRIORITY.INTERACTIVE,
+      PRIORITY.INTERACTIVE,
     );
 
     // Somebody is about to listen to six minutes of audio. Start the next
@@ -249,7 +223,7 @@ export class TtsService implements OnModuleInit {
     // chapter of their own. Deliberately not awaited and deliberately silent:
     // a failure here costs a head start, not a narration, because asking for
     // that chapter later queues it the ordinary way.
-    void this.prefetchNext(branchId, contributions, depth, voice, premium);
+    void this.prefetchNext(branchId, contributions, depth, voice);
 
     return ticket;
   }
@@ -260,23 +234,18 @@ export class TtsService implements OnModuleInit {
    * One ahead, never recursive - it calls `enqueueOne` rather than
    * `enqueueChapter`, so a prefetch cannot trigger another prefetch and walk
    * the whole branch off one click.
-   *
-   * `contributions` comes from the caller's own `readBranch`, so anything
-   * behind the paywall was already withheld and cannot be pre-rendered by
-   * accident.
    */
   private async prefetchNext(
     branchId: string,
     contributions: { id: string; depth: number; textPlain: string }[],
     depth: number,
     voice: string,
-    premium = false,
   ): Promise<void> {
     const next = contributions.find((c) => c.depth === depth + 1);
     if (!next) return;
 
     try {
-      await this.enqueueOne(branchId, next, voice, premium ? PRIORITY.PREMIUM_PREFETCH : PRIORITY.BULK);
+      await this.enqueueOne(branchId, next, voice, PRIORITY.BULK);
     } catch {
       // Nothing to report and nobody to report it to.
     }
@@ -291,14 +260,9 @@ export class TtsService implements OnModuleInit {
    * platforms do not have this problem because they render at publish time and
    * a reader never meets the synthesiser at all.
    *
-   * How far to go is a fixed number, and it used to be decided by the paywall.
-   * That was wrong in the ordinary case. Running with no identity means
-   * `readBranch` returns what an anonymous visitor sees - but `unlockPrice`
-   * defaults to zero, an ungated story is readable to the end, and publishing
-   * a two-hundred-chapter novel queued two hundred syntheses against a quota
-   * measured in tens per day. The paywall bounds *permission*, which is not
-   * the same question as how much it is worth spending on a story nobody has
-   * opened yet.
+   * How far to go is a fixed number. Publishing a two-hundred-chapter novel
+   * must not queue two hundred syntheses against a quota measured in tens per
+   * day, for a story nobody has opened yet.
    *
    * Three is enough because prefetch covers everything after it: a reader who
    * presses play on chapter one queues chapter two while six minutes of audio
@@ -322,9 +286,7 @@ export class TtsService implements OnModuleInit {
       story.mainBranchId ?? story.branches.find((b) => b.isRoot)?.id;
     if (!branchId) return 0;
 
-    // Unbounded means every chapter, including those behind the paywall:
-    // narrating is not reading, and the clip is only served to readers who
-    // may open that chapter. Bounded keeps the anonymous view as before.
+    // Unbounded means every chapter. Bounded keeps the anonymous view.
     const contributions =
       this.prerenderChapters === Number.POSITIVE_INFINITY
         ? await this.prisma.contribution.findMany({
@@ -699,8 +661,8 @@ export class TtsService implements OnModuleInit {
   /**
    * Called by the worker, never by a controller.
    *
-   * There is no request context here: no signed-in user, no `readBranch`, no
-   * paywall check. Those were settled when the job was created, which is why
+   * There is no request context here: no signed-in user and no `readBranch`.
+   * Permission was settled when the job was created, which is why
    * this takes a contribution id rather than a branch and a depth.
    */
   async synthesize(data: NarrationJob): Promise<{ url: string }> {

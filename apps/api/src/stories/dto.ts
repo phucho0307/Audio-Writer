@@ -66,20 +66,6 @@ export class UpdateStoryDto {
   @MaxLength(2000)
   synopsis?: string;
 
-  /** Chapters that stay readable by everyone, forever. Minimum 1. */
-  @IsOptional()
-  @IsInt()
-  @Min(1)
-  @Max(50)
-  freeChapters?: number;
-
-  /** Credits to unlock the rest. 0 leaves the story fully open. */
-  @IsOptional()
-  @IsInt()
-  @Min(0)
-  @Max(1000)
-  unlockPrice?: number;
-
   /** Publishing. PRIVATE is owner-only; UNLISTED is by-link but unlisted. */
   @IsOptional()
   @IsEnum(Visibility)
@@ -167,14 +153,6 @@ export class ForkBranchDto {
   @IsOptional()
   @IsString()
   modelName?: string;
-}
-
-export class GrantCreditsDto {
-  @IsOptional()
-  @IsInt()
-  @Min(1)
-  @Max(10000)
-  amount?: number;
 }
 
 /** Both optional: renaming a chapter and rewriting it are separate acts. */

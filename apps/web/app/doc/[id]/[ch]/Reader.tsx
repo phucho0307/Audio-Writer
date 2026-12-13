@@ -184,10 +184,7 @@ export default function Reader({
   const chapter = chapters.find((c) => c.depth === depth);
   const q = wantedBranch ? `?branch=${wantedBranch}` : '';
 
-  // Past the free chapters the paywall withholds the row entirely, so a
-  // missing chapter the story claims to have is a locked one.
   if (!chapter) {
-    const locked = depth < story.contributionCount;
     return (
       <main className="mx-auto flex max-w-[42rem] flex-col items-start gap-5 px-5 py-14 sm:px-8">
         <Link
@@ -197,14 +194,8 @@ export default function Reader({
           <span aria-hidden>←</span> Về đầu truyện
         </Link>
         <h1 className="display text-[1.8rem]">
-          {locked ? 'Chương này đang bị khoá' : 'Không có chương này'}
+          Không có chương này
         </h1>
-        {locked && (
-          <p className="max-w-[46ch] text-[15px] leading-relaxed text-[var(--color-muted)]">
-            {read.access.freeChapters} chương đầu miễn phí. Mở khoá để đọc tiếp
-            — {read.access.unlockPrice} credit.
-          </p>
-        )}
         <Link href={`/stories/${id}`} className="btn btn-primary">
           Mở trang truyện <span aria-hidden>→</span>
         </Link>
@@ -214,9 +205,7 @@ export default function Reader({
 
   const prev = depth > 0 ? depth : null;
   const next = chapters.some((c) => c.depth === depth + 1) ? depth + 2 : null;
-  const total = read.access.unlocked
-    ? story.contributionCount
-    : chapters.length;
+  const total = story.contributionCount;
 
   const current = story.branches.find((b) => b.id === read.branch.id);
   const split = forksAt(story, read.branch.id, depth);
@@ -394,9 +383,7 @@ export default function Reader({
             </Link>
           ) : (
             <span className="flex flex-1 items-center justify-end px-3 text-[12.5px] text-[var(--color-faint)]">
-              {read.access.lockedCount > 0
-                ? `Còn ${read.access.lockedCount} chương bị khoá`
-                : 'Hết truyện'}
+              Hết truyện
             </span>
           )}
         </nav>

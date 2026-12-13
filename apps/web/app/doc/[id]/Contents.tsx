@@ -111,7 +111,6 @@ export default function Contents({
 
   const q = wantedBranch ? `?branch=${wantedBranch}` : '';
   const narrated = new Map(audio.filter((a) => a.url).map((a) => [a.depth, a]));
-  const locked = read.access.lockedCount;
   // The branch being read, as the story lists it - which is where its author
   // and fork point live.
   const current = story.branches.find((b) => b.id === read.branch.id);
@@ -246,7 +245,6 @@ export default function Contents({
             <h2 className="label">Mục lục</h2>
             <span className="text-[11.5px] text-[var(--color-faint)]">
               {read.contributions.length} chương
-              {locked > 0 && ` · ${locked} khoá`}
             </span>
           </div>
 
@@ -305,23 +303,6 @@ export default function Contents({
                 </Fragment>
               );
             })}
-
-            {locked > 0 && (
-              <li className="flex items-center gap-4 border-b border-[var(--color-line)] px-2 py-4">
-                <span
-                  className="w-6 flex-none text-center text-[var(--color-faint)]"
-                  aria-hidden
-                >
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="mx-auto">
-                    <rect x="4.5" y="10.5" width="15" height="10" rx="2" />
-                    <path d="M8 10.5V7a4 4 0 0 1 8 0v3.5" />
-                  </svg>
-                </span>
-                <span className="flex-1 text-[14px] text-[var(--color-muted)]">
-                  Còn {locked} chương — mở khoá {read.access.unlockPrice} credit
-                </span>
-              </li>
-            )}
           </ol>
         </section>
 

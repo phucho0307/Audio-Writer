@@ -11,20 +11,16 @@ import {
   Delete,
   Req,
   Res,
-  UseGuards,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { clientIp } from '../auth/auth-failure.limiter';
 import { ShelfCache } from './shelf-cache';
 import { StoriesService } from './stories.service';
-import { DevOnlyGuard } from '../auth/dev-only.guard';
-import { PaywallService } from './paywall.service';
 import {
   CommitContributionDto,
   CreateStoryDto,
   EditContributionDto,
   ForkBranchDto,
-  GrantCreditsDto,
   ReviseDto,
   UpdateStoryDto,
 } from './dto';
@@ -33,7 +29,6 @@ import {
 export class StoriesController {
   constructor(
     private readonly stories: StoriesService,
-    private readonly paywall: PaywallService,
     private readonly shelf: ShelfCache,
   ) {}
 
@@ -82,31 +77,9 @@ export class StoriesController {
     return this.stories.recordView(id, clientIp(req));
   }
 
-  @Post('stories/:id/unlock')
-  unlock(@Param('id', ParseUUIDPipe) id: string) {
-    return this.paywall.unlock(id);
-  }
-
   @Get('me/branches')
   myBranches() {
     return this.stories.myBranches();
-  }
-
-  @Get('me/wallet')
-  wallet() {
-    return this.paywall.wallet();
-  }
-
-  @Get('me/earnings')
-  earnings() {
-    return this.paywall.earnings();
-  }
-
-  /** Stands in for checkout. Must not survive into production. */
-  @Post('me/credits/grant')
-  @UseGuards(DevOnlyGuard)
-  grantCredits(@Body() dto: GrantCreditsDto) {
-    return this.paywall.grantReadCredits(dto.amount ?? 20);
   }
 
   /** The resolved reading view: inherited contributions plus this branch's own. */

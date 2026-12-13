@@ -72,7 +72,7 @@ test('a write that lands during a rebuild is not lost', async () => {
   release();
   await settle();
   assert.equal(await w.cache.json(), '[{"id":"c","title":"C"}]');
-  assert.equal(w.kv.get('shelf:public:v1:fresh'), '1');
+  assert.equal(w.kv.get('shelf:public:v2:fresh'), '1');
 });
 
 test('many readers at once cause one rebuild', async () => {

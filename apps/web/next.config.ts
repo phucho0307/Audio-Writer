@@ -40,7 +40,12 @@ const config: NextConfig = {
 
   // A short address for the confession shelf, easy to say and to share.
   async redirects() {
-    return [{ source: '/tam-su', destination: '/kham-pha?ke=tam-su', permanent: false }];
+    return [
+      { source: '/tam-su', destination: '/kham-pha?ke=tam-su', permanent: false },
+      // Pages that are gone (13/12/2026): old links land somewhere useful.
+      { source: '/tac-pham/:path*', destination: '/kham-pha', permanent: false },
+      { source: '/premium', destination: '/', permanent: false },
+    ];
   },
 
   async rewrites() {

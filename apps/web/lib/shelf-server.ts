@@ -3,9 +3,8 @@ import type { Story } from './api';
 import { BRAND } from './brand';
 import { storyAuthorHandle } from './chapter-author';
 import { CHINESE_WORKS, matchesChineseSearch, type ChineseWork } from './chinese-catalog';
-import { FAMOUS_AUTHORS, FAMOUS_WORKS, famousAuthor, foldSearch, matchesCatalogSearch, type FamousWork } from './famous-catalog';
 import { PODCASTS, matchesPodcastSearch, type PodcastWork } from './podcast-catalog';
-import { byFamousAuthor, postedAt } from './posted';
+import { postedAt } from './posted';
 import { storyRating } from './ratings';
 import { blurb, SHELF_PAGE, type Shelf, type ShelfFeature, type ShelfItem, type ShelfPage, type SortBy } from './shelf';
 
@@ -29,9 +28,8 @@ const FRESH_MS = 60_000;
  */
 const PINNED_FEATURE = '883e085f-9658-4276-94f5-d6b564649904'; // Căn Hộ 704
 
-type Entry = { story: Story | undefined; genres: string[]; keys: Set<string>; item: ShelfItem } & (
+type Entry = { story: Story; genres: string[]; keys: Set<string>; item: ShelfItem } & (
   | { kind: 'story'; text: string }
-  | { kind: 'famous'; work: FamousWork }
   | { kind: 'chinese'; work: ChineseWork }
   | { kind: 'podcast'; work: PodcastWork }
 );
@@ -40,13 +38,16 @@ interface Loaded {
   at: number;
   stories: Story[];
   own: Entry[];
-  famous: Entry[];
   chinese: Entry[];
   /** Its own shelf only: a podcast is not a story, so "Tất cả" leaves it out. */
   podcast: Entry[];
-  authors: { id: string; name: string; n: number }[];
   /** Answers already worked out from this copy. */
   answers: Map<string, ShelfPage>;
+}
+
+function foldSearch(text: string): string {
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
 }
 
 const lowerOf = (list: string[]) => new Set(list.map((g) => g.toLocaleLowerCase('vi')));
@@ -58,33 +59,14 @@ function short(synopsis: string | null | undefined, title: string): string | nul
   return text.length > 220 ? `${text.slice(0, 220).trimEnd()}…` : text;
 }
 
-function card(story: Story | undefined, rest: Omit<ShelfItem, 'rating' | 'posted' | 'forks' | 'frame' | 'synopsis'> & { frame?: boolean; synopsis?: string | null }): ShelfItem {
+function card(story: Story, rest: Omit<ShelfItem, 'rating' | 'posted' | 'forks' | 'synopsis'>): ShelfItem {
   return {
     forks: 0,
-    frame: false,
     ...rest,
-    synopsis: short(story?.synopsis ?? rest.synopsis, rest.title),
-    rating: story ? storyRating(story) : null,
-    posted: story ? postedAt(story) : null,
+    synopsis: short(story.synopsis, rest.title),
+    rating: storyRating(story),
+    posted: postedAt(story),
   };
-}
-
-/** A famous author's work as a card. Also used by /tac-pham. */
-export function famousCard(work: FamousWork, story?: Story): ShelfItem {
-  const author = famousAuthor(work.authorId);
-  const here = Boolean(work.nativeStoryId);
-  return card(story, {
-    id: work.id,
-    href: here ? `/doc/${work.nativeStoryId}` : `/tac-pham/${work.id}`,
-    title: work.title,
-    coverUrl: story ? story.coverUrl : work.coverUrl,
-    coverLabel: author.name,
-    chapters: here ? (story?.contributionCount ?? work.chapterCount ?? null) : null,
-    synopsis: work.videoId ? `Bản đọc chính thức của ${author.name} trên YouTube, nghe ngay tại đây.` : null,
-    genres: work.genres,
-    author: { name: author.name },
-    frame: Boolean(work.videoId),
-  });
 }
 
 function build(all: Story[]): Loaded {
@@ -114,11 +96,6 @@ function build(all: Story[]): Loaded {
         forks: Math.max(0, story.branchCount - 1),
       },
     }));
-
-  const famous: Entry[] = FAMOUS_WORKS.filter((w) => !w.nativeStoryId || byId.has(w.nativeStoryId)).map((work) => {
-    const story = work.nativeStoryId ? byId.get(work.nativeStoryId) : undefined;
-    return { kind: 'famous', work, story, genres: work.genres, keys: lowerOf(work.genres), item: famousCard(work, story) };
-  });
 
   const chinese: Entry[] = CHINESE_WORKS.filter((w) => byId.has(w.nativeStoryId)).map((work) => {
     const story = byId.get(work.nativeStoryId)!;
@@ -163,11 +140,7 @@ function build(all: Story[]): Loaded {
     };
   });
 
-  const perAuthor = new Map<string, number>();
-  for (const e of famous) if (e.kind === 'famous') perAuthor.set(e.work.authorId, (perAuthor.get(e.work.authorId) ?? 0) + 1);
-  const authors = FAMOUS_AUTHORS.filter((a) => perAuthor.has(a.id)).map((a) => ({ id: a.id, name: a.name, n: perAuthor.get(a.id)! }));
-
-  return { at: Date.now(), stories, own, famous, chinese, podcast, authors, answers: new Map() };
+  return { at: Date.now(), stories, own, chinese, podcast, answers: new Map() };
 }
 
 let held: Loaded | null = null;
@@ -213,27 +186,24 @@ const LATEST_OVER_WORDS = 100;
 export async function latestStories(n = 6): Promise<ShelfItem[]> {
   const { own } = await shelf();
   return own
-    .filter((e) => e.story!.wordCount > LATEST_OVER_WORDS)
+    .filter((e) => e.story.wordCount > LATEST_OVER_WORDS)
     .map((e) => e.item)
     .sort((a, b) => (b.posted ?? 0) - (a.posted ?? 0))
     .slice(0, n);
 }
 
 /** The numbers a sort reads. Catalogue works sort by the story they are read as. */
-function sortKey(story: Story | undefined, by: SortBy): number {
-  if (!story) return -1;
+function sortKey(story: Story, by: SortBy): number {
   if (by === 'popular') return story.viewCount;
   if (by === 'latest') return postedAt(story) ?? 0;
   // The score the card shows, so the order matches the stars on screen;
   // the count breaks ties, so 4.8 from 300 readers leads 4.8 from 6.
   const r = storyRating(story);
-  // Famous authors' works come after every other story (scores end at 5e6).
-  return (r ? r.score * 1e6 + r.count : 0) + (byFamousAuthor(story) ? 0 : 1e7);
+  return r ? r.score * 1e6 + r.count : 0;
 }
 
 export interface ShelfAsk {
   shelf: Shelf;
-  authorId: string | null;
   genres: string[];
   query: string;
   sort: SortBy;
@@ -252,14 +222,11 @@ export async function shelfPage(ask: ShelfAsk): Promise<ShelfPage> {
   return answer;
 }
 
-function work(from: Loaded, { shelf, authorId, genres: picked, query, sort, page }: ShelfAsk): ShelfPage {
+function work(from: Loaded, { shelf, genres: picked, query, sort, page }: ShelfAsk): ShelfPage {
   const words = foldSearch(query).split(/\s+/).filter(Boolean);
   const matching: Entry[] = [
     ...(shelf === 'all' || shelf === 'library'
       ? from.own.filter((e) => e.kind === 'story' && words.every((w) => e.text.includes(w)))
-      : []),
-    ...(shelf === 'all' || shelf === 'famous'
-      ? from.famous.filter((e) => e.kind === 'famous' && (!authorId || e.work.authorId === authorId) && (!words.length || matchesCatalogSearch(e.work, query)))
       : []),
     ...(shelf === 'all' || shelf === 'chinese'
       ? from.chinese.filter((e) => e.kind === 'chinese' && (!words.length || matchesChineseSearch(e.work, query)))
@@ -273,10 +240,10 @@ function work(from: Loaded, { shelf, authorId, genres: picked, query, sort, page
 
   // The lead story, and only while nothing is filtered - under a filter the
   // grid is the answer to the question that was asked.
-  const leads = shelf === 'all' && sort === 'popular' && !authorId && !words.length && !picked.length && from.stories.length > 2;
-  const pinned = leads ? from.own.find((e) => e.story!.id === PINNED_FEATURE) : undefined;
+  const leads = shelf === 'all' && sort === 'popular' && !words.length && !picked.length && from.stories.length > 2;
+  const pinned = leads ? from.own.find((e) => e.story.id === PINNED_FEATURE) : undefined;
   const lead = leads
-    ? (pinned ?? [...from.own].sort((a, b) => b.story!.viewCount - a.story!.viewCount)[0])
+    ? (pinned ?? [...from.own].sort((a, b) => b.story.viewCount - a.story.viewCount)[0])
     : undefined;
 
   const entries = shown.filter((e) => e !== lead);
@@ -317,19 +284,15 @@ function work(from: Loaded, { shelf, authorId, genres: picked, query, sort, page
     [...(spellings.get(k) ?? new Map([[k, 1]])).entries()].sort((a, b) => b[1] - a[1])[0][0];
   for (const g of picked) if (!counts.has(g)) counts.set(g, 0);
 
-  const chosen = authorId ? FAMOUS_AUTHORS.find((a) => a.id === authorId) : undefined;
   return {
     ...answer,
-    featured: lead ? feature(lead.story!, lead === pinned) : null,
+    featured: lead ? feature(lead.story, lead === pinned) : null,
     counts: {
-      all: from.own.length + from.famous.length + from.chinese.length,
+      all: from.own.length + from.chinese.length,
       library: from.own.length,
       chinese: from.chinese.length,
-      famous: from.famous.length,
       podcast: from.podcast.length,
     },
-    authors: shelf === 'all' || shelf === 'famous' ? from.authors : [],
-    author: chosen ? { id: chosen.id, name: chosen.name, note: chosen.note } : null,
     genres: [...counts.entries()]
       .map(([k, n]) => [k, n, labelOf(k)] as [string, number, string])
       .sort((a, b) => b[1] - a[1] || a[2].localeCompare(b[2], 'vi')),

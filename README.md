@@ -149,7 +149,7 @@ apps/api        NestJS — REST API, story graph, AI gateway, TTS
   prisma/       schema, migrations, sample stories + generated covers
   src/llm/      driver port, prompt construction, daily quota
   src/tts/      narration, PCM→WAV, per-chapter caching
-  src/stories/  the branch model and the chapter paywall
+  src/stories/  the branch model
 apps/web        Next.js — library, reader, editor
 packages/shared types crossing the API/web boundary
 infra/          docker-compose
@@ -160,13 +160,11 @@ infra/          docker-compose
 ## Status
 
 Working end to end: writing, AI assistance with a daily cap, forking, the
-library and reader, chapter narration in four voices, and paid chapters with a
-writer earnings ledger.
+library and reader, and chapter narration in four voices.
 
-Not built yet: real authentication (there is a seam where it goes —
-`CurrentUserService` returns a fixed dev user), payment processing, and the
-video pipeline. Two dev-only endpoints grant credits without payment and are
-marked in the code as such.
+Everything is free: there are no paid chapters, credits or subscriptions.
+
+Not built yet: the video pipeline.
 
 The sample stories under `@admin` are original, written for this project.
 

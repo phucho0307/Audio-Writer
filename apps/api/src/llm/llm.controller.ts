@@ -6,13 +6,11 @@ import {
   ParseUUIDPipe,
   Post,
   Res,
-  UseGuards,
 } from '@nestjs/common';
 import type { Response } from 'express';
 import { IsBoolean, IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 import type { Paragraphs, Pov } from '@aw/shared';
 import { LlmService } from './llm.service';
-import { DevOnlyGuard } from '../auth/dev-only.guard';
 import { Throttle } from '@nestjs/throttler';
 import { COSTLY_TIER } from '../throttler/tiers';
 
@@ -54,14 +52,6 @@ class SuggestDto {
   fresh?: boolean;
 }
 
-class GrantDto {
-  @IsOptional()
-  @IsInt()
-  @Min(1)
-  @Max(1000)
-  amount?: number;
-}
-
 /**
  * Generation costs money and sits behind a 20-a-day free tier. The daily AI
  * quota already meters how much a person may generate; this limits how fast,
@@ -80,16 +70,6 @@ export class LlmController {
   @Get('quota')
   quota() {
     return this.llm.quotaStatus();
-  }
-
-  /**
-   * Stands in for the payment webhook so the paid path can be exercised before
-   * checkout exists. Must not survive into production.
-   */
-  @Post('quota/grant')
-  @UseGuards(DevOnlyGuard)
-  grant(@Body() dto: GrantDto) {
-    return this.llm.grantCredits(dto.amount ?? 10);
   }
 
   @Post('stories/:id/seed')

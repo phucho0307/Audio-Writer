@@ -91,7 +91,7 @@ export type ChapterComment = {
   createdAt: string;
   /** 1-based: the chapter it was written under. Every chapter shows the story's comments. */
   chapter?: number;
-  author: { handle: string; displayName: string; avatarUrl: string | null; premium?: boolean };
+  author: { handle: string; displayName: string; avatarUrl: string | null };
   mine: boolean;
   canDelete: boolean;
 };
@@ -129,8 +129,6 @@ export type Story = {
   /** Reader ratings: the average is shown only once there are enough. */
   ratingCount?: number;
   ratingSum?: number;
-  freeChapters: number;
-  unlockPrice: number;
   visibility: 'PUBLIC' | 'UNLISTED' | 'PRIVATE';
   allowForks: boolean;
   mainBranchId: string | null;
@@ -251,23 +249,6 @@ export type Room = {
   collaborators: Collaborator[];
 };
 
-export type Access = {
-  freeChapters: number;
-  unlockPrice: number;
-  unlocked: boolean;
-  isOwner: boolean;
-  lockedCount: number;
-  /** False while the site has paid chapters switched off (no checkout yet). */
-  paidChapters?: boolean;
-};
-
-export type Wallet = {
-  readCredits: number;
-  earned: number;
-  paidOut: number;
-  balance: number;
-};
-
 export type BranchRead = {
   branch: BranchSummary & {
     story: { id: string; title: string; genres: string[]; language: string };
@@ -275,7 +256,7 @@ export type BranchRead = {
   contributions: Contribution[];
   ownedCount: number;
   text: string;
-  access: Access;
+  access: { isOwner: boolean };
 };
 
 export type PlotOption = {
@@ -290,7 +271,6 @@ export type Quota = {
   dailyLimit: number;
   usedToday: number;
   freeRemaining: number;
-  creditsRemaining: number;
   totalRemaining: number;
   unlimited: boolean;
   resetsAt: string;
@@ -309,7 +289,6 @@ export type ChapterAudio = {
   url: string | null;
   durationMs: number | null;
   preview: string;
-  locked: boolean;
 };
 
 export type RenderStatus =
@@ -514,7 +493,6 @@ export type PublicProfile = {
   avatarUrl: string | null;
   bio: string | null;
   createdAt: string;
-  premium?: boolean;
   stories: {
     id: string;
     title: string;
@@ -571,28 +549,6 @@ export type HomeTotals = { stories: number; chapters: number; forks: number; wor
 export type HomeShelf = { covers: string[]; stories: HomeStory[]; totals: HomeTotals };
 export type HomeStory = Pick<Story, 'id' | 'title' | 'coverUrl' | 'contributionCount'> & { imported: boolean };
 
-export type PremiumStatus = {
-  /** False until the owner has configured a bank account to be paid into. */
-  enabled: boolean;
-  price: number;
-  days: number;
-  perks: { aiFree: number; aiPremium: number; searchFree: number; searchPremium: number };
-  premium: boolean;
-  premiumUntil: string | null;
-};
-
-export type PremiumOrder = {
-  code: string;
-  amount: number;
-  days: number;
-  status: 'PENDING' | 'PAID' | 'UNDERPAID';
-  paidAmount: number;
-  expiresAt: string;
-  qrUrl: string;
-  bank: { code: string; account: string; name: string };
-  premiumUntil: string | null;
-};
-
 interface VisitorGroups { guests: number; members: number; total: number }
 /** `back`: of those, people seen on a later day than their first. */
 export interface VisitorCount extends VisitorGroups { back: VisitorGroups }
@@ -619,22 +575,6 @@ export interface AdminFeedback {
   createdAt: string;
   doneAt: string | null;
   user: { handle: string; displayName: string; email: string } | null;
-}
-
-export interface AdminPayments {
-  active: number;
-  paidCount: number;
-  revenue: number;
-  orders: {
-    code: string;
-    status: 'PAID' | 'UNDERPAID' | 'PENDING';
-    amount: number;
-    paidAmount: number;
-    createdAt: string;
-    paidAt: string | null;
-    user: { handle: string; displayName: string; premiumUntil: string | null };
-  }[];
-  unmatched: { id: string; amount: number; content: string; receivedAt: string }[];
 }
 
 export const api = {
@@ -692,8 +632,6 @@ export const api = {
     body: {
       genres?: string[];
       title?: string;
-      freeChapters?: number;
-      unlockPrice?: number;
       visibility?: 'PUBLIC' | 'UNLISTED' | 'PRIVATE';
       status?: 'DRAFTING' | 'COMPLETE' | 'ARCHIVED';
       allowForks?: boolean;
@@ -864,22 +802,12 @@ export const api = {
   adminVisitors: () => call<AdminVisitors>('/admin/visitors'),
   adminFeedback: () => call<AdminFeedback[]>('/admin/feedback'),
   adminFeedbackDone: (id: string) => call<{ ok: true }>(`/admin/feedback/${id}/done`, { method: 'POST' }),
-  adminPayments: () => call<AdminPayments>('/admin/payments'),
-  adminActivatePremium: (code: string, transferId?: string) =>
-    call<{ ok: true }>(`/admin/premium/${encodeURIComponent(code)}/activate`, {
-      method: 'POST',
-      body: JSON.stringify(transferId ? { transferId } : {}),
-    }),
 
   /** Just what the front page draws: a few dozen stories instead of the whole shelf. */
   homeShelf: async (): Promise<HomeShelf> => {
     const home = await call<{ covers: string[]; stories: Story[]; totals: HomeTotals }>('/stories/home');
     return { ...home, stories: home.stories.map((s) => ({ ...s, imported: Boolean(s.textSource) })) };
   },
-
-  premium: () => call<PremiumStatus>('/premium'),
-  createPremiumOrder: () => call<PremiumOrder>('/premium/orders', { method: 'POST' }),
-  premiumOrder: (code: string) => call<PremiumOrder>(`/premium/orders/${encodeURIComponent(code)}`),
 
   updateProfile: (patch: { displayName?: string; handle?: string; bio?: string | null }) =>
     call<MyProfile>('/me/profile', { method: 'PATCH', body: JSON.stringify(patch) }),
@@ -1006,11 +934,6 @@ export const api = {
   recordView: (storyId: string) =>
     call<{ viewCount: number }>(`/stories/${storyId}/view`, { method: 'POST' }),
 
-  unlock: (storyId: string) =>
-    call<Access>(`/stories/${storyId}/unlock`, { method: 'POST' }),
-
-  wallet: () => call<Wallet>('/me/wallet'),
-
   voices: () =>
     call<{ available: boolean; voices: Voice[]; default: string }>(
       '/audio/voices',
@@ -1038,20 +961,6 @@ export const api = {
     call<NarrateResult>(`/audio/branches/${branchId}`, {
       method: 'POST',
       body: JSON.stringify({ voice }),
-    }),
-
-  /** Dev-only stand-in for checkout. */
-  buyReadCredits: (amount = 20) =>
-    call<Wallet>('/me/credits/grant', {
-      method: 'POST',
-      body: JSON.stringify({ amount }),
-    }),
-
-  /** Dev-only stand-in for checkout. */
-  grantCredits: (amount = 10) =>
-    call<Quota>('/ai/quota/grant', {
-      method: 'POST',
-      body: JSON.stringify({ amount }),
     }),
 };
 

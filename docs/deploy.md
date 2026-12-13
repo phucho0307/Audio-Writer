@@ -34,7 +34,7 @@ hết tín dụng hoặc hết 90 ngày thì máy dừng, trừ khi tự bấm n
 6. **`.env` trên máy chủ:** chép `.env.example` thành `.env` và điền **bộ khoá
    production**:
    - `DOMAIN=nhipbut.duckdns.org`, `MEDIA_BASE` = `R2_PUBLIC_BASE`
-   - `AUTH_DEV_USER=false`, `DEV_ENDPOINTS=false`, `PAID_CHAPTERS=false`
+   - `AUTH_DEV_USER=false`
    - `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `BYOK_ENCRYPTION_KEY` mới, mỗi cái
      tạo bằng `openssl rand -base64 48 | tr -d '/+=' | head -c 64`
    - `DATABASE_URL` (Supabase session pooler, `&connection_limit=5`), khoá R2, Gemini
@@ -70,16 +70,6 @@ hết tín dụng hoặc hết 90 ngày thì máy dừng, trừ khi tự bấm n
     `pg_restore --clean --if-exists --no-owner -d "<DATABASE_URL không có ?...>" db-....dump`
 11. **Đếm người dùng:** trang `/quan-tri` (chỉ tài khoản admin). Cloudflare Web
     Analytics: thêm site trong Cloudflare, chép token vào `CF_BEACON_TOKEN` rồi build lại.
-
-12. **Premium (khi muốn mở bán):**
-    - Đăng ký my.sepay.vn, nối tài khoản ngân hàng nhận tiền.
-    - *Webhooks → Thêm*: URL `https://nhipbut.duckdns.org/api/payments/sepay`, loại giao dịch
-      *Tiền vào*, xác thực **HMAC-SHA256**. Chép Secret key vào `SEPAY_WEBHOOK_SECRET`.
-    - Điền `BANK_CODE`, `BANK_ACCOUNT_NO`, `BANK_ACCOUNT_NAME`, rồi
-      `docker compose ... up -d api` (không cần build lại).
-    - Thử: lên Premium bằng tài khoản của mình, chuyển 15.000đ. Trang tự chuyển sang
-      "Đã nhận tiền"; `/quan-tri` hiện đơn. Nút *Gửi thử* của SePay sẽ ra "không khớp đơn"
-      vì không có mã đơn, đó là đúng.
 
 ### Hết 90 ngày
 

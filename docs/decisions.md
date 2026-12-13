@@ -496,6 +496,8 @@ lại** (đăng nhập ít nhất 2 ngày khác nhau trong 30 ngày).
 
 ## 11e. Premium trả bằng chuyển khoản, xác nhận qua SePay (19/11/2026)
 
+> Đã gỡ ngày 13/12/2026, xem 11bb.
+
 **Quyết định:** Premium **15.000đ / 30 ngày**: nhiều lượt AI hơn (3 → 30/ngày), tìm truyện
 bằng AI 20 → 200 lần/ngày, giọng đọc được ưu tiên trong hàng đợi, huy hiệu cạnh tên. Đọc và
 nghe vẫn miễn phí cho mọi người. Trả bằng **VietQR chuyển khoản**, **SePay** báo về khi tiền vào.
@@ -778,6 +780,29 @@ Gói thử hết khoảng giữa tháng 2/2027. Điều kiện: đặt ở **Sin
 - **Truyện mới đăng:** bảng 6 truyện mới nhất do người dùng viết, ngay dưới "Tâm sự hôm nay" ở trang chủ. Lấy từ cùng bản kệ mà Khám phá đang giữ, nên không thêm truy vấn nào.
 - **Luật 100 chữ** (lúc đầu 300, hạ xuống cùng ngày): server đếm chữ của mọi chương người đọc sẽ thấy; 100 trở xuống thì từ chối và báo đang có bao nhiêu chữ. Chỉ xét lúc chuyển sang công khai. Truyện đã công khai từ trước không tự bị ẩn, nhưng ngắn quá thì không vào bảng ở trang chủ.
 - **Không làm đánh giá giả:** từng có ý tự chấm 4–5 sao cho truyện mới. Bỏ, vì người viết là người thật và sẽ tưởng có người đọc thật khen mình. Thay bằng chỗ đứng ở trang chủ để có người đọc thật.
+
+## 11bb. Gỡ truyện tác giả nổi tiếng, gỡ Premium và credit (13/12/2026)
+
+**Quyết định:** web không còn truyện của tác giả nổi tiếng, và không còn gì phải trả tiền.
+
+**Truyện tác giả nổi tiếng** (555 truyện của Nguyễn Ngọc Tư, Nguyễn Nhật Ánh, Nguyễn Huy Thiệp,
+Thạch Lam, cùng 31 video nhúng):
+- **Ẩn, không xoá.** Một migration chuyển chúng sang riêng tư lúc deploy. Chữ, giọng đọc và tiến
+  độ đọc còn nguyên. Xoá thì không lấy lại được, nên để thành một quyết định riêng.
+- Ẩn ở database chứ không chỉ bỏ cái kệ: nếu chỉ bỏ kệ, link cũ, tìm bằng AI và "truyện liên
+  quan" vẫn đưa người đọc tới đó.
+- Kệ công khai được cache trong Redis, và migration không báo cho cache biết. Đổi tên khoá cache
+  (v1 → v2) để bản cũ không được phục vụ thêm lần nào sau khi deploy. Cache của tìm bằng AI và
+  "truyện liên quan" cũng vậy.
+- Link cũ (`/tac-pham/…`, `?ke=tac-gia`) về trang Khám phá thay vì báo lỗi.
+
+**Premium và credit:**
+- Đếm trước khi gỡ: 0 đơn hàng, 0 giao dịch, 0 người có Premium, 0 truyện đặt giá. Không ai mất gì.
+- Gỡ: mua Premium, webhook SePay, huy hiệu, chương trả phí, ví credit, endpoint phát credit cho
+  dev, và ưu tiên hàng đợi cho Premium. Ai cũng có 3 lượt AI và 20 lần tìm bằng AI mỗi ngày.
+- **Bảng và cột trong database còn lại, chưa xoá.** Lúc deploy, migration chạy khi API cũ vẫn đang
+  phục vụ; xoá cột ngay thì API cũ lỗi cho tới khi bản mới lên. Cách đúng là hai lần deploy: lần
+  này code thôi dùng, lần sau mới xoá cột.
 
 ## 12. Làm việc với hai AI agent trong cùng một repo
 

@@ -15,7 +15,6 @@ import { EmailFlowsService } from './email-flows.service';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { CurrentUserService } from './current-user.service';
-import { DevOnlyGuard } from './dev-only.guard';
 import { GoogleStrategy } from './google.strategy';
 import { OAuthFailureFilter } from './oauth-failure.filter';
 import { RequestContextMiddleware } from './request-context.middleware';
@@ -65,10 +64,9 @@ const GOOGLE_STRATEGY = {
     AuthService,
     OAuthFailureFilter,
     SessionCleanupService,
-    DevOnlyGuard,
     GOOGLE_STRATEGY,
   ],
-  exports: [CurrentUserService, TokenService, DevOnlyGuard],
+  exports: [CurrentUserService, TokenService],
 })
 export class AuthModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {

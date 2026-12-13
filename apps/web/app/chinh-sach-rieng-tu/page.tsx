@@ -49,11 +49,6 @@ export default function PrivacyPage() {
           nhất, chỉ dùng để đăng nhập.
         </li>
         <li>
-          <strong>Premium:</strong> khi bạn chuyển khoản, chúng tôi lưu mã đơn, số tiền, nội dung chuyển khoản
-          và mã giao dịch ngân hàng để đối soát. Chúng tôi không bao giờ thấy hay lưu số thẻ, số tài khoản
-          hay mật khẩu ngân hàng của bạn.
-        </li>
-        <li>
           <strong>Trên trình duyệt của bạn</strong> (không gửi về máy chủ): giao diện sáng/tối, cài đặt đọc,
           nhạc nền, hẹn giờ tắt, và bản nháp bạn đang viết dở.
         </li>
@@ -78,7 +73,6 @@ export default function PrivacyPage() {
           <strong>Giọng đọc Microsoft Edge</strong>: khi chọn giọng Edge, văn bản của chương được gửi tới dịch
           vụ đọc của Microsoft. Giọng Trúc Ly chạy ngay trên máy chủ của chúng tôi.
         </li>
-        <li><strong>SePay</strong>: báo cho chúng tôi khi có tiền chuyển vào, để kích hoạt Premium.</li>
       </ul>
 
       <h2>Ai thấy được gì</h2>

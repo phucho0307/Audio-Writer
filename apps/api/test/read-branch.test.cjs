@@ -1,4 +1,4 @@
-// One chapter at a time: the text sent, and that the paywall, private stories
+// One chapter at a time: the text sent, and that private stories
 // and drafts are judged the same whatever is asked for.
 //
 //   npx tsx --test test/read-branch.test.cjs
@@ -6,7 +6,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { StoriesService } = require('../src/stories/stories.service');
 
-function world({ visibility = 'PUBLIC', isDraft = false, maxDepth = Infinity, forked = false } = {}) {
+function world({ visibility = 'PUBLIC', isDraft = false, forked = false } = {}) {
   const story = { id: 's', ownerId: 'author', visibility };
   const rows = [0, 1, 2, 3].map((depth) => ({
     id: `c${depth}`, branchId: forked && depth < 2 ? 'root' : 'b', depth,
@@ -38,8 +38,7 @@ function world({ visibility = 'PUBLIC', isDraft = false, maxDepth = Infinity, fo
     },
   };
   let me = null;
-  const paywall = { access: async () => ({ unlocked: maxDepth === Infinity }), readableDepth: async () => maxDepth };
-  const svc = new StoriesService(prisma, { optional: async () => me }, paywall, { emit() {} }, {});
+  const svc = new StoriesService(prisma, { optional: async () => me }, { emit() {} }, {});
   return { svc, asked, as: (id) => (me = id ? { id, role: 'USER' } : null) };
 }
 
@@ -64,13 +63,11 @@ test('none: no chapter text at all', async () => {
   assert.doesNotMatch(JSON.stringify(await world().svc.readBranch('b', null)), /secret/);
 });
 
-test('a locked chapter is not sent, nor even read, when asked for by number', async () => {
-  const w = world({ maxDepth: 1 });
-  const r = await w.svc.readBranch('b', 3);
-  assert.deepEqual(r.contributions.map((c) => c.depth), [0, 1]);
-  assert.equal(r.access.lockedCount, 2);
-  assert.doesNotMatch(JSON.stringify(r), /secret/);
-  assert.ok(!w.asked.includes('c3'));
+test('nothing is locked, and the owner is told apart from everyone else', async () => {
+  const w = world();
+  assert.deepEqual((await w.svc.readBranch('b')).access, { isOwner: false, unlocked: true, lockedCount: 0 });
+  w.as('author');
+  assert.equal((await w.svc.readBranch('b')).access.isOwner, true);
 });
 
 test('private stories and drafts stay closed', async () => {

@@ -1,4 +1,3 @@
-import { isPremium } from '../premium/premium';
 import {
   BadRequestException,
   ConflictException,
@@ -21,7 +20,7 @@ const PAGE = 20;
 const PER_MINUTE = 5;
 const PER_DAY = 100;
 const COMMENT_INCLUDE = {
-  user: { select: { handle: true, displayName: true, avatarUrl: true, premiumUntil: true } },
+  user: { select: { handle: true, displayName: true, avatarUrl: true } },
   contribution: { select: { depth: true } },
 } as const;
 
@@ -212,7 +211,7 @@ export class CommentsService {
       body: string;
       createdAt: Date;
       userId: string;
-      user: { handle: string; displayName: string; avatarUrl: string | null; premiumUntil: Date | null };
+      user: { handle: string; displayName: string; avatarUrl: string | null };
       contribution: { depth: number };
     },
     viewerId: string | null,
@@ -229,7 +228,6 @@ export class CommentsService {
         handle: c.user.handle,
         displayName: c.user.displayName,
         avatarUrl: c.user.avatarUrl,
-        premium: isPremium(c.user),
       },
       mine,
       canDelete: mine || moderator,

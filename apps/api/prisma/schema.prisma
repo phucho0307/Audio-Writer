@@ -569,6 +569,11 @@ model RenderJob {
 
 // ---------------------------------------------------------------------------
 // Money
+//
+// Unused since 13/12/2026, when premium, credits and paid chapters were
+// removed: these tables, the Premium ones below, User.premiumUntil and
+// Story.unlockPrice/freeChapters. All empty. Left for one release so the API
+// still running during that deploy does not fail; drop them in a later one.
 // ---------------------------------------------------------------------------
 
 enum EntitlementKind {

@@ -602,8 +602,8 @@ body {
 
 /*
  * Grid cards fading in. CSS rather than a scroll-triggered GSAP tween: the
- * grid fills in several passes (stories, then the Chinese and famous
- * shelves), and a tween rebuilt mid-way left cards stuck at opacity 0. An
+ * grid fills in several passes (stories, then the Chinese
+ * shelf), and a tween rebuilt mid-way left cards stuck at opacity 0. An
  * animation with `both` always ends visible, whatever arrives when. The
  * delay staggers one screenful; cards further down simply start together.
  */

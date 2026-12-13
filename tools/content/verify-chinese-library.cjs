@@ -55,9 +55,8 @@ async function main() {
   }
   assert.equal(chapterCount, manifest.counts.chapters);
   assert.equal(wordCount, manifest.counts.words);
-  const oldNative = json('apps/web/lib/native-catalog.json').works;
   const oldCommunity = Object.keys(json('apps/web/lib/story-authors.json'));
-  const protectedIds = [...oldNative.map((work) => work.nativeStoryId), ...oldCommunity];
+  const protectedIds = oldCommunity;
   assert.equal(await prisma.story.count({ where: { id: { in: protectedIds } } }), protectedIds.length);
 
   // Render the actual cards and bylines. Prefer .ts over same-named .json,
@@ -86,9 +85,6 @@ async function main() {
   const Card = require(join(root, 'apps/web/app/kham-pha/ChineseWorkCard.tsx')).default;
   const Byline = require(join(root, 'apps/web/app/AuthorByline.tsx')).default;
   const { matchesChineseSearch } = require(join(root, 'apps/web/lib/chinese-catalog.ts'));
-  const { FAMOUS_WORKS } = require(join(root, 'apps/web/lib/famous-catalog.ts'));
-  assert.equal(FAMOUS_WORKS.filter((work) => work.videoId).length, 31);
-  assert(!FAMOUS_WORKS.some((work) => catalog.works.some((cn) => cn.nativeStoryId === work.nativeStoryId)));
   for (const work of catalog.works) {
     const card = renderToStaticMarkup(React.createElement(Card, { work }));
     assert(card.includes(`href="/doc/${work.nativeStoryId}"`));

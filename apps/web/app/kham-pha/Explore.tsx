@@ -57,7 +57,7 @@ export default function Explore({
 }: {
   /** The first page, when the server had it in time. */
   first: ShelfPage | null;
-  initial: { shelf: Shelf; authorId: string | null; mode: SearchMode };
+  initial: { shelf: Shelf; mode: SearchMode };
 }) {
   /** The filters' first page: its cards' totals, genres and lead story. */
   const [head, setHead] = useState<ShelfPage | null>(first);
@@ -69,7 +69,6 @@ export default function Explore({
   /** Lower-cased genre keys; a work must carry every one of them. */
   const [picked, setPicked] = useState<string[]>([]);
   const [shelf, setShelf] = useState<Shelf>(initial.shelf);
-  const [authorId, setAuthorId] = useState<string | null>(initial.authorId);
   const [query, setQuery] = useState('');
   const [typed, setTyped] = useState('');
   /** The server's first page, until it has been used. */
@@ -86,13 +85,10 @@ export default function Explore({
   // and plain /kham-pha starts over from everything.
   const search = useSearchParams();
   const urlKe = search.get('ke');
-  const urlAuthor = search.get('tacgia');
   useEffect(() => {
-    const want = shelfFromParams(urlKe, urlAuthor);
-    const wantAuthor = want === 'famous' ? urlAuthor : null;
-    if (want === shelf && wantAuthor === authorId) return;
+    const want = shelfFromParams(urlKe);
+    if (want === shelf) return;
     setShelf(want);
-    setAuthorId(wantAuthor);
     setPicked([]);
     setSortBy('popular');
     if (want === 'all') {
@@ -101,7 +97,7 @@ export default function Explore({
     }
     // Only the address moving should run this, never the state catching up.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [urlKe, urlAuthor]);
+  }, [urlKe]);
 
   useEffect(() => {
     const t = setTimeout(() => setQuery(typed), typed ? TYPING_MS : 0);
@@ -111,12 +107,11 @@ export default function Explore({
   const params = useCallback(
     (n: number) => {
       const p = new URLSearchParams({ ke: shelf, sap: sortBy, trang: String(n) });
-      if (authorId) p.set('tacgia', authorId);
       if (query.trim()) p.set('tim', query.trim());
       for (const g of picked) p.append('loai', g);
       return p;
     },
-    [shelf, sortBy, authorId, query, picked],
+    [shelf, sortBy, query, picked],
   );
 
   useEffect(() => {
@@ -136,11 +131,6 @@ export default function Explore({
         setItems(first.items);
         setMore(first.more);
         setLoading(false);
-        // An old link to an author who is no longer here.
-        if (authorId && !first.author) {
-          setAuthorId(null);
-          setShelf('all');
-        }
       })
       .catch((e: Error) => {
         if (ask.signal.aborted) return;
@@ -148,7 +138,7 @@ export default function Explore({
         setLoading(false);
       });
     return () => ask.abort();
-  }, [params, authorId]);
+  }, [params]);
 
   const loadMore = useCallback(() => {
     const ask = asking.current;
@@ -188,7 +178,6 @@ export default function Explore({
   // to see first, whatever order they last chose somewhere else.
   function chooseShelf(next: Shelf) {
     setShelf(next);
-    setAuthorId(null);
     setPicked([]);
     setSortBy('popular');
     const url = new URL(window.location.href);
@@ -199,24 +188,12 @@ export default function Explore({
     window.history.replaceState(null, '', url);
   }
 
-  function chooseAuthor(id: string | null) {
-    setAuthorId(id);
-    setShelf('famous');
-    setPicked([]);
-    const url = new URL(window.location.href);
-    url.searchParams.set('ke', shelfParam('famous')!);
-    if (id) url.searchParams.set('tacgia', id);
-    else url.searchParams.delete('tacgia');
-    window.history.replaceState(null, '', url);
-  }
-
   const labels = head?.genreLabels ?? {};
   const labelOf = (key: string) => labels[key] ?? key;
   const genres = head?.genres ?? [];
   const toggleGenre = (g: string) =>
     setPicked((cur) => (cur.includes(g) ? cur.filter((x) => x !== g) : [...cur, g]));
 
-  const selectedAuthor = authorId ? head?.author ?? null : null;
   const featured = !loading || head?.featured ? head?.featured ?? null : null;
   const totalShown = head?.total ?? 0;
 
@@ -231,11 +208,11 @@ export default function Explore({
       {!featured && head && (
         <Reveal as="header" className="flex max-w-[48ch] flex-col gap-3">
           <SpiritText
-            text={shelf === 'chinese' ? CHINESE_SHELF_NAME : shelf === 'podcast' ? 'Tâm sự.' : shelf === 'famous' ? 'Truyện của những tác giả bạn yêu thích.' : 'Tìm câu chuyện tiếp theo của bạn.'}
+            text={shelf === 'chinese' ? CHINESE_SHELF_NAME : shelf === 'podcast' ? 'Tâm sự.' : 'Tìm câu chuyện tiếp theo của bạn.'}
             className="display text-[2.4rem] leading-[1.05] sm:text-[2.9rem]"
           />
           <p className="text-[15px] leading-relaxed text-[var(--color-muted)]">
-            {shelf === 'chinese' ? 'Trà xanh, hào môn, báo thù và những lần làm lại cuộc đời. Đọc và nghe trọn bộ ngay tại đây, không quảng cáo.' : shelf === 'podcast' ? 'Những câu chuyện thật, kể chậm, để nghe lúc khuya hay trên đường về.' : <>Khám phá truyện trên {BRAND}, cùng tác phẩm và bản kể từ những tác giả bạn yêu thích.</>}
+            {shelf === 'chinese' ? 'Trà xanh, hào môn, báo thù và những lần làm lại cuộc đời. Đọc và nghe trọn bộ ngay tại đây, không quảng cáo.' : shelf === 'podcast' ? 'Những câu chuyện thật, kể chậm, để nghe lúc khuya hay trên đường về.' : `Đọc và nghe truyện trên ${BRAND}, chọn theo kệ hoặc thể loại bạn thích.`}
           </p>
         </Reveal>
       )}
@@ -247,7 +224,7 @@ export default function Explore({
       <section className="flex flex-col gap-6">
         <div className="flex flex-wrap items-baseline justify-between gap-4">
           <h2 className="label">
-            {mode === 'ai' ? 'Tìm truyện' : selectedAuthor ? selectedAuthor.name : picked.length ? `Thể loại · ${picked.map(labelOf).join(' + ')}` : shelf === 'chinese' ? 'Truyện Trung' : shelf === 'podcast' ? 'Tâm sự' : shelf === 'famous' ? 'Tác giả nổi tiếng' : shelf === 'library' ? `Truyện trên ${BRAND}` : 'Tất cả truyện'}
+            {mode === 'ai' ? 'Tìm truyện' : picked.length ? `Thể loại · ${picked.map(labelOf).join(' + ')}` : shelf === 'chinese' ? 'Truyện Trung' : shelf === 'podcast' ? 'Tâm sự' : shelf === 'library' ? `Truyện trên ${BRAND}` : 'Tất cả truyện'}
           </h2>
           {mode === 'plain' && head && (
             <span className="text-[12.5px] text-[var(--color-faint)]">
@@ -282,12 +259,11 @@ export default function Explore({
         <div
           role="group"
           aria-label="Kệ truyện"
-          className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {([{ id: 'all', label: 'Tất cả' },
             { id: 'library', label: `Truyện trên ${BRAND}` },
             { id: 'chinese', label: 'Truyện Trung' },
-            { id: 'famous', label: 'Tác giả nổi tiếng' },
             { id: 'podcast', label: 'Tâm sự' }] as const)
             // Hidden until there is something on it.
             .filter((option) => option.id !== 'podcast' || (head?.counts?.podcast ?? 0) > 0 || shelf === 'podcast')
@@ -329,8 +305,6 @@ export default function Explore({
             ))}
           </div>
         </div>
-
-        {selectedAuthor && <p className="max-w-[70ch] border-l-2 border-[var(--color-accent)] pl-4 text-[14px] leading-relaxed text-[var(--color-muted)]">{selectedAuthor.note}</p>}
 
         {/* Scrollable on a phone rather than wrapped to four lines, which
             pushed the covers below the fold before anyone had chosen
@@ -395,7 +369,7 @@ export default function Explore({
             Chưa có kết quả phù hợp. Thử tên truyện, tác giả hoặc thể loại khác.
           </p>
         )}
-        {(typed || picked.length > 0 || authorId) && <button type="button" onClick={() => { setTyped(''); setQuery(''); setPicked([]); chooseShelf('all'); }} className="btn btn-quiet self-start">Xóa bộ lọc ×</button>}
+        {(typed || picked.length > 0) && <button type="button" onClick={() => { setTyped(''); setQuery(''); setPicked([]); chooseShelf('all'); }} className="btn btn-quiet self-start">Xóa bộ lọc ×</button>}
         </>)}
       </section>
     </main>
@@ -568,7 +542,6 @@ function ItemCard({ item }: { item: ShelfItem }) {
       author={item.author.handle ? <Handle handle={item.author.handle} nested title="Tác giả" /> : item.author.name}
       rating={item.rating}
       posted={item.posted}
-      frame={item.frame}
     />
   );
 }

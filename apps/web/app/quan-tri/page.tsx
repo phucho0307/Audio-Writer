@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { api, type AdminFeedback, type AdminOnline, type AdminPayments, type AdminStats, type AdminVisitors, type AdminWriting, type OnlineUser } from '@/lib/api';
+import { api, type AdminFeedback, type AdminOnline, type AdminStats, type AdminVisitors, type AdminWriting, type OnlineUser } from '@/lib/api';
 import { useAuth } from '@/lib/useAuth';
 
 /**
@@ -101,7 +101,6 @@ export default function AdminPage() {
 
       <FeedbackList />
 
-      <Payments />
     </div>
   );
 }
@@ -411,106 +410,6 @@ function FeedbackList() {
           ))}
         </ul>
       )}
-    </section>
-  );
-}
-
-const vnd = (n: number) => `${n.toLocaleString('vi-VN')}đ`;
-
-/**
- * Premium sales, and the transfers that need a hand: short payments, and
- * money that arrived without a recognisable order code. Activating attaches
- * the transfer (if one is picked) and grants the order's days once.
- */
-function Payments() {
-  const [data, setData] = useState<AdminPayments | null>(null);
-  const [code, setCode] = useState('');
-  const [transferId, setTransferId] = useState('');
-  const [msg, setMsg] = useState<string | null>(null);
-
-  const load = () => api.adminPayments().then(setData, () => setMsg('Không tải được giao dịch.'));
-  useEffect(() => {
-    void load();
-  }, []);
-
-  async function activate() {
-    setMsg(null);
-    try {
-      await api.adminActivatePremium(code.trim().toUpperCase(), transferId || undefined);
-      setMsg(`Đã kích hoạt ${code.trim().toUpperCase()}.`);
-      setCode('');
-      setTransferId('');
-      await load();
-    } catch (e) {
-      setMsg((e as Error).message || 'Không kích hoạt được.');
-    }
-  }
-
-  if (!data) return msg ? <p className="text-[13px] text-[var(--color-son)]">{msg}</p> : null;
-
-  return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-[14px] font-medium">Premium</h2>
-      <div className="grid grid-cols-3 gap-3">
-        <Stat label="Đang Premium" value={data.active} />
-        <Stat label="Đơn đã trả" value={data.paidCount} />
-        <div className="card flex flex-col gap-1 p-4">
-          <span className="text-[12px] text-[var(--color-muted)]">Doanh thu</span>
-          <span className="display text-2xl tabular-nums">{vnd(data.revenue)}</span>
-        </div>
-      </div>
-
-      {data.orders.length > 0 && (
-        <ul className="card divide-y divide-[var(--color-line)]">
-          {data.orders.map((o) => (
-            <li key={o.code} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2.5 text-[13px]">
-              <span className="min-w-0 truncate">
-                <span className="font-mono">{o.code}</span> · {o.user.displayName}{' '}
-                <span className="text-[var(--color-muted)]">@{o.user.handle}</span>
-              </span>
-              <span className={`tabular-nums ${o.status === 'UNDERPAID' ? 'text-[var(--color-son)]' : 'text-[var(--color-muted)]'}`}>
-                {o.status === 'UNDERPAID' ? `thiếu: ${vnd(o.paidAmount)} / ${vnd(o.amount)}` : vnd(o.paidAmount)}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <h3 className="text-[13px] font-medium">Tiền vào không khớp đơn nào</h3>
-      {data.unmatched.length === 0 ? (
-        <p className="text-[13px] text-[var(--color-muted)]">Không có.</p>
-      ) : (
-        <ul className="card divide-y divide-[var(--color-line)]">
-          {data.unmatched.map((t) => (
-            <li key={t.id} className="flex flex-col gap-0.5 px-4 py-2.5 text-[13px]">
-              <label className="flex items-center gap-2">
-                <input type="radio" name="transfer" checked={transferId === t.id} onChange={() => setTransferId(t.id)} />
-                <span className="tabular-nums font-medium">{vnd(t.amount)}</span>
-                <time className="text-[var(--color-muted)]" dateTime={t.receivedAt}>
-                  {new Date(t.receivedAt).toLocaleString('vi-VN')}
-                </time>
-              </label>
-              <span className="break-all pl-6 text-[12px] text-[var(--color-muted)]">{t.content || '(không có nội dung)'}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <div className="card flex flex-wrap items-end gap-3 p-4">
-        <label className="flex flex-col gap-1 text-[12px] text-[var(--color-muted)]">
-          Mã đơn của người dùng
-          <input
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            placeholder="NBK7Q2XM"
-            className="rounded-md border border-[var(--color-line)] bg-[var(--color-ground)] px-2 py-1.5 font-mono text-[13px] text-[var(--color-ink)]"
-          />
-        </label>
-        <button onClick={activate} disabled={!code.trim()} className="btn btn-primary btn-sm disabled:opacity-40">
-          Kích hoạt{transferId ? ' với giao dịch đã chọn' : ''}
-        </button>
-        {msg && <span className="text-[12.5px] text-[var(--color-muted)]">{msg}</span>}
-      </div>
     </section>
   );
 }

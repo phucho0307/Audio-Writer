@@ -17,7 +17,6 @@ export default function Contents({
   branchId,
   editable,
   editingId,
-  lockedCount,
   onPick,
   rail = false,
 }: {
@@ -26,7 +25,6 @@ export default function Contents({
   branchId: string | null;
   editable: boolean;
   editingId: string | null;
-  lockedCount: number;
   onPick: (id: string) => void;
   rail?: boolean;
 }) {
@@ -87,15 +85,6 @@ export default function Contents({
             </li>
           );
         })}
-
-        {lockedCount > 0 && (
-          <li className="flex items-baseline gap-2 border-b border-[var(--color-line)] py-2 opacity-50">
-            <span className="w-5 flex-none font-mono text-[12px]">🔒</span>
-            <span className="flex-1 text-[13px] text-[var(--color-muted)]">
-              Còn {lockedCount} chương chưa mở khoá
-            </span>
-          </li>
-        )}
       </ol>
 
       {editable && rail && (

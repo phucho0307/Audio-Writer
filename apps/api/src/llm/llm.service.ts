@@ -91,7 +91,7 @@ export class LlmService {
     this.requireGenres(story.genres, 'nhờ AI viết mở đầu');
 
     // Spend the turn before a single token streams. Once the response body has
-    // started the status code is already sent and a paywall is unshowable.
+    // started the status code is already sent and a refusal cannot be shown.
     const { spent } = await this.quota.consume(await this.currentUser.current());
 
     const req: SeedRequest = {
@@ -156,8 +156,7 @@ export class LlmService {
    * read by many people, and asking the model the same question for each of
    * them would be most of the AI bill. The key is a hash of exactly what the
    * model would be sent, so a reader only ever gets suggestions made from
-   * text they can read themselves - a paywalled chapter changes the text and
-   * therefore the key. A cached answer costs nothing, so it does not use up
+   * text they can read themselves. A cached answer costs nothing, so it does not use up
    * the reader's daily quota. `fresh` asks the model again (and does count),
    * and the new answer replaces the shared one.
    */
@@ -300,12 +299,5 @@ export class LlmService {
 
   async quotaStatus(): Promise<QuotaStatus> {
     return this.quota.status(await this.currentUser.current());
-  }
-
-  /** Temporary stand-in for the payment webhook, so the paid path is testable. */
-  async grantCredits(amount: number): Promise<QuotaStatus> {
-    const user = await this.currentUser.current();
-    await this.quota.grant(user.id, amount);
-    return this.quota.status(user);
   }
 }

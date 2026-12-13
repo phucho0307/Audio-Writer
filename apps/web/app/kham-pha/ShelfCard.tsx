@@ -12,15 +12,12 @@ const STAR = 'M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9
 /**
  * One card for every shelf.
  *
- * Stories written here, Chinese novels and famous authors' works used to be
- * three different cards - one said "8 chương", one "Đọc & nghe", one "12
- * phần đọc · Mê Truyện" - so a row of covers read as three products. They
- * are one thing to a reader: a story, its length, who wrote it, how it is
+ * Stories written here and Chinese novels used to be different cards, so a
+ * row of covers read as several products. They are one thing to a reader: a story, its length, who wrote it, how it is
  * rated. Same slots, same order, everywhere.
  */
 export default function ShelfCard({
   href,
-  external = false,
   title,
   coverUrl,
   coverLabel,
@@ -32,17 +29,13 @@ export default function ShelfCard({
   author,
   rating,
   posted = null,
-  frame = false,
 }: {
   href: string;
-  /** Opens another site (an official YouTube upload). */
-  external?: boolean;
   title: string;
   coverUrl: string | null;
   /** Shown on the cover when the image is missing: who or what it is. */
   coverLabel: string;
-  /** Null for something that is not in chapters (a single video). */
-  chapters: number | null;
+  chapters: number;
   /** Listening time, shown instead of the chapter count. */
   minutes?: number;
   /** Extra mark on the cover, e.g. how many branches. */
@@ -53,33 +46,16 @@ export default function ShelfCard({
   rating: Rating | null;
   /** When it was posted, in ms. */
   posted?: number | null;
-  /** A non-portrait image (a video still), letterboxed over a blurred copy. */
-  frame?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
   return (
     <Link
       href={href}
-      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       className="group flex flex-col gap-3"
     >
       <div className="cover aspect-[3/4]">
         {coverUrl && !failed ? (
-          <>
-            {frame && (
-              <div
-                aria-hidden
-                className="absolute inset-0 scale-125 bg-cover bg-center opacity-35 blur-xl"
-                style={{ backgroundImage: `url(${thumbUrl(coverUrl)})` }}
-              />
-            )}
-            <CoverThumb
-              src={coverUrl}
-              alt=""
-              onFail={() => setFailed(true)}
-              className={frame ? 'relative !object-contain' : ''}
-            />
-          </>
+          <CoverThumb src={coverUrl} alt="" onFail={() => setFailed(true)} />
         ) : (
           <div className="absolute inset-0 flex flex-col justify-center gap-4 bg-[var(--color-accent-soft)] px-5">
             <span className="label text-[var(--color-accent)]">{coverLabel}</span>
@@ -87,7 +63,7 @@ export default function ShelfCard({
           </div>
         )}
         <span className="scrim label flex items-center gap-2 text-white/85">
-          {minutes ? `${minutes} phút nghe` : chapters !== null ? `${chapters} chương` : 'Video · YouTube'}
+          {minutes ? `${minutes} phút nghe` : `${chapters} chương`}
           {badge}
         </span>
       </div>

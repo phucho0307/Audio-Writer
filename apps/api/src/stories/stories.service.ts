@@ -18,7 +18,6 @@ import {
 } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CurrentUserService } from '../auth/current-user.service';
-import { PaywallService } from './paywall.service';
 import { DomainEvents } from '../events/domain-events';
 import { RedisService } from '../redis/redis.service';
 import type {
@@ -51,7 +50,6 @@ export class StoriesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly currentUser: CurrentUserService,
-    private readonly paywall: PaywallService,
     private readonly events: DomainEvents,
     private readonly redis: RedisService,
   ) {}
@@ -290,7 +288,7 @@ export class StoriesService {
 
   /**
    * Owner-only. Covers publishing (`visibility`), marking a story finished
-   * (`status`), whether others may fork it, and the paywall knobs.
+   * (`status`), whether others may fork it.
    *
    * Publishing is the one place the fork policy has to be answered. A story
    * whose `allowForks` is still null cannot leave PRIVATE - otherwise the
@@ -1017,8 +1015,7 @@ export class StoriesService {
     });
     if (!branch) throw new NotFoundException(`Branch ${branchId} not found`);
 
-    // Reading is the public surface: no token required. Signed out you get
-    // the free chapters, same as a signed-in stranger who has not unlocked it.
+    // Reading is the public surface: no token required.
     const user = await this.currentUser.optional();
     await this.assertReadable(branch.story, user);
 
@@ -1032,12 +1029,6 @@ export class StoriesService {
     ) {
       throw new NotFoundException(`Branch ${branchId} not found`);
     }
-
-    const access = await this.paywall.access(branch.story, user?.id ?? null);
-    const maxDepth = await this.paywall.readableDepth(
-      branch.story,
-      user?.id ?? null,
-    );
 
     // With `omit` the text columns are absent until filled in below.
     const inherited: Contribution[] = [];
@@ -1070,20 +1061,14 @@ export class StoriesService {
 
     // A branch overrides its ancestors at any depth it has written itself.
     const ownDepths = new Set(own.map((c) => c.depth));
-    const resolved = [
+    let contributions = [
       ...inherited.filter((c) => !ownDepths.has(c.depth)),
       ...own,
     ].sort((a, b) => a.depth - b.depth);
 
-    // The gate is applied here rather than in the query, because the same
-    // resolution runs for the owner, and because the client needs to know how
-    // many chapters exist beyond the wall in order to offer the unlock.
-    let contributions = resolved.filter((c) => c.depth <= maxDepth);
-    const hiddenCount = resolved.length - contributions.length;
-
     if (light) {
-      // Only rows already past the gate are asked for: the one being read in
-      // full, and the opening of those with no title to be listed by.
+      // The one being read in full, and the opening of those with no title to
+      // be listed by.
       const wanted = contributions.filter((c) => c.depth === only || !c.title).map((c) => c.id);
       const texts = wanted.length
         ? await this.prisma.contribution.findMany({
@@ -1102,9 +1087,15 @@ export class StoriesService {
     return {
       branch,
       contributions,
-      ownedCount: own.filter((c) => c.depth <= maxDepth).length,
+      ownedCount: own.length,
       text: light ? '' : contributions.map((c) => c.textPlain).join('\n\n'),
-      access: { ...access, lockedCount: hiddenCount },
+      access: {
+        isOwner: user?.id === branch.story.ownerId,
+        // Nothing is ever locked. Tabs opened before paid chapters were removed
+        // (13/12/2026) still read these two; delete them in a later release.
+        unlocked: true,
+        lockedCount: 0,
+      },
     };
   }
 
@@ -1214,9 +1205,9 @@ export class StoriesService {
     opts: {
       /**
        * The author invited this person into the branch's draft room. That is
-       * a more specific grant than the public "allow forks" switch and the
-       * paywall, both of which are about strangers - so neither stops someone
-       * the author asked to write with them.
+       * a more specific grant than the public "allow forks" switch, which is
+       * about strangers - so it does not stop someone the author asked to
+       * write with them.
        */
       invited?: boolean;
     } = {},
@@ -1235,9 +1226,6 @@ export class StoriesService {
         );
       }
 
-      // Forking is free, but it cannot be a way around the paywall: a fork
-      // inherits its parent's chapters, so allowing a fork past the readable
-      // depth would hand over locked text for nothing.
       const story = await tx.story.findUniqueOrThrow({
         where: { id: parent.storyId },
       });
@@ -1259,17 +1247,6 @@ export class StoriesService {
       }
 
       await this.assertReadable(story, user);
-
-      const maxDepth = opts.invited
-        ? Number.POSITIVE_INFINITY
-        : await this.paywall.readableDepth(story, user.id);
-      if (dto.atDepth > maxDepth) {
-        throw new ForbiddenException({
-          code: 'LOCKED_CHAPTERS',
-          message: 'Mở khoá truyện trước khi rẽ nhánh từ chương này.',
-          unlockPrice: story.unlockPrice,
-        });
-      }
 
       const created = await tx.branch.create({
         data: {

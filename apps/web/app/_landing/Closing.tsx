@@ -14,7 +14,7 @@ import Magnetic from './Magnetic';
 const FAQ = [
   {
     q: 'Sử dụng có mất phí không?',
-    a: 'Bạn có thể đọc và nghe các chương miễn phí. Nội dung có thu phí được mở bằng credit.',
+    a: 'Không. Đọc, nghe và viết truyện đều miễn phí.',
   },
   {
     q: 'Bạn có cần dùng AI để viết truyện?',
@@ -34,7 +34,7 @@ const FAQ = [
   },
   {
     q: 'Bạn có thể đăng nhập bằng cách nào?',
-    a: 'Bạn có thể dùng email và mật khẩu hoặc tài khoản Google. Các chương miễn phí không yêu cầu đăng nhập.',
+    a: 'Bạn có thể dùng email và mật khẩu hoặc tài khoản Google. Đọc và nghe thì không cần đăng nhập.',
   },
 ];
 

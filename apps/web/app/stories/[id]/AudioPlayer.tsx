@@ -103,7 +103,7 @@ export default function AudioPlayer({ branchId }: { branchId: string }) {
 
   /** Chapters the reader may hear that have no audio yet. */
   const pending =
-    chapters?.filter((c) => !c.locked && !c.url).length ?? 0;
+    chapters?.filter((c) => !c.url).length ?? 0;
 
   /**
    * Chapters arrive one at a time now, so the list has to keep updating.
@@ -235,7 +235,7 @@ export default function AudioPlayer({ branchId }: { branchId: string }) {
   }
 
   const ready = chapters?.filter((c) => c.url).length ?? 0;
-  const total = chapters?.filter((c) => !c.locked).length ?? 0;
+  const total = chapters?.length ?? 0;
   const totalMs = chapters?.reduce((n, c) => n + (c.durationMs ?? 0), 0) ?? 0;
 
   return (
@@ -400,7 +400,7 @@ export default function AudioPlayer({ branchId }: { branchId: string }) {
             <li key={c.depth}>
               <button
                 onClick={() => playChapter(c.depth)}
-                disabled={c.locked || working !== null}
+                disabled={working !== null}
                 className={`flex w-full items-baseline gap-3 py-1.5 text-left disabled:opacity-40 ${
                   active ? 'text-[var(--color-accent)]' : ''
                 }`}
@@ -409,7 +409,7 @@ export default function AudioPlayer({ branchId }: { branchId: string }) {
                   {active ? '▶' : c.depth + 1}
                 </span>
                 <span className="min-w-0 flex-1 truncate text-[13px]">
-                  {c.locked ? '🔒 Chương bị khoá' : c.preview}
+                  {c.preview}
                 </span>
                 <span className="flex-none font-mono text-[12px] text-[var(--color-muted)]">
                   {working === c.depth

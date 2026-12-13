@@ -1,5 +1,8 @@
 # Thanh toán Premium: giải thích từ con số 0
 
+> **Đã gỡ khỏi web ngày 13/12/2026** (decisions.md 11bb). Bài này giữ lại để học; code xem
+> trong git, ở commit 40b71ab trở về trước.
+
 Tài liệu này giải thích phần nhận tiền của Nhịp Bút cho người chưa từng làm thanh toán.
 Trọng tâm là **backend, hạ tầng và thiết kế hệ thống**: các thành phần là gì, nói chuyện
 với nhau thế nào, và vì sao mỗi chỗ được làm như vậy. Code nằm ở `apps/api/src/premium/`.

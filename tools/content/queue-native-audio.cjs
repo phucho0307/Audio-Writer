@@ -19,7 +19,6 @@ const { Logger } = require('@nestjs/common');
 const fromApi = (path) => require(join(root, 'apps/api/dist', path));
 const { PrismaService } = fromApi('prisma/prisma.service');
 const { CurrentUserService } = fromApi('auth/current-user.service');
-const { PaywallService } = fromApi('stories/paywall.service');
 const { StoriesService } = fromApi('stories/stories.service');
 const { DomainEvents } = fromApi('events/domain-events');
 const { QueueConnection } = fromApi('queue/queue-connection');
@@ -32,12 +31,11 @@ Logger.overrideLogger(['error', 'warn']);
 const config = new ConfigService({ ...process.env, TTS_DRIVER: 'edge', PRERENDER_CHAPTERS: 'all', AUTH_DEV_USER: 'false' });
 const prisma = new PrismaService();
 const current = new CurrentUserService(prisma, config);
-const paywall = new PaywallService(prisma, current, config);
 const events = new DomainEvents();
-const stories = new StoriesService(prisma, current, paywall, events);
+const stories = new StoriesService(prisma, current, events);
 const connections = new QueueConnection(config);
 const queue = new NarrationQueue(connections);
-const tts = new TtsService(config, prisma, stories, paywall, current, queue, events, new AudioEncoder(config), new LocalDiskStorage());
+const tts = new TtsService(config, prisma, stories, current, queue, events, new AudioEncoder(config), new LocalDiskStorage());
 
 // Independent books can be enqueued together without changing the worker's
 // provider limits. Settle the whole batch before closing connections on error.

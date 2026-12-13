@@ -16,7 +16,7 @@ test('publishing needs words in chapter 1', { skip: !url && 'ITEST_DATABASE_URL 
   const p = new PrismaClient({ datasources: { db: { url } } });
   const h = `p${randomUUID().slice(0, 8)}`;
   const me = await p.user.create({ data: { email: `${h}@x.vn`, handle: h, displayName: h, role: 'USER' } });
-  const svc = new StoriesService(p, { current: async () => me }, {}, { emit() {} }, {});
+  const svc = new StoriesService(p, { current: async () => me }, { emit() {} }, {});
   const code = (e) => e.response?.code;
   const chapter = (branchId, depth, textPlain) =>
     p.contribution.create({ data: { branchId, depth, authorId: me.id, authorType: 'HUMAN', content: {}, textPlain, wordCount: textPlain.trim() ? 1 : 0 } });

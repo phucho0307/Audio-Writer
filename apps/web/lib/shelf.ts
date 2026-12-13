@@ -2,7 +2,7 @@ import type { TextSource } from './api';
 import type { Rating } from './ratings';
 
 /** What Khám phá asks its own server for, and what comes back. */
-export type Shelf = 'all' | 'library' | 'famous' | 'chinese' | 'podcast';
+export type Shelf = 'all' | 'library' | 'chinese' | 'podcast';
 export type SortBy = 'popular' | 'latest' | 'liked';
 
 /**
@@ -13,7 +13,6 @@ export type SortBy = 'popular' | 'latest' | 'liked';
 const SHELF_PARAM: Record<Exclude<Shelf, 'all'>, string> = {
   library: 'nhip-but',
   chinese: 'truyen-trung',
-  famous: 'tac-gia',
   podcast: 'tam-su',
 };
 
@@ -21,11 +20,10 @@ export function shelfParam(shelf: Shelf): string | null {
   return shelf === 'all' ? null : SHELF_PARAM[shelf];
 }
 
-/** The shelf an address names. `podcast` is the old name for Tâm sự. */
-export function shelfFromParams(ke: string | null | undefined, author: string | null | undefined): Shelf {
+/** The shelf an address names; one that is gone opens everything. `podcast` is the old name for Tâm sự. */
+export function shelfFromParams(ke: string | null | undefined): Shelf {
   if (ke === 'podcast') return 'podcast';
-  const named = (Object.keys(SHELF_PARAM) as (keyof typeof SHELF_PARAM)[]).find((s) => SHELF_PARAM[s] === ke);
-  return named ?? (author ? 'famous' : 'all');
+  return (Object.keys(SHELF_PARAM) as (keyof typeof SHELF_PARAM)[]).find((s) => SHELF_PARAM[s] === ke) ?? 'all';
 }
 
 export interface ShelfItem {
@@ -34,18 +32,16 @@ export interface ShelfItem {
   title: string;
   coverUrl: string | null;
   coverLabel: string;
-  chapters: number | null;
+  chapters: number;
   synopsis: string | null;
   genres: string[];
   /** A plain name, or the handle of an account here. */
   author: { name?: string; handle?: string | null };
   rating: Rating | null;
-  /** When it was posted (lib/posted.ts); null for something not on this site. */
+  /** When it was posted (lib/posted.ts). */
   posted: number | null;
   /** Branches besides the story itself. */
   forks: number;
-  /** A video still, letterboxed. */
-  frame: boolean;
   /** Podcast episodes: listening time, shown instead of the chapter count. */
   minutes?: number;
 }
@@ -72,8 +68,6 @@ export interface ShelfPage {
   /** The rest comes with the first page only. */
   featured?: ShelfFeature | null;
   counts?: Record<Shelf, number>;
-  authors?: { id: string; name: string; n: number }[];
-  author?: { id: string; name: string; note: string } | null;
   /** key, how many, how it is written. */
   genres?: [string, number, string][];
   genreLabels?: Record<string, string>;

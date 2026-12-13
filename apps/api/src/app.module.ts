@@ -20,7 +20,6 @@ import { RatingsModule } from './ratings/ratings.module';
 import { AdminModule } from './admin/admin.module';
 import { FeedbackModule } from './feedback/feedback.module';
 import { PresenceModule } from './presence/presence.module';
-import { PremiumModule } from './premium/premium.module';
 
 @Module({
   imports: [
@@ -40,7 +39,6 @@ import { PremiumModule } from './premium/premium.module';
     UsersModule,
     RatingsModule,
     AdminModule,
-    PremiumModule,
     LlmModule,
     EventsModule,
     StorageModule,

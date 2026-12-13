@@ -64,9 +64,7 @@ export class DomainEvents {
       // AsyncLocalStorage survives the microtask queue, so a handler scheduled
       // from inside a request inherits whoever made it - and then acts with
       // their permissions. Publishing a story would have pre-rendered it as
-      // the owner, which means past the paywall and over the whole book rather
-      // than over the free chapters an anonymous reader sees. On a long story
-      // that is hundreds of syntheses against a quota measured in tens.
+      // the owner rather than as the anonymous reader it is for.
       //
       // A reaction to something that happened is not being performed on behalf
       // of whoever triggered it, so it gets no identity at all. Anything a

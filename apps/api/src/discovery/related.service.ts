@@ -41,7 +41,7 @@ export class RelatedService {
   ) {}
 
   async for(storyId: string): Promise<Related> {
-    const key = `related:v1:${storyId}`;
+    const key = `related:v2:${storyId}`;
     try {
       const hit = await this.redis.client.get(key);
       if (hit) return JSON.parse(hit) as Related;

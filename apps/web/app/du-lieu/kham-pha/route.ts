@@ -3,7 +3,7 @@ import type { Shelf, SortBy } from '@/lib/shelf';
 
 export const dynamic = 'force-dynamic';
 
-const SHELVES: Shelf[] = ['all', 'library', 'famous', 'chinese', 'podcast'];
+const SHELVES: Shelf[] = ['all', 'library', 'chinese', 'podcast'];
 const SORTS: SortBy[] = ['popular', 'latest', 'liked'];
 
 /** Requests per address per minute. Far above a person typing, far below a script. */
@@ -29,12 +29,10 @@ export async function GET(req: Request) {
   const q = new URL(req.url).searchParams;
   const shelf = q.get('ke') as Shelf;
   const sort = q.get('sap') as SortBy;
-  const author = q.get('tacgia');
   try {
     const page = await shelfPage({
       shelf: SHELVES.includes(shelf) ? shelf : 'all',
       sort: SORTS.includes(sort) ? sort : 'popular',
-      authorId: author ? author.slice(0, 80) : null,
       query: (q.get('tim') ?? '').trim().slice(0, 100),
       genres: q.getAll('loai').slice(0, 10).map((g) => g.slice(0, 60).toLocaleLowerCase('vi')),
       page: Math.min(200, Math.max(1, Math.floor(Number(q.get('trang'))) || 1)),

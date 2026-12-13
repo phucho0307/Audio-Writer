@@ -9,32 +9,35 @@ const uuid = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 
 function world(adminEmail = 'owner@x.vn') {
   const kv = new Map();
-  const z = new Map();
-  const open = new Map();
-  const hash = new Map();
+  // One map per Redis key, as Redis has it.
+  const keyed = (all) => (k) => { if (!all.has(k)) all.set(k, new Map()); return all.get(k); };
+  const sets = keyed(new Map());
+  const hashes = keyed(new Map());
+  const z = sets('presence:online');
+  const guestVisits = [];
   const visits = [];
   const counts = new Map();
   const client = {
     set: async (k, v) => (kv.has(k) ? null : (kv.set(k, v), 'OK')),
     del: async (...ks) => ks.forEach((k) => kv.delete(k)),
-    zadd: async (k, s, m) => void (k === 'presence:visits:open' ? open : z).set(m, s),
-    zrem: async (k, m) => (k === 'presence:visits:open' ? Number(open.delete(m)) : Number(z.delete(m))),
-    zscore: async (k, m) => { const v = (k === 'presence:visits:open' ? open : z).get(m); return v === undefined ? null : String(v); },
+    zadd: async (k, s, m) => void sets(k).set(m, s),
+    zrem: async (k, m) => Number(sets(k).delete(m)),
+    zscore: async (k, m) => { const v = sets(k).get(m); return v === undefined ? null : String(v); },
     zrangebyscore: async (k, lo, hi, ws) => {
       const top = hi === '+inf' ? Infinity : hi;
-      const hits = [...(k === 'presence:visits:open' ? open : z)].filter(([, s]) => s >= lo && s <= top);
+      const hits = [...sets(k)].filter(([, s]) => s >= lo && s <= top);
       return ws ? hits.flatMap(([m, s]) => [m, String(s)]) : hits.map(([m]) => m);
     },
-    zrange: async () => [...open].flatMap(([m, s]) => [m, String(s)]),
-    hset: async (_k, f, v) => void hash.set(f, v),
-    hget: async (_k, f) => hash.get(f) ?? null,
-    hdel: async (_k, f) => void hash.delete(f),
-    hgetall: async () => Object.fromEntries(hash),
-    zremrangebyscore: async (_k, lo, hi) => { for (const [m, s] of z) if (s >= lo && s <= hi) z.delete(m); },
-    zcard: async () => z.size,
+    zrange: async (k) => [...sets(k)].flatMap(([m, s]) => [m, String(s)]),
+    hset: async (k, f, v) => void hashes(k).set(f, v),
+    hget: async (k, f) => hashes(k).get(f) ?? null,
+    hdel: async (k, f) => void hashes(k).delete(f),
+    hgetall: async (k) => Object.fromEntries(hashes(k)),
+    zremrangebyscore: async (k, lo, hi) => { for (const [m, s] of sets(k)) if (s >= lo && s <= hi) sets(k).delete(m); },
+    zcard: async (k) => sets(k).size,
   };
   const rows = new Map();
-  const w = { me: null, rows, z, open, visits, writes: 0 };
+  const w = { me: null, rows, z, visits, guestVisits, writes: 0 };
   const prisma = {
     visitor: {
       upsert: async ({ where, create, update }) => {
@@ -43,10 +46,14 @@ function world(adminEmail = 'owner@x.vn') {
         rows.set(k, rows.has(k) ? { ...rows.get(k), ...update } : { claimed: false, ...create });
       },
     },
-    $queryRaw: async () => [{ guests: 2, members: 3 }],
+    $queryRaw: async () => [{ guests: 2, members: 3, guestsBack: 1, membersBack: 2 }],
     visit: {
       create: async ({ data }) => visits.push(data),
       findMany: async () => [...visits].reverse(),
+    },
+    guestVisit: {
+      create: async ({ data }) => guestVisits.push(data),
+      findMany: async () => [...guestVisits].reverse(),
     },
     user: { findMany: async ({ where }) => where.id.in.map((id) => ({ id, handle: `h${id.slice(-2)}`, displayName: 'N', role: 'USER' })) },
   };
@@ -127,7 +134,7 @@ test('the table is for the owner: admin and the right address, or 404', async ()
     await assert.rejects(w.svc.totals(), (e) => e.getStatus() === 404);
   }
   w.me = { role: 'ADMIN', email: 'Owner@x.vn' };
-  assert.deepEqual((await w.svc.totals()).all, { guests: 2, members: 3, total: 5 });
+  assert.deepEqual((await w.svc.totals()).all, { guests: 2, members: 3, total: 5, back: { guests: 1, members: 2, total: 3 } });
   const unset = world('');
   unset.me = { role: 'ADMIN', email: '' };
   await assert.rejects(unset.svc.totals(), (e) => e.getStatus() === 404);

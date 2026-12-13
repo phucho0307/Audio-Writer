@@ -26,7 +26,6 @@ import {
   type PlotOption,
   type Quota,
   type Story,
-  type Wallet,
 } from "@/lib/api";
 
 // The first five are what the platform is built around: they drive which craft
@@ -45,9 +44,6 @@ const GENRES = [
   "hài hước",
 ];
 
-
-/** Development-only controls (free credit grants) are compiled out of production. */
-const DEV_UI = process.env.NODE_ENV !== "production";
 
 export default function StoryPage({
   params,
@@ -81,11 +77,9 @@ export default function StoryPage({
   // Short by default. The writer should stay ahead of the AI, not react to it.
   const [paragraphs, setParagraphs] = useState<1 | 2 | 3>(1);
   const [quota, setQuota] = useState<Quota | null>(null);
-  const [paywall, setPaywall] = useState<string | null>(null);
+  const [aiRefusal, setAiRefusal] = useState<string | null>(null);
   const [titleDraft, setTitleDraft] = useState<string | null>(null);
   const [editGenres, setEditGenres] = useState(false);
-  const [wallet, setWallet] = useState<Wallet | null>(null);
-  const [showPricing, setShowPricing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [forkName, setForkName] = useState("");
   const [showSettings, setShowSettings] = useState(false);
@@ -120,10 +114,6 @@ export default function StoryPage({
     api
       .quota()
       .then(setQuota)
-      .catch(() => {});
-    api
-      .wallet()
-      .then(setWallet)
       .catch(() => {});
     api.recordView(id).catch(() => {});
   }, [loadStory, id]);
@@ -182,7 +172,7 @@ export default function StoryPage({
     setBusy(label);
     setError(null);
     setNeedGenres(false);
-    setPaywall(null);
+    setAiRefusal(null);
     const before = draft.trim() ? draftDoc : null;
     setDraft("");
     editorRef.current?.clear();
@@ -212,7 +202,7 @@ export default function StoryPage({
       return;
     }
     if (e instanceof ApiError && e.code === "AI_QUOTA_EXCEEDED") {
-      setPaywall(e.message);
+      setAiRefusal(e.message);
       return;
     }
     setError((e as Error).message);
@@ -222,7 +212,7 @@ export default function StoryPage({
     if (!branchId) return;
     setBusy("suggest");
     setError(null);
-    setPaywall(null);
+    setAiRefusal(null);
     try {
       setOptions(await api.suggest(branchId, 4, fresh));
     } catch (e) {
@@ -262,28 +252,6 @@ export default function StoryPage({
     } finally {
       setBusy(null);
     }
-  }
-
-  async function unlock() {
-    setBusy("unlock");
-    setError(null);
-    try {
-      await api.unlock(id);
-      if (branchId) setRead(await api.readBranch(branchId, true));
-      setWallet(await api.wallet());
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  async function setPricing(patch: {
-    freeChapters?: number;
-    unlockPrice?: number;
-  }) {
-    await api.updateStory(id, patch);
-    await loadStory();
   }
 
   /** Back to private. Only forks can stop this. */
@@ -394,8 +362,6 @@ export default function StoryPage({
   // server then refused. The server has always checked the branch owner; the
   // page now asks the same question.
   const ownsStory = read.access.isOwner;
-  // Paid chapters are switched off site-wide until there is a checkout.
-  const paid = read.access.paidChapters !== false;
   const currentBranch = story.branches.find((b) => b.id === branchId);
   const ownsBranch =
     !!user &&
@@ -450,7 +416,6 @@ export default function StoryPage({
           branchId={branchId}
           editable={chaptersEditable}
           editingId={editingId}
-          lockedCount={read.access.lockedCount}
           onPick={setEditingId}
         />
       </aside>
@@ -737,84 +702,7 @@ export default function StoryPage({
             </button>
             {showSettings && (
               <div className="flex flex-col gap-4">
-        {/* ---- writer: pricing ---- */}
-        {read.access.isOwner && (
-          <section className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-center gap-3 font-mono text-[12px] text-[var(--color-muted)]">
-              <span>{story.viewCount} lượt xem</span>
-              {/* Pricing is offered only while the site has paid chapters
-                  switched on: with no checkout, a price would only lock
-                  readers out. */}
-              {paid && (<>
-              <span>·</span>
-              <span>
-                {story.unlockPrice > 0
-                  ? `${story.freeChapters} chương đầu miễn phí · ${story.unlockPrice} credit`
-                  : "toàn bộ miễn phí"}
-              </span>
-              <button
-                onClick={() => setShowPricing((v) => !v)}
-                className="underline hover:text-[var(--color-accent)]"
-              >
-                {showPricing ? "đóng" : "đặt giá"}
-              </button>
-              </>)}
-              {(wallet?.balance ?? 0) > 0 && (
-                <span className="text-[var(--color-accent)]">
-                  đã kiếm {wallet?.balance} credit
-                </span>
-              )}
-            </div>
-
-            {paid && showPricing && (
-              <div className="flex flex-col gap-3 card p-4">
-                <p className="text-[13px] text-[var(--color-muted)]">
-                  Truyện vẫn luôn lan truyền được: các chương đầu không bao giờ
-                  bị khoá, ai cũng đọc và rẽ nhánh được. Chỉ phần sau mới tính
-                  phí.
-                </p>
-
-                <label className="flex items-center gap-3 text-[13px]">
-                  <span className="w-40">Số chương miễn phí</span>
-                  <input
-                    type="number"
-                    min={1}
-                    max={50}
-                    value={story.freeChapters}
-                    onChange={(e) =>
-                      setPricing({ freeChapters: Number(e.target.value) })
-                    }
-                    className="w-20 rounded-md border border-[var(--color-line)] bg-[var(--color-ground)] px-2 py-1 font-mono"
-                  />
-                </label>
-
-                <label className="flex items-center gap-3 text-[13px]">
-                  <span className="w-40">Giá mở khoá (credit)</span>
-                  <input
-                    type="number"
-                    min={0}
-                    max={1000}
-                    value={story.unlockPrice}
-                    onChange={(e) =>
-                      setPricing({ unlockPrice: Number(e.target.value) })
-                    }
-                    className="w-20 rounded-md border border-[var(--color-line)] bg-[var(--color-ground)] px-2 py-1 font-mono"
-                  />
-                  <span className="font-mono text-[12px] text-[var(--color-muted)]">
-                    0 = miễn phí hoàn toàn
-                  </span>
-                </label>
-
-                {story.unlockPrice > 0 && (
-                  <p className="font-mono text-[12px] text-[var(--color-muted)]">
-                    bạn nhận {Math.round((story.unlockPrice * 70) / 100)} credit
-                    mỗi lượt mở khoá (70%)
-                  </p>
-                )}
-              </div>
-            )}
-          </section>
-        )}
+        <p className="font-mono text-[12px] text-[var(--color-muted)]">{story.viewCount} lượt xem</p>
         {read.access.isOwner && !forking && (
           <PublishPanel story={story} onChange={loadStory} />
         )}
@@ -826,7 +714,7 @@ export default function StoryPage({
             onChange={refresh}
           />
         )}
-        {/* Its own block rather than a link among the pricing controls, where it
+        {/* Its own block rather than a link among other controls, where it
           was both hard to find and one slip away from an accidental click. */}
         {read.access.isOwner && !forking && (
           <section className="flex flex-col gap-3 rounded-lg border border-[color-mix(in_oklab,var(--color-son)_38%,transparent)] bg-[var(--color-surface)] p-4">
@@ -892,7 +780,6 @@ export default function StoryPage({
             branchId={branchId}
             editable={chaptersEditable}
             editingId={editingId}
-            lockedCount={read.access.lockedCount}
             onPick={setEditingId}
           />
         </div>
@@ -926,46 +813,6 @@ export default function StoryPage({
             />
           ))}
         </article>
-
-        {/* ---- locked chapters ---- */}
-        {read.access.lockedCount > 0 && (
-          <section className="flex flex-col gap-3 rounded-lg border border-[var(--color-accent-line)] bg-[var(--color-surface)] p-4">
-            <div className="flex flex-col gap-1">
-              <span className="font-medium">
-                Còn {read.access.lockedCount} chương nữa
-              </span>
-              <span className="text-[13px] text-[var(--color-muted)]">
-                {read.access.freeChapters} chương đầu luôn miễn phí. Mở khoá để
-                đọc tiếp và rẽ nhánh từ bất kỳ chương nào.
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                onClick={unlock}
-                disabled={busy !== null}
-                className="rounded-md bg-[var(--color-accent)] px-3.5 py-2 text-sm font-medium text-white disabled:opacity-40"
-              >
-                {busy === "unlock"
-                  ? "Đang mở khoá…"
-                  : `Mở khoá · ${read.access.unlockPrice} credit`}
-              </button>
-              <span className="font-mono text-[12px] text-[var(--color-muted)]">
-                bạn có {wallet?.readCredits ?? 0} credit
-              </span>
-              {/* Development builds only: these call the free-credit grant,
-                  which must be switched off in production - so in production
-                  they would be buttons that always fail. */}
-              {DEV_UI && (wallet?.readCredits ?? 0) < read.access.unlockPrice && (
-                <button
-                  onClick={async () => setWallet(await api.buyReadCredits(20))}
-                  className="rounded-md border border-[var(--color-line)] px-3 py-1.5 font-mono text-[12px] hover:border-[var(--color-accent)]"
-                >
-                  nạp 20 · dev
-                </button>
-              )}
-            </div>
-          </section>
-        )}
 
         {/* ---- plot options ---- */}
         {options && (
@@ -1015,11 +862,11 @@ export default function StoryPage({
           </section>
         )}
 
-        {/* ---- paywall ---- */}
-        {paywall && (
+        {/* ---- out of AI turns ---- */}
+        {aiRefusal && (
           <section className="flex flex-col gap-3 rounded-lg border border-[var(--color-accent-line)] bg-[var(--color-surface)] p-4">
             <div className="flex flex-col gap-1">
-              <span className="font-medium">{paywall}</span>
+              <span className="font-medium">{aiRefusal}</span>
               <span className="text-[13px] text-[var(--color-muted)]">
                 Viết tiếp bằng tay thì không giới hạn — và thường ra truyện hay
                 hơn. Lượt AI sẽ được cấp lại lúc nửa đêm.
@@ -1028,29 +875,13 @@ export default function StoryPage({
             <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={() => {
-                  setPaywall(null);
+                  setAiRefusal(null);
                   editorRef.current?.focus();
                 }}
                 className="btn btn-primary"
               >
                 Tự viết tiếp
               </button>
-              {!user?.premium && (
-                <a href="/premium" className="btn btn-ghost">
-                  Lên Premium · nhiều lượt AI hơn
-                </a>
-              )}
-              {DEV_UI && (
-              <button
-                onClick={async () => {
-                  setQuota(await api.grantCredits(10));
-                  setPaywall(null);
-                }}
-                className="rounded-md border border-[var(--color-accent-line)] px-3.5 py-2 text-sm text-[var(--color-accent)]"
-              >
-                Mua 10 lượt · dev
-              </button>
-              )}
             </div>
           </section>
         )}
@@ -1193,9 +1024,6 @@ export default function StoryPage({
                     {quota.totalRemaining}
                   </span>{" "}
                   lượt AI còn lại hôm nay
-                  {quota.creditsRemaining > 0 && (
-                    <> · {quota.creditsRemaining} lượt đã mua</>
-                  )}
                   {" · "}
                   {quota.usedToday}/{quota.dailyLimit} đã dùng
                 </>

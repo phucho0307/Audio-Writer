@@ -5,7 +5,9 @@ import { PrismaService } from '../prisma/prisma.service';
 import { RedisService } from '../redis/redis.service';
 import { PODCAST_COLLECTION } from './podcast';
 
-const KEY = 'shelf:public:v1';
+// v2: the copy stored before the famous-author stories were hidden
+// (13/12/2026) must not be served after that deploy.
+const KEY = 'shelf:public:v2';
 /** Present while the stored copy is current; its absence means "rebuild". */
 const FRESH = `${KEY}:fresh`;
 /**

@@ -8,9 +8,8 @@ import { within } from './home-server';
  * there before any code has run.
  *
  * Asked for with no identity at all, so it can only ever hold what a stranger
- * may read. And only for a PUBLIC story with nothing locked: private and
- * unlisted stories, drafts and paid chapters are left to the browser, which
- * asks as whoever is signed in.
+ * may read. And only for a PUBLIC story: private and unlisted stories and
+ * drafts are left to the browser, which asks as whoever is signed in.
  */
 export interface FirstRead {
   story: Story;
@@ -42,7 +41,7 @@ async function load(id: string, wanted: string | null, only: string, ip: string 
   const branch = wanted ? story.branches.find((b) => b.id === wanted) : mainBranch(story);
   if (!branch || branch.isDraft) return null;
   const read = await get<BranchRead>(`/branches/${branch.id}?only=${only}`, ip);
-  if (!read || !read.access.unlocked) return null;
+  if (!read) return null;
   // Not needed to draw the page, and it would travel inside the HTML twice.
   return { story, read: { ...read, text: '', branch: { ...read.branch, story: undefined as never } } };
 }
