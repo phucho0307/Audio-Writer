@@ -171,7 +171,7 @@ export default function Contents({
             />
 
             <RatingBadge rating={storyRating(story)} variant="full" />
-            <RateStory storyId={story.id} fromFirst={realRatingsOnly(story)} />
+            <RateStory storyId={story.id} fromFirst={realRatingsOnly(story)} scored={storyRating(story) !== null} />
 
             <p className="max-w-[52ch] text-[15px] leading-relaxed text-[var(--color-muted)]">
               {story.synopsis}

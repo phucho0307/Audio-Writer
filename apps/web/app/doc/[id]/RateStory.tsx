@@ -20,10 +20,13 @@ const WORDS = ['', 'Dở', 'Tạm', 'Được', 'Hay', 'Rất hay'];
 export default function RateStory({
   storyId,
   fromFirst = false,
+  scored = false,
 }: {
   storyId: string;
   /** The score shows from the first rating, not from the fifth. */
   fromFirst?: boolean;
+  /** The page already shows a score above, so "nobody has rated" is not said under it. */
+  scored?: boolean;
 }) {
   const { user } = useAuth();
   const [r, setR] = useState<RatingSummary | null>(null);
@@ -143,7 +146,9 @@ export default function RateStory({
         ) : r.average === null ? (
           r.count > 0
             ? `${r.count} người đã chấm.${fromFirst ? '' : ' Đủ 5 lượt sẽ hiện điểm.'}`
-            : 'Chưa ai chấm. Hãy là người đầu tiên.'
+            : scored
+              ? null
+              : 'Chưa ai chấm. Hãy là người đầu tiên.'
         ) : null}
       </p>
       {error && <p role="alert" className="text-[12px] text-[var(--color-son)]">{error}</p>}
