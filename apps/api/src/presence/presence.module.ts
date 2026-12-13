@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, Injectable, Logger, Module, NotFoundException, Post, Req } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Role } from '@prisma/client';
-import { IsBoolean, IsOptional, IsUUID } from 'class-validator';
+import { IsBoolean, IsOptional, IsUUID, Matches } from 'class-validator';
 import type { Request } from 'express';
 import { clientIp } from '../auth/auth-failure.limiter';
 import { AuthModule } from '../auth/auth.module';
@@ -9,12 +9,18 @@ import { CurrentUserService } from '../auth/current-user.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { RedisService } from '../redis/redis.service';
 
+/** Open tabs: "u:<account>#<tab>" or "a:<browser>#<tab>", score = last beat. */
 const ONLINE = 'presence:online';
 /**
- * "Online" is the last fifteen minutes, as forums count it. Phones freeze
- * background tabs, so a short window would drop people who still have it open.
+ * A tab says when it is left, and is gone at once. This is only for those that
+ * could not say: a crash, a dead battery, no network. A tab beats every minute,
+ * so three missed ones.
  */
-const ONLINE_MS = 15 * 60_000;
+const ONLINE_MS = 3 * 60_000;
+/** Back within this long, and it is still the same visit. */
+const VISIT_GAP_MS = 15 * 60_000;
+/** Whose tab it is: one person is one person, on however many tabs and devices. */
+const person = (member: string) => member.split('#')[0];
 /** Signed-in people whose current visit is still open: score = their last beat. */
 const OPEN = 'presence:visits:open';
 /** When each open visit began. */
@@ -47,13 +53,23 @@ class BeatDto {
   @IsOptional()
   @IsBoolean()
   fresh?: boolean;
+
+  /** Which tab of that browser, so closing one leaves the others online. */
+  @IsOptional()
+  @Matches(/^[0-9a-f]{8}$/)
+  tab?: string;
+
+  /** The last beat of a tab being closed or put away. */
+  @IsOptional()
+  @IsBoolean()
+  leaving?: boolean;
 }
 
 /**
  * Who is here now, and how many people have ever been.
  *
  * An open page sends a heartbeat every minute. Redis keeps the time of each
- * person's last one, and "online" is whoever beat recently. The first beat of
+ * tab's last one, and drops it when the tab says it is leaving. The first beat of
  * a person's day also goes to the database, which is what the totals count.
  *
  * A signed-in person is their account, on however many devices. A signed-out
@@ -74,9 +90,9 @@ export class PresenceService {
   }
 
   /** Never fails a page: a missing number is better than an error. */
-  async beat(id: string, ip: string, agent = '', fresh = false): Promise<{ online: number | null }> {
+  async beat(id: string, ip: string, agent = '', fresh = false, tab = '', leaving = false): Promise<{ online: number | null }> {
     try {
-      if (!BOT.test(agent)) await this.record(id.toLowerCase(), ip, fresh);
+      if (!BOT.test(agent)) await this.record(id.toLowerCase(), ip, fresh, tab, leaving);
       const online = await this.online();
       const user = await this.currentUser.optional();
       // Keep the real count private even when someone calls the API directly.
@@ -87,10 +103,11 @@ export class PresenceService {
     }
   }
 
-  private async record(id: string, ip: string, fresh: boolean): Promise<void> {
+  private async record(id: string, ip: string, fresh: boolean, tab: string, leaving: boolean): Promise<void> {
     const now = Date.now();
     const user = await this.currentUser.optional();
     const who = user ? `u:${user.id}` : `a:${id}`;
+    const suffix = tab && `#${tab}`;
     const seen = `presence:day:${vnDay(now)}:${who}`;
     const first = (await this.redis.client.set(seen, '1', 'EX', 2 * 86_400, 'NX')) === 'OK';
 
@@ -102,12 +119,13 @@ export class PresenceService {
       }
     }
 
-    await this.redis.client.zadd(ONLINE, now, who);
+    if (leaving) await this.redis.client.zrem(ONLINE, who + suffix);
+    else await this.redis.client.zadd(ONLINE, now, who + suffix);
     if (user) {
       await this.visit(this.members, user.id, now);
       // Signing in must not leave the same person online twice, or their
       // signed-out visit running on beside the account's.
-      await this.redis.client.zrem(ONLINE, `a:${id}`);
+      await this.redis.client.zrem(ONLINE, `a:${id}${suffix}`);
       await this.close(this.guests, id);
     } else {
       await this.visit(this.guests, id, now);
@@ -162,14 +180,14 @@ export class PresenceService {
   private async visit(kind: Visits, id: string, now: number): Promise<void> {
     const r = this.redis.client;
     const last = await r.zscore(kind.open, id);
-    if (last !== null && now - Number(last) > ONLINE_MS) await this.close(kind, id);
-    if (last === null || now - Number(last) > ONLINE_MS) await r.hset(kind.started, id, String(now));
+    if (last !== null && now - Number(last) > VISIT_GAP_MS) await this.close(kind, id);
+    if (last === null || now - Number(last) > VISIT_GAP_MS) await r.hset(kind.started, id, String(now));
     await r.zadd(kind.open, now, id);
     await this.closeQuiet(kind, now);
   }
 
   private async closeQuiet(kind: Visits, now: number): Promise<void> {
-    for (const id of await this.redis.client.zrangebyscore(kind.open, 0, now - ONLINE_MS)) await this.close(kind, id);
+    for (const id of await this.redis.client.zrangebyscore(kind.open, 0, now - VISIT_GAP_MS)) await this.close(kind, id);
   }
 
   private async close(kind: Visits, id: string): Promise<void> {
@@ -199,8 +217,9 @@ export class PresenceService {
     const lastBeat = new Map<string, number>();
     const guestBeat = new Map<string, number>();
     for (let i = 0; i < beats.length; i += 2) {
-      if (beats[i].startsWith('u:')) lastBeat.set(beats[i].slice(2), Number(beats[i + 1]));
-      else guestBeat.set(beats[i].slice(2), Number(beats[i + 1]));
+      // Oldest first, so a person's latest tab is the one kept.
+      const who = person(beats[i]);
+      (who.startsWith('u:') ? lastBeat : guestBeat).set(who.slice(2), Number(beats[i + 1]));
     }
     const openOf = (list: string[], starts: Record<string, string>) => {
       const m = new Map<string, { start: number; last: number }>();
@@ -254,13 +273,13 @@ export class PresenceService {
           since: new Date(ongoing.get(id)?.start ?? at),
         })),
       history: [
-        ...[...ongoing.entries()].map(([id, v]) => ({ userId: id, startedAt: new Date(v.start), endedAt: new Date(v.last), now: true })),
+        ...[...ongoing.entries()].map(([id, v]) => ({ userId: id, startedAt: new Date(v.start), endedAt: new Date(v.last), now: lastBeat.has(id) })),
         ...past.map((v) => ({ ...v, now: false })),
       ]
         .filter((v) => who(v.userId))
         .map(({ userId, ...v }) => ({ ...v, user: who(userId)! as { handle: string; displayName: string; admin: boolean; guest?: boolean } }))
         .concat([
-          ...[...guestOngoing.entries()].map(([id, v]) => ({ startedAt: new Date(v.start), endedAt: new Date(v.last), now: true, user: guest(id) })),
+          ...[...guestOngoing.entries()].map(([id, v]) => ({ startedAt: new Date(v.start), endedAt: new Date(v.last), now: guestBeat.has(id), user: guest(id) })),
           ...guestPast.filter((v) => !robot.has(v.visitorId)).map((v) => ({ startedAt: v.startedAt, endedAt: v.endedAt, now: false, user: guest(v.visitorId) })),
         ])
         .sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime()),
@@ -269,7 +288,7 @@ export class PresenceService {
 
   private async online(): Promise<number> {
     await this.redis.client.zremrangebyscore(ONLINE, 0, Date.now() - ONLINE_MS);
-    return this.redis.client.zcard(ONLINE);
+    return new Set((await this.redis.client.zrange(ONLINE, 0, -1)).map(person)).size;
   }
 
   /** The owner's table. The admin role and the owner's own address, both; 404 to anyone else. */
@@ -325,7 +344,7 @@ export class PresenceController {
   @Post('presence')
   @HttpCode(200)
   beat(@Body() dto: BeatDto, @Req() req: Request) {
-    return this.presence.beat(dto.id, clientIp(req), req.headers['user-agent'], dto.fresh === true);
+    return this.presence.beat(dto.id, clientIp(req), req.headers['user-agent'], dto.fresh === true, dto.tab, dto.leaving === true);
   }
 
   @Get('admin/visitors')

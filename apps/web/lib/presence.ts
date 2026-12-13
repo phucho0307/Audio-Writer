@@ -21,6 +21,9 @@ export function useOnline(): number | null {
   );
 }
 
+/** This page load. A browser with two tabs open is still here when one closes. */
+export const TAB = Math.floor(Math.random() * 2 ** 32).toString(16).padStart(8, '0');
+
 const KEY = 'aw-visitor';
 let id: string | null = null;
 

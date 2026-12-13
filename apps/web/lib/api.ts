@@ -558,7 +558,7 @@ export interface AdminOnline {
   /** Signed-out browsers online now, named by their random id ("Khách #3FA2"). */
   guestList: { user: OnlineUser; lastSeen: string; since: string }[];
   members: { user: OnlineUser; lastSeen: string; since: string }[];
-  /** Newest first. `now`: still going. */
+  /** Newest first. `now`: that person is here at this moment. */
   history: { user: OnlineUser; startedAt: string; endedAt: string; now: boolean }[];
 }
 export interface OnlineUser { handle: string; displayName: string; admin: boolean; guest?: boolean }
@@ -796,8 +796,8 @@ export const api = {
   sendFeedback: (f: { kind: FeedbackKind; body: string; contact?: string; page?: string }) =>
     call<{ ok: true }>('/feedback', { method: 'POST', body: JSON.stringify(f) }),
   /** `leaving`: sent as the page goes away, so it must outlive it. */
-  beat: (id: string, fresh = false, leaving = false) =>
-    call<{ online: number | null }>('/presence', { method: 'POST', keepalive: leaving, body: JSON.stringify(fresh ? { id, fresh } : { id }) }),
+  beat: (id: string, tab: string, fresh = false, leaving = false) =>
+    call<{ online: number | null }>('/presence', { method: 'POST', keepalive: leaving, body: JSON.stringify({ id, tab, ...(fresh && { fresh }), ...(leaving && { leaving }) }) }),
   adminWriting: () => call<AdminWriting>('/admin/writing'),
   adminOnline: () => call<AdminOnline>('/admin/online'),
   adminVisitors: () => call<AdminVisitors>('/admin/visitors'),

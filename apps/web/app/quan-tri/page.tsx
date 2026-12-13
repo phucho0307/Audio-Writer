@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { api, type AdminFeedback, type AdminOnline, type AdminStats, type AdminVisitors, type AdminWriting, type OnlineUser } from '@/lib/api';
+import { useOnline } from '@/lib/presence';
 import { useAuth } from '@/lib/useAuth';
 
 /**
@@ -116,8 +117,6 @@ function span(from: string, to: string): string {
   const m = Math.round(s / 60);
   return m < 60 ? `${m} phút` : `${Math.floor(m / 60)} giờ ${m % 60 ? `${m % 60} phút` : ''}`.trim();
 }
-/** A page beats every minute; two missed and it is taken as closed. */
-const stillOpen = (lastSeen: string) => Date.now() - Date.parse(lastSeen) < 2 * 60_000;
 const RANGES = [
   { days: 1, label: 'Hôm nay' },
   { days: 7, label: '7 ngày' },
@@ -128,25 +127,25 @@ const RANGES = [
  * Who is here now and when people came before: accounts by name, guests by
  * the start of the random id their browser keeps ("Khách #3FA2"), so one
  * guest's visits can be followed without knowing who they are. Refreshes
- * every minute.
+ * every minute, and whenever the number online changes.
  */
 function OnlineNow() {
   const [data, setData] = useState<AdminOnline | null>(null);
   const [failed, setFailed] = useState(false);
   const [range, setRange] = useState(1);
   const [only, setOnly] = useState<string | null>(null);
+  const online = useOnline();
   useEffect(() => {
     const load = () => api.adminOnline().then((d) => { setData(d); setFailed(false); }, () => setFailed(true));
     void load();
     const t = setInterval(load, 60_000);
     return () => clearInterval(t);
-  }, []);
+  }, [online]);
 
   if (failed && !data) return <p className="text-[13px] text-[var(--color-son)]">Không tải được ai đang online.</p>;
   if (!data) return null;
 
-  const listed = [...data.members, ...(data.guestList ?? [])].sort((a, b) => Number(stillOpen(b.lastSeen)) - Number(stillOpen(a.lastSeen)));
-  const openNow = listed.filter((m) => stillOpen(m.lastSeen)).length;
+  const listed = [...data.members, ...(data.guestList ?? [])];
 
   // Midnight in Vietnam (UTC+7 all year), whatever the browser's own zone.
   const vnToday = new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
@@ -164,7 +163,7 @@ function OnlineNow() {
       <div className="flex items-baseline justify-between gap-4">
         <h2 className="text-[14px] font-medium">Đang online</h2>
         <span className="text-[12.5px] text-[var(--color-muted)]">
-          {openNow} đang mở web · {listed.length - openNow} vừa rời
+          {listed.length} người
         </span>
       </div>
       {listed.length === 0 ? (
@@ -175,7 +174,7 @@ function OnlineNow() {
             <li key={m.user.handle} className="flex items-center justify-between gap-3 px-4 py-2.5 text-[13px]">
               {name(m.user)}
               <span className="flex-none text-right text-[12px] tabular-nums text-[var(--color-muted)]">
-                vào lúc {clock(m.since)} · {stillOpen(m.lastSeen) ? <span className="text-[var(--color-accent)]">đang mở</span> : `rời lúc ${clock(m.lastSeen)}`}
+                vào lúc {clock(m.since)}
               </span>
             </li>
           ))}
@@ -213,7 +212,7 @@ function OnlineNow() {
                   <td className="max-w-[220px] px-4 py-2">{name(v.user)}</td>
                   <td className="whitespace-nowrap px-4 py-2 text-[var(--color-muted)]">{day(v.startedAt)}</td>
                   <td className="whitespace-nowrap px-4 py-2">
-                    {clock(v.startedAt)}–{v.now && stillOpen(v.endedAt) ? <span className="text-[var(--color-accent)]">nay</span> : clock(v.endedAt)}
+                    {clock(v.startedAt)}–{v.now ? <span className="text-[var(--color-accent)]">nay</span> : clock(v.endedAt)}
                   </td>
                   <td className="whitespace-nowrap px-4 py-2 text-right text-[var(--color-muted)]">{span(v.startedAt, v.endedAt)}</td>
                 </tr>
@@ -223,7 +222,7 @@ function OnlineNow() {
         </div>
       )}
       <p className="text-[12.5px] text-[var(--color-muted)]">
-        Giờ Việt Nam. Người vừa rời còn nằm trong “Đang online” thêm 15 phút; quay lại trong lúc đó thì tính chung một lượt. Khách chưa đăng nhập mang tên theo mã ngẫu nhiên của trình duyệt (cùng trình duyệt thì cùng mã). Bấm tên để chỉ xem người đó.
+        Giờ Việt Nam. “Đang online” là người đang xem web hoặc đang nghe; tắt web hay chuyển sang việc khác là bớt ngay, mất mạng thì sau 3 phút. Quay lại trong 15 phút thì tính chung một lượt. Khách chưa đăng nhập mang tên theo mã ngẫu nhiên của trình duyệt (cùng trình duyệt thì cùng mã). Bấm tên để chỉ xem người đó.
       </p>
     </section>
   );

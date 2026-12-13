@@ -28,7 +28,7 @@ function world(adminEmail = 'owner@x.vn') {
       const hits = [...sets(k)].filter(([, s]) => s >= lo && s <= top);
       return ws ? hits.flatMap(([m, s]) => [m, String(s)]) : hits.map(([m]) => m);
     },
-    zrange: async (k) => [...sets(k)].flatMap(([m, s]) => [m, String(s)]),
+    zrange: async (k, lo, hi, ws) => [...sets(k)].flatMap(([m, s]) => (ws ? [m, String(s)] : [m])),
     hset: async (k, f, v) => void hashes(k).set(f, v),
     hget: async (k, f) => hashes(k).get(f) ?? null,
     hdel: async (k, f) => void hashes(k).delete(f),
@@ -89,9 +89,46 @@ test('only admins receive the real online count', async () => {
 test('silence takes a person offline', async () => {
   const w = world();
   await w.svc.beat(uuid(1), 'ip');
-  w.z.set(`a:${uuid(1)}`, Date.now() - 15 * 60_000 - 1000);
+  w.z.set(`a:${uuid(1)}`, Date.now() - 3 * 60_000 - 1000);
   await w.svc.beat(uuid(2), 'ip');
   assert.equal(w.z.size, 1);
+});
+
+test('leaving takes a person offline at once, unless another tab or device is open', async () => {
+  const w = world();
+  const beat = (id, tab, leaving) => w.svc.beat(id, 'ip', '', false, tab, leaving);
+  const online = async () => {
+    const me = w.me;
+    w.me = { id: uuid(99), role: 'ADMIN' };
+    const r = await beat(uuid(99), 'ffffffff');
+    w.me = me;
+    return r.online - 1; // not counting the one who asks
+  };
+  await beat(uuid(1), 'aaaaaaaa');
+  await beat(uuid(1), 'bbbbbbbb');
+  assert.equal(await online(), 1);
+  await beat(uuid(1), 'aaaaaaaa', true);
+  assert.equal(await online(), 1);
+  await beat(uuid(1), 'bbbbbbbb', true);
+  assert.equal(await online(), 0);
+  assert.equal(w.guestVisits.length, 0); // may still come back to the same visit
+  await beat(uuid(1), 'aaaaaaaa');
+  assert.equal(await online(), 1);
+
+  w.me = { id: uuid(9) }; // an account on a phone and a computer
+  await beat(uuid(2), 'cccccccc');
+  await beat(uuid(3), 'dddddddd');
+  assert.equal(await online(), 2);
+  await beat(uuid(2), 'cccccccc', true);
+  assert.equal(await online(), 2);
+  await beat(uuid(3), 'dddddddd', true);
+  assert.equal(await online(), 1);
+
+  w.me = { id: uuid(99), role: 'ADMIN', email: 'owner@x.vn' };
+  const seen = await w.svc.people();
+  assert.deepEqual(seen.members.map((m) => m.user.handle), ['h99']);
+  assert.equal(seen.guestList.length, 1);
+  assert.equal(seen.history.find((v) => v.user.handle === 'h09').now, false);
 });
 
 test('signing in moves a guest to the account, and back out does not count them again', async () => {

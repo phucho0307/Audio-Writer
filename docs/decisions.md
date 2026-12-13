@@ -600,6 +600,7 @@ phiên đăng nhập đúng, nhưng ghép lại thì kẻ xấu ở lại trong 
 - **Heartbeat, không WebSocket:** trang đang mở báo về mỗi 60 giây. Redis giữ giờ báo cuối của từng người
   (sorted set), ai im quá 15 phút thì coi như đã rời đi. Chỉ cần một con số trễ vài phút thì WebSocket
   chỉ thêm kết nối phải giữ và code nối lại, mà vẫn cần ping để biết ai mất mạng.
+- *(Cách tính online dưới đây đã đổi, xem 11dd.)*
 - **Online = có tab mở trong 15 phút gần nhất**, kể cả tab chạy nền. Định nghĩa rộng, nhưng vẫn là
   người thật: một tài khoản chỉ tính một, không nhân số.
 - **Hiển thị trang chủ (3/12/2026):** chỉ tài khoản `ADMIN` thấy số online thật. Khách và tài khoản
@@ -838,6 +839,20 @@ một mã mới. Người thật không đều như vậy. Trình duyệt tự k
   không có Cloudflare, nên bật tắt lúc nào cũng được.
 - **Không dùng CAPTCHA cho mọi người:** làm phiền người đọc.
 
+## 11dd. Rời web là bớt số online ngay (14/12/2026)
+
+- **Trước:** ai im 15 phút mới bị trừ, nên con số luôn cao hơn thật. **Giờ:** trang tự báo "đã rời", số giảm ngay.
+- **Online = đang xem, hoặc đang nghe.** Trên điện thoại, web chỉ biết trang bị ẩn, không biết người dùng tắt hẳn
+  hay sang app khác. Nên trang bị ẩn là rời, trừ khi audio còn phát (nghe lúc tắt màn hình là cách dùng chính).
+  Audio dừng trong lúc ẩn thì cũng là rời; chờ 3 giây để khoảng nghỉ giữa hai chương không bị tính.
+- **Ghi theo từng tab, đếm theo người:** `tài khoản#tab`. Nếu ghi theo người thì đóng điện thoại sẽ xoá luôn
+  người đó dù máy tính vẫn đang mở.
+- **3 phút là lưới an toàn** cho máy sập, hết pin, mất mạng: không ai kịp báo. Nhịp mỗi phút, lỡ 3 nhịp thì trừ.
+- **Một lượt ghé vẫn gộp trong 15 phút:** chuyển app rồi quay lại không thành hai lượt. Hai khái niệm trước dùng
+  chung một hằng số, giờ tách ra.
+- **Admin báo nhịp mỗi 10 giây**, vì số online về theo nhịp của chính admin. Bảng tên tải lại khi số đó đổi,
+  không tải đều mỗi 10 giây, để không kéo cả lịch sử từ database.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.
@@ -973,8 +988,8 @@ của mình.
 **"Làm sao bạn biết có bao nhiêu người dùng?"** (mục 11s)
 Tự đo bằng heartbeat, không dùng Google Analytics.
 - *Heartbeat:* trang đang mở gửi một nhịp mỗi phút. Redis lưu lần nhịp cuối của từng người
-  trong một sorted set. "Đang online" là ai đã nhịp trong 15 phút gần nhất: điện thoại hay
-  đóng băng tab nền, nên khung ngắn hơn sẽ đếm hụt.
+  trong một sorted set. Rời trang thì trang báo ngay và bị trừ ngay; ai không
+  kịp báo (máy sập, mất mạng) thì bị trừ sau 3 phút (mục 11dd).
 - *Ai là một người:* người đã đăng nhập tính theo tài khoản, dù mở nhiều máy. Khách tính
   theo một id ngẫu nhiên do trình duyệt giữ, không lưu IP hay trang đã xem. Khi khách đăng
   nhập thì id đó gộp vào tài khoản, không bị đếm hai lần.
