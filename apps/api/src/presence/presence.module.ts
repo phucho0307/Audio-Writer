@@ -120,10 +120,11 @@ export class PresenceService {
         await this.prisma.visitor.upsert({
           where: { kind_id: key },
           create: { ...key, firstSeen: at, lastSeen: at },
-          update: { lastSeen: at, ...(fresh ? { visits: { increment: 1 } } : {}) },
+          // Only people are counted now, so one taken for a robot was not.
+          update: { lastSeen: at, robot: false, ...(fresh ? { visits: { increment: 1 } } : {}) },
         });
       } else if (fresh) {
-        await this.prisma.visitor.updateMany({ where: key, data: { visits: { increment: 1 } } });
+        await this.prisma.visitor.updateMany({ where: key, data: { robot: false, visits: { increment: 1 } } });
       }
       // Once per browser and account: this browser belongs to an account now.
       if (user && (await this.redis.client.set(`presence:claim:${id}`, '1', 'EX', 30 * 86_400, 'NX')) === 'OK') {
@@ -209,7 +210,7 @@ export class PresenceService {
     const ongoing = openOf(open, started);
     const guestOngoing = openOf(guestOpen, guestStarted);
     const since = new Date(now - HISTORY_DAYS * DAY_MS);
-    const [past, guestPast] = await Promise.all([
+    const [past, guestPast, robots] = await Promise.all([
       this.prisma.visit.findMany({
         where: { endedAt: { gte: since } },
         orderBy: { startedAt: 'desc' },
@@ -222,7 +223,9 @@ export class PresenceService {
         take: 2000,
         select: { visitorId: true, startedAt: true, endedAt: true },
       }),
+      this.prisma.visitor.findMany({ where: { kind: 'ANON', robot: true, lastSeen: { gte: since } }, select: { id: true } }),
     ]);
+    const robot = new Set(robots.map((v) => v.id));
     const guest = (id: string) => {
       const code = guestCode(id);
       return { handle: `khach-${code.toLowerCase()}`, displayName: `Khách #${code}`, admin: false, guest: true };
@@ -258,7 +261,7 @@ export class PresenceService {
         .map(({ userId, ...v }) => ({ ...v, user: who(userId)! as { handle: string; displayName: string; admin: boolean; guest?: boolean } }))
         .concat([
           ...[...guestOngoing.entries()].map(([id, v]) => ({ startedAt: new Date(v.start), endedAt: new Date(v.last), now: true, user: guest(id) })),
-          ...guestPast.map((v) => ({ startedAt: v.startedAt, endedAt: v.endedAt, now: false, user: guest(v.visitorId) })),
+          ...guestPast.filter((v) => !robot.has(v.visitorId)).map((v) => ({ startedAt: v.startedAt, endedAt: v.endedAt, now: false, user: guest(v.visitorId) })),
         ])
         .sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime()),
     };
@@ -288,6 +291,7 @@ export class PresenceService {
         WITH v AS (
           SELECT *, ("visits" >= 2) AS back
           FROM visitors
+          WHERE NOT robot
         )
         SELECT COUNT(*) FILTER (WHERE v.kind = 'ANON' AND NOT v.claimed)::int AS guests,
                COUNT(*) FILTER (WHERE v.kind = 'USER' AND u.id IS NOT NULL)::int AS members,

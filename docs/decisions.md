@@ -824,6 +824,10 @@ một mã mới. Người thật không đều như vậy. Trình duyệt tự k
 - **Đếm:** chỉ tính là khách, và chỉ cộng lượt đọc, khi có người chạm vào trang (chuột, ngón tay,
   bàn phím; sự kiện do script tạo ra không tính) hoặc để trang trước mắt 10 giây. Không chặn ai.
   Đổi lại, người vào rồi thoát ngay cũng không được đếm.
+- **Trừ robot cũ:** 370 trong 645 khách từ 2/12 tới 14/12 là robot: mã mới, mở một lần, không gửi gì
+  thêm, và nằm trong một chuỗi từ 8 lượt cách đều nhau (ví dụ 15,4 phút một lượt suốt 24 giờ), hoặc
+  từ 3 lượt trong cùng 5 giây. Thử với giờ ngẫu nhiên 12 lần, quy tắc chuỗi không bắt nhầm lượt nào.
+  Chỉ **đánh dấu** (cột `robot`), không xoá; ai bị nhầm mà quay lại thì tự được tính lại.
 - **robots.txt:** mời công cụ tìm kiếm, xin robot gom dữ liệu AI và công cụ SEO đừng vào. Đây là
   lời đề nghị, robot không nghe lời thì vẫn vào.
 - **Chưa dùng Cloudflare proxy:** phải sửa cách lấy IP trước, nếu không giới hạn lượt gọi sẽ gộp

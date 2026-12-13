@@ -40,6 +40,7 @@ function world(adminEmail = 'owner@x.vn') {
   const w = { me: null, rows, z, visits, guestVisits, writes: 0 };
   const prisma = {
     visitor: {
+      findMany: async () => [],
       upsert: async ({ where, create, update }) => {
         w.writes += 1;
         const k = `${where.kind_id.kind}:${where.kind_id.id}`;

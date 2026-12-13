@@ -784,6 +784,8 @@ model Visitor {
   kind      String // USER | ANON
   id        String   @db.Uuid
   claimed   Boolean  @default(false)
+  /// Found to be a program, not a person: left out of every count.
+  robot     Boolean  @default(false)
   firstSeen DateTime @default(now())
   /// Moved once a day, not on every heartbeat.
   lastSeen  DateTime @default(now())
