@@ -838,6 +838,9 @@ một mã mới. Người thật không đều như vậy. Trình duyệt tự k
   dải IP của Cloudflare**, vì ai cũng tự viết được header đó. Cùng một cấu hình chạy đúng cả khi có và
   không có Cloudflare, nên bật tắt lúc nào cũng được.
 - **Không dùng CAPTCHA cho mọi người:** làm phiền người đọc.
+- **Đã bật (23/12/2026):** tắt DNSSEC ở Spaceship, chuyển nameserver sang Cloudflare, SSL Full (strict),
+  mây cam cho `@` và `www` (`send` của email để xám). Bật Bot Fight Mode; chặn robot huấn luyện AI, vẫn
+  cho robot tìm kiếm và AI làm việc thay một người.
 
 ## 11dd. Rời web là bớt số online ngay (14/12/2026)
 
