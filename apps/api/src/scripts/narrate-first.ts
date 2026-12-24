@@ -1,6 +1,7 @@
 /**
- * Make the house voice for the first three chapters of every public story, on
- * this machine, straight into R2 and the live database.
+ * Make the house voice for the first three chapters of the public stories
+ * people actually open, on this machine, straight into R2 and the live
+ * database. The rest are made by the server when somebody presses play.
  *
  *   tools/vieneu/narrate-first.cmd          (starts the voice engine too)
  *   npx tsx src/scripts/narrate-first.ts    (engine already on VIENEU_URL)
@@ -33,6 +34,11 @@ import { VieneuTtsDriver } from '../tts/vieneu-tts.driver';
 dotenv({ path: resolve(__dirname, '../../../../.env'), quiet: true });
 
 const FIRST = 3;
+/**
+ * Views that count as "people open this". A robot once walked every story, so
+ * a handful of views means nothing.
+ */
+const MIN_VIEWS = 12;
 const DRY = process.argv.includes('--dry');
 const REPLACE_EDGE = process.argv.includes('--replace-edge');
 /** What this has made and deleted, so "one for one" holds across restarts. */
@@ -66,7 +72,7 @@ interface Todo {
 }
 
 /**
- * Stories people have opened first, then every chapter 1, every chapter 2,
+ * Stories a signed-in reader has a place in first, then every chapter 1, every chapter 2,
  * every chapter 3. Without the words: this is read before every chapter, and
  * all of them together are 9 MB.
  */
@@ -78,6 +84,7 @@ function missing(): Promise<Todo[]> {
     join stories s on s.id = b."storyId"
     where s.visibility = 'PUBLIC' and not b."isDraft" and c.depth < ${FIRST}
       and length(trim(c."textPlain")) > 0
+      and (s."viewCount" >= ${MIN_VIEWS} or exists (select 1 from reading_progress r where r."storyId" = s.id))
       and not exists (select 1 from audio_clips a where a."contributionId" = c.id and a.voice = ${VOICE})
       and not exists (select 1 from render_jobs j
         where j."contributionId" = c.id and j.voice = ${VOICE} and j.status in ('QUEUED', 'RUNNING'))

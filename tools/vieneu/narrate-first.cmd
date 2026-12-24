@@ -1,5 +1,5 @@
 @echo off
-rem Truc Ly for the first 3 chapters of every public story, made on this laptop.
+rem Truc Ly for the first 3 chapters of the public stories people open, made on this laptop.
 rem Close the windows to stop; run again to carry on where it left off.
 chcp 65001 >nul
 cd /d "%~dp0"

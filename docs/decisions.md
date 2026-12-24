@@ -861,8 +861,10 @@ một mã mới. Người thật không đều như vậy. Trình duyệt tự k
 - **Triệu chứng:** nghe hết chương 1, sang chương 2 thì im lặng.
 - **Đo:** server cần khoảng 1,45 giây để tạo 1 giây giọng Trúc Ly (đã trừ thời gian xếp hàng), tức là chậm hơn
   tốc độ nghe. Tạo trước đúng một chương, bắt đầu ở giây thứ 30, thì không bao giờ kịp.
-- **Tạo sẵn 3 chương đầu** của mọi truyện công khai, không tạo cả truyện: đủ hết 3.293 chương thì tốn thêm 5,3 GB,
-  vượt mức 9 GB, mà phần lớn không ai mở.
+- **Tạo sẵn 3 chương đầu, chỉ cho truyện có người mở** (có thành viên đang nghe dở, hoặc từ 12 lượt xem). Tạo đủ
+  3.293 chương thì tốn thêm 5,3 GB, vượt mức 9 GB. Ban đầu định làm 3 chương đầu của mọi truyện, nhưng mất khoảng 7
+  ngày laptop chạy liên tục, mà 1.166 trong 1.174 chương còn lại thuộc truyện chưa thành viên nào nghe.
+  **Đánh đổi:** người đầu tiên nghe một truyện ít người biết có thể phải chờ vài phút; từ người thứ hai thì có sẵn.
 - **Bấm nghe chương N là xếp hàng N+1, N+2, N+3**, ngay khi có tiếng, không đợi 30 giây. Ưu tiên ba bậc: người đang
   chờ, rồi chương sắp nghe, rồi truyện mới đăng.
 - **Giới hạn còn lại:** server vẫn chậm hơn người nghe, nên nghe liền nhiều chương chưa ai nghe thì sẽ có lúc đuổi kịp.
