@@ -872,6 +872,14 @@ một mã mới. Người thật không đều như vậy. Trình duyệt tự k
 - **Bài học:** "13–45 phút một chương" là thời gian từ lúc xin đến lúc xong, gồm cả xếp hàng. Lấy nó làm tốc độ máy
   thì sai gấp đôi. Muốn biết tốc độ phải tính từ lúc việc trước xong.
 
+## 11ff. Chỉ còn một giọng: Trúc Ly (24/12/2026)
+
+- **Vì sao bỏ Ngọc Huyền và Edge khỏi phần chọn giọng:** nhiều người từng phải chờ là do chọn Ngọc Huyền, giọng mới có
+  55 chương làm sẵn. Mỗi giọng thêm vào là một bộ audio phải tạo lại từ đầu, mà máy tạo giọng là chỗ nghẽn.
+- **Edge chỉ còn là dự phòng**, tự hiện khi máy tạo giọng Trúc Ly không chạy.
+- **Chương đã có Trúc Ly thì luôn phát Trúc Ly**, dù yêu cầu ghi giọng nào. Nếu không, lúc máy tạo giọng khởi động lại,
+  trang sẽ chuyển sang Edge và báo "chưa có giọng" cho những chương thật ra đã có sẵn.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.

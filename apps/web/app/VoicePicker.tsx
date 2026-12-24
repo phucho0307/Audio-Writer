@@ -24,6 +24,8 @@ export default function VoicePicker({
     const i = ORDER.indexOf(v.provider ?? '');
     return i < 0 ? ORDER.length : i;
   };
+  // One voice is not a choice.
+  if (voices.length < 2) return null;
   // Stable sort: within an engine, the order the API gives.
   const ordered = [...voices].sort((a, b) => rank(a) - rank(b));
 

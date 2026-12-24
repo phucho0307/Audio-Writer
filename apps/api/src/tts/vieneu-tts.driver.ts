@@ -26,10 +26,16 @@ import { TtsError, type SpeechResult, type TtsDriver, type Voice } from './tts-d
  *   retried.
  */
 
-/** Ids are ASCII; the sidecar knows the voices by their Vietnamese names. */
+/** The one voice of the site. Its clips are what everybody hears, whatever else is installed. */
+export const HOUSE_VOICE = 'vieneu:truc-ly';
+
+/**
+ * Ids are ASCII; the sidecar knows the voices by their Vietnamese names.
+ * One on purpose: every other voice had almost nothing made in advance, so
+ * whoever picked it waited many minutes for each chapter.
+ */
 const VOICES: (Voice & { name: string })[] = [
-  { id: 'vieneu:truc-ly', name: 'Trúc Ly', label: 'Trúc Ly · nữ Bắc' },
-  { id: 'vieneu:ngoc-huyen', name: 'Ngọc Huyền', label: 'Ngọc Huyền · nữ Bắc' },
+  { id: HOUSE_VOICE, name: 'Trúc Ly', label: 'Trúc Ly · nữ Bắc' },
 ];
 
 /** About half a minute of synthesis each on the dev laptop. */

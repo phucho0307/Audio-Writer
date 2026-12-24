@@ -37,8 +37,11 @@ export class MultiTtsDriver implements TtsDriver {
     return this.configured().length > 0;
   }
 
+  /** Only the house voice while its engine is up; the others are its stand-ins. */
   get voices(): readonly Voice[] {
-    return this.configured().flatMap((d) =>
+    const live = this.configured();
+    const house = live.filter((d) => d.name === 'vieneu');
+    return (house.length ? house : live).flatMap((d) =>
       d.voices.map((v) => ({ ...v, provider: v.provider ?? d.name })),
     );
   }

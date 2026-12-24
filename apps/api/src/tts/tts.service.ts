@@ -18,7 +18,7 @@ import { DomainEvents } from '../events/domain-events';
 import { PRIORITY, type NarrationJob } from '../queue/queue.constants';
 import ffmpegStatic from 'ffmpeg-static';
 import { EdgeTtsDriver } from './edge-tts.driver';
-import { VieneuTtsDriver } from './vieneu-tts.driver';
+import { HOUSE_VOICE, VieneuTtsDriver } from './vieneu-tts.driver';
 import { GeminiTtsDriver } from './gemini-tts.driver';
 import type { TtsDriver } from './tts-driver';
 import { PiperTtsDriver } from './piper-tts.driver';
@@ -156,11 +156,17 @@ export class TtsService implements OnModuleInit {
 
     const clips = await this.prisma.audioClip.findMany({
       where: {
-        voice,
+        voice: { in: [voice, HOUSE_VOICE] },
         contributionId: { in: contributions.map((c) => c.id) },
       },
     });
-    const byId = new Map(clips.map((c) => [c.contributionId, c]));
+    // The house voice wins wherever it exists: its engine being down for a
+    // minute, or a page opened with an older choice, must not hide audio that
+    // is already there.
+    const byId = new Map<string, (typeof clips)[number]>();
+    for (const c of clips) {
+      if (c.voice === HOUSE_VOICE || !byId.has(c.contributionId)) byId.set(c.contributionId, c);
+    }
 
     return contributions.map((c) => {
       const clip = byId.get(c.id);
@@ -533,8 +539,9 @@ export class TtsService implements OnModuleInit {
   ): Promise<NarrationTicket> {
     const contributionId = chapter.id;
 
-    const existing = await this.prisma.audioClip.findUnique({
-      where: { contributionId_voice: { contributionId, voice } },
+    // In the house voice counts as made, whichever voice was asked for.
+    const existing = await this.prisma.audioClip.findFirst({
+      where: { contributionId, voice: { in: [voice, HOUSE_VOICE] } },
     });
     if (existing) {
       return {
