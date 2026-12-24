@@ -35,8 +35,8 @@ export class NarrationPrerender implements OnModuleInit {
       await this.tts.prerenderHead(storyId);
     });
 
-    // Chapters added after publishing. A no-op unless PRERENDER_CHAPTERS is
-    // "all" and the story is public.
+    // Chapters added after publishing, within the first PRERENDER_CHAPTERS of a
+    // public story.
     this.events.on('chapter.committed', async ({ contributionId }) => {
       await this.tts.prerenderChapter(contributionId);
     });

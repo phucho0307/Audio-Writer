@@ -9,7 +9,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { Prisma, RenderKind, RenderStatus, Role } from '@prisma/client';
 import { Inject } from '@nestjs/common';
-import { createHash } from 'node:crypto';
+import { clipHash } from './clip-hash';
 import { PrismaService } from '../prisma/prisma.service';
 import { CurrentUserService } from '../auth/current-user.service';
 import { StoriesService } from '../stories/stories.service';
@@ -52,7 +52,17 @@ export interface NarrationTicket {
    * was queued.
    */
   estimatedMs: number | null;
+  /** The chapter after this one, queued along with it. Null when there is none. */
+  next?: NarrationTicket | null;
 }
+
+/**
+ * How many chapters after the one being listened to are made ahead: pressing
+ * play on chapter 1 starts chapters 2, 3 and 4. The house voice takes about
+ * 1.45 s of server time per second of speech, slower than it is heard, so one
+ * chapter ahead was never ready in time.
+ */
+export const AHEAD_CHAPTERS = 3;
 
 @Injectable()
 export class TtsService implements OnModuleInit {
@@ -219,36 +229,41 @@ export class TtsService implements OnModuleInit {
     );
 
     // Somebody is about to listen to six minutes of audio. Start the next
-    // chapter now, at bulk priority so it never delays anyone waiting on a
-    // chapter of their own. Deliberately not awaited and deliberately silent:
-    // a failure here costs a head start, not a narration, because asking for
-    // that chapter later queues it the ordinary way.
-    void this.prefetchNext(branchId, contributions, depth, voice);
-
-    return ticket;
+    // chapters now, behind anyone waiting on a chapter of their own. The
+    // player asks this for a chapter that already has audio too, when what
+    // comes after it is missing.
+    const next = await this.prefetchAhead(branchId, contributions, depth, voice);
+    return { ...ticket, next };
   }
 
   /**
-   * Queue the chapter after this one, if it exists and has no audio.
+   * Queue the chapters after this one that have no audio, nearest first, and
+   * hand back the nearest. The rest are not waited for, and failures are
+   * silent: they cost a head start, not a narration, because asking for that
+   * chapter later queues it the ordinary way.
    *
-   * One ahead, never recursive - it calls `enqueueOne` rather than
+   * A fixed few, never recursive - it calls `enqueueOne` rather than
    * `enqueueChapter`, so a prefetch cannot trigger another prefetch and walk
    * the whole branch off one click.
    */
-  private async prefetchNext(
+  private prefetchAhead(
     branchId: string,
     contributions: { id: string; depth: number; textPlain: string }[],
     depth: number,
     voice: string,
-  ): Promise<void> {
-    const next = contributions.find((c) => c.depth === depth + 1);
-    if (!next) return;
+  ): Promise<NarrationTicket | null> {
+    const ahead = contributions
+      .filter((c) => c.depth > depth && c.depth <= depth + AHEAD_CHAPTERS)
+      .sort((a, b) => a.depth - b.depth);
+    const queue = (c: (typeof ahead)[number]) =>
+      this.enqueueOne(branchId, c, voice, PRIORITY.AHEAD).catch(() => null);
 
-    try {
-      await this.enqueueOne(branchId, next, voice, PRIORITY.BULK);
-    } catch {
-      // Nothing to report and nobody to report it to.
-    }
+    const nearest = ahead.length ? queue(ahead[0]) : Promise.resolve(null);
+    void (async () => {
+      await nearest;
+      for (const c of ahead.slice(1)) await queue(c);
+    })();
+    return nearest;
   }
 
   /**
@@ -264,11 +279,9 @@ export class TtsService implements OnModuleInit {
    * must not queue two hundred syntheses against a quota measured in tens per
    * day, for a story nobody has opened yet.
    *
-   * Three is enough because prefetch covers everything after it: a reader who
-   * presses play on chapter one queues chapter two while six minutes of audio
-   * plays, which is far longer than a synthesis takes. Pre-rendering only has
-   * to bridge the gap until that loop starts, and the extra two chapters buy
-   * margin for a reader who skips ahead.
+   * Three, because prefetch covers what comes after: a reader who presses play
+   * on chapter one queues chapter four, with three chapters of listening
+   * before it is needed.
    *
    * The cost of publishing is therefore a constant rather than a function of
    * how long the book is.
@@ -328,23 +341,22 @@ export class TtsService implements OnModuleInit {
    * Publishing pre-renders what exists at that moment; this covers what is
    * written afterwards, so a public story never has a silent new chapter.
    * Only public stories, only real branches (a draft room's text is not
-   * final), and only when pre-rendering is unbounded - with a metered
-   * provider the head-of-story limit is the budget and this would bypass it.
+   * final), and only within the head-of-story limit, which is the budget.
    */
   async prerenderChapter(contributionId: string): Promise<boolean> {
-    if (!this.available || this.prerenderChapters !== Number.POSITIVE_INFINITY) {
-      return false;
-    }
+    if (!this.available) return false;
     const chapter = await this.prisma.contribution.findUnique({
       where: { id: contributionId },
       select: {
         id: true,
+        depth: true,
         textPlain: true,
         branchId: true,
         branch: { select: { isDraft: true, story: { select: { visibility: true } } } },
       },
     });
     if (!chapter || chapter.branch.isDraft) return false;
+    if (chapter.depth >= this.prerenderChapters) return false;
     if (chapter.branch.story.visibility !== 'PUBLIC') return false;
     const ticket = await this.enqueueOne(
       chapter.branchId,
@@ -497,11 +509,7 @@ export class TtsService implements OnModuleInit {
    * two forks that share a chapter share its audio.
    */
   private contentHash(textPlain: string, voice: string): string {
-    return createHash('sha256')
-      .update(
-        `${this.driver.fingerprintFor?.(voice) ?? this.driver.fingerprint}\u0000${voice}\u0000${textPlain}`,
-      )
-      .digest('hex');
+    return clipHash(this.driver.fingerprintFor?.(voice) ?? this.driver.fingerprint, voice, textPlain);
   }
 
   /**

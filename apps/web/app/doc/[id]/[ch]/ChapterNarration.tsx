@@ -23,13 +23,8 @@ const VOLUME_KEY = 'aw-volume';
 /** Set just before moving on, read by the next chapter's player. */
 const PLAY_ON_ARRIVAL = 'aw-play-on-arrival';
 const COUNTDOWN = 5;
-/**
- * Start making the next chapter's narration once this much of this one has
- * been heard. Early on purpose: a chapter takes over a minute to narrate, and
- * at 1.5x a five-minute chapter is over in about three. Half a minute in,
- * someone is listening rather than sampling.
- */
-const AHEAD_AFTER_SECONDS = 30;
+/** How many chapters after this one the server makes ahead (AHEAD_CHAPTERS in tts.service.ts). */
+const AHEAD_CHAPTERS = 3;
 const SKIP_SECONDS = 15;
 /** How often a playing chapter writes its position down. */
 const SAVE_EVERY_SECONDS = 5;
@@ -415,36 +410,34 @@ export default function ChapterNarration({
   }, [url, key]);
 
   /**
-   * Have the next chapter ready before this one ends.
+   * Have the next chapters ready before this one ends.
    *
-   * Moving on used to start everything from nothing: load the page's data,
-   * find there is no narration yet, queue it, wait ten seconds or more while
-   * the voice is made (over a minute). Someone listening with the screen off heard a long
-   * silence between every chapter. So, once this chapter has been playing a
-   * little while, the next one's narration is made (only then: one tapped and
-   * left costs nothing) and the data its page needs is fetched. Arriving finds
-   * both waiting, and the sound picks up within a moment.
+   * The voice is made slower than it is heard, so starting one chapter ahead
+   * left people sitting in silence for minutes. The moment a chapter plays,
+   * the server is asked for the three after it: pressing play on chapter 1
+   * starts chapter 4. The next page's data is fetched too, so arriving finds
+   * everything waiting.
    */
   const preparedFor = useRef<string | null>(null);
   useEffect(() => {
-    if (!next || !voice || !url || !playing || !length) return;
-    if (at < Math.min(AHEAD_AFTER_SECONDS, length / 2)) return;
-    const ahead = `${branchId}:${depth + 1}:${voice}`;
-    if (preparedFor.current === ahead) return;
-    preparedFor.current = ahead;
+    if (!next || !voice || !url || !playing) return;
+    const here = `${branchId}:${depth}:${voice}`;
+    if (preparedFor.current === here) return;
+    preparedFor.current = here;
     router.prefetch(next.href);
     void api.getStory(story.id).catch(() => {});
     void api.readChapter(branchId, depth + 1).catch(() => {});
     void (async () => {
       try {
         const all = await api.chapterAudio(branchId, voice);
-        const made = all.find((c) => c.depth === depth + 1)?.url;
-        if (made) {
-          nextAudio.current = { url: made, voice };
-          return;
-        }
-        const ticket = await api.narrateChapter(branchId, depth + 1, voice);
-        const clip = await awaitNarration(ticket, {});
+        const ahead = all.filter((c) => c.depth > depth && c.depth <= depth + AHEAD_CHAPTERS);
+        const made = ahead.find((c) => c.depth === depth + 1)?.url;
+        if (made) nextAudio.current = { url: made, voice };
+        if (ahead.every((c) => c.url)) return;
+        // Asking for this chapter, which has its audio, queues what follows.
+        const ticket = await api.narrateChapter(branchId, depth, voice);
+        if (made || !ticket.next) return;
+        const clip = await awaitNarration(ticket.next, {});
         nextAudio.current = { url: clip.url, voice };
         // The copy kept from before says there is nothing to play yet.
         forgetReads(`audio:${branchId}:`);
@@ -453,7 +446,7 @@ export default function ChapterNarration({
         // Not ready in advance is only the old behaviour: it is made on arrival.
       }
     })();
-  }, [next, voice, url, playing, length, at, branchId, depth, story.id, router]);
+  }, [next, voice, url, playing, branchId, depth, story.id, router]);
 
   // Loading a source resets the rate, so it is reapplied per track.
   useEffect(() => {

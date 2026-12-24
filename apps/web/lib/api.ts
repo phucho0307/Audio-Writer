@@ -314,6 +314,8 @@ export type NarrationTicket = {
   cached: boolean;
   /** Rough synthesis time, for the progress bar. Null when nothing was queued. */
   estimatedMs: number | null;
+  /** The chapter after this one, queued along with it. Null when there is none. */
+  next?: NarrationTicket | null;
 };
 
 export type NarrationJobState = {

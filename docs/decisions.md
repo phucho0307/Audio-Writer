@@ -856,6 +856,22 @@ một mã mới. Người thật không đều như vậy. Trình duyệt tự k
 - **Admin báo nhịp mỗi 10 giây**, vì số online về theo nhịp của chính admin. Bảng tên tải lại khi số đó đổi,
   không tải đều mỗi 10 giây, để không kéo cả lịch sử từ database.
 
+## 11ee. Giọng đọc phải đi trước người nghe ba chương (24/12/2026)
+
+- **Triệu chứng:** nghe hết chương 1, sang chương 2 thì im lặng.
+- **Đo:** server cần khoảng 1,45 giây để tạo 1 giây giọng Trúc Ly (đã trừ thời gian xếp hàng), tức là chậm hơn
+  tốc độ nghe. Tạo trước đúng một chương, bắt đầu ở giây thứ 30, thì không bao giờ kịp.
+- **Tạo sẵn 3 chương đầu** của mọi truyện công khai, không tạo cả truyện: đủ hết 3.293 chương thì tốn thêm 5,3 GB,
+  vượt mức 9 GB, mà phần lớn không ai mở.
+- **Bấm nghe chương N là xếp hàng N+1, N+2, N+3**, ngay khi có tiếng, không đợi 30 giây. Ưu tiên ba bậc: người đang
+  chờ, rồi chương sắp nghe, rồi truyện mới đăng.
+- **Giới hạn còn lại:** server vẫn chậm hơn người nghe, nên nghe liền nhiều chương chưa ai nghe thì sẽ có lúc đuổi kịp.
+- **Phần tạo sẵn chạy trên laptop, không qua hàng đợi của server** (`tools/vieneu/narrate-first.cmd`): laptop nhanh hơn,
+  và server được để trống cho người đang nghe. Script không ghi `render_jobs`, vì bộ dọn trên server thấy dòng không có
+  việc đi kèm sẽ tự xếp hàng lại. Dừng lúc nào cũng được, chạy lại thì làm tiếp phần thiếu.
+- **Bài học:** "13–45 phút một chương" là thời gian từ lúc xin đến lúc xong, gồm cả xếp hàng. Lấy nó làm tốc độ máy
+  thì sai gấp đôi. Muốn biết tốc độ phải tính từ lúc việc trước xong.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.

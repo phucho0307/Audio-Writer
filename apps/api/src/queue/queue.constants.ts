@@ -26,6 +26,8 @@ export interface NarrationJob {
 export const PRIORITY = {
   /** Somebody is looking at a spinner for this exact chapter. */
   INTERACTIVE: 2,
-  /** Whole-branch narration, and later the prefetch of the next chapter. */
+  /** The chapters after the one somebody is listening to right now. */
+  AHEAD: 5,
+  /** Whole-branch narration, and new stories. Nobody is waiting for these. */
   BULK: 10,
 } as const;
