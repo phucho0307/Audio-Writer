@@ -866,8 +866,8 @@ một mã mới. Người thật không đều như vậy. Trình duyệt tự k
 - **Bấm nghe chương N là xếp hàng N+1, N+2, N+3**, ngay khi có tiếng, không đợi 30 giây. Ưu tiên ba bậc: người đang
   chờ, rồi chương sắp nghe, rồi truyện mới đăng.
 - **Giới hạn còn lại:** server vẫn chậm hơn người nghe, nên nghe liền nhiều chương chưa ai nghe thì sẽ có lúc đuổi kịp.
-- **Phần tạo sẵn chạy trên laptop, không qua hàng đợi của server** (`tools/vieneu/narrate-first.cmd`): laptop nhanh hơn,
-  và server được để trống cho người đang nghe. Script không ghi `render_jobs`, vì bộ dọn trên server thấy dòng không có
+- **Phần tạo sẵn chạy trên laptop, không qua hàng đợi của server** (`tools/vieneu/narrate-first.cmd`): để
+  server trống cho người đang nghe. Laptop không nhanh hơn bao nhiêu (đo được 1,3 giây cho 1 giây giọng). Script không ghi `render_jobs`, vì bộ dọn trên server thấy dòng không có
   việc đi kèm sẽ tự xếp hàng lại. Dừng lúc nào cũng được, chạy lại thì làm tiếp phần thiếu.
 - **Bài học:** "13–45 phút một chương" là thời gian từ lúc xin đến lúc xong, gồm cả xếp hàng. Lấy nó làm tốc độ máy
   thì sai gấp đôi. Muốn biết tốc độ phải tính từ lúc việc trước xong.
