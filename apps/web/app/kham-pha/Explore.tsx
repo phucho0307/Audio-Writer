@@ -194,7 +194,15 @@ export default function Explore({
   const toggleGenre = (g: string) =>
     setPicked((cur) => (cur.includes(g) ? cur.filter((x) => x !== g) : [...cur, g]));
 
-  const featured = !loading || head?.featured ? head?.featured ?? null : null;
+  // The answer to a search or filter names no lead story. The one already on
+  // screen stays: taking it away shortens the page above the search box, and
+  // where the browser does not make up for that the box jumps out of view on
+  // the first letter typed.
+  const [lead, setLead] = useState(first?.featured ?? null);
+  useEffect(() => {
+    if (head?.featured) setLead(head.featured);
+  }, [head]);
+  const featured = shelf === 'all' ? head?.featured ?? lead : null;
   const totalShown = head?.total ?? 0;
 
   return (
@@ -358,7 +366,7 @@ export default function Explore({
         </div>
 
         <div ref={end} aria-hidden />
-        {items.length > 0 && items.length < totalShown - (featured ? 1 : 0) && (
+        {items.length > 0 && items.length < totalShown - (head?.featured ? 1 : 0) && (
           <button type="button" onClick={() => { setError(null); loadMore(); }} disabled={loadingMore} className="btn btn-ghost self-center">
             {loadingMore ? 'Đang tải…' : <>Xem thêm <span aria-hidden>↓</span></>}
           </button>

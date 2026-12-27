@@ -29,9 +29,3 @@ export type ChineseWork = {
 
 export const CHINESE_WORKS = catalog.works as ChineseWork[];
 export const CHINESE_SHELF_NAME = catalog.name;
-
-export function matchesChineseSearch(work: ChineseWork, query: string): boolean {
-  const fold = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/\btrong sinh\b/g, 'trung sinh');
-  const text = fold(`${work.title} ${work.authorName} ${work.genres.join(' ')} ${work.sourceName}`);
-  return fold(query).trim().split(/\s+/).filter(Boolean).every((word) => text.includes(word));
-}

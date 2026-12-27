@@ -20,9 +20,3 @@ export type PodcastWork = {
 
 export const PODCASTS = catalog.works as PodcastWork[];
 export const PODCAST_SHELF_NAME = catalog.name;
-
-export function matchesPodcastSearch(work: PodcastWork, query: string): boolean {
-  const fold = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
-  const text = fold(`${work.title} ${work.hostName} ${work.genres.join(' ')}`);
-  return fold(query).trim().split(/\s+/).filter(Boolean).every((word) => text.includes(word));
-}

@@ -2,8 +2,9 @@ import 'server-only';
 import type { Story } from './api';
 import { BRAND } from './brand';
 import { storyAuthorHandle } from './chapter-author';
-import { CHINESE_WORKS, matchesChineseSearch, type ChineseWork } from './chinese-catalog';
-import { PODCASTS, matchesPodcastSearch, type PodcastWork } from './podcast-catalog';
+import { CHINESE_WORKS, type ChineseWork } from './chinese-catalog';
+import { PODCASTS, type PodcastWork } from './podcast-catalog';
+import { fold, rank, searchText, type SearchText } from './shelf-search';
 import { postedAt } from './posted';
 import { storyRating } from './ratings';
 import { blurb, SHELF_PAGE, type Shelf, type ShelfFeature, type ShelfItem, type ShelfPage, type SortBy } from './shelf';
@@ -28,8 +29,8 @@ const FRESH_MS = 60_000;
  */
 const PINNED_FEATURE = '883e085f-9658-4276-94f5-d6b564649904'; // Căn Hộ 704
 
-type Entry = { story: Story; genres: string[]; keys: Set<string>; item: ShelfItem } & (
-  | { kind: 'story'; text: string }
+type Entry = { story: Story; genres: string[]; keys: Set<string>; text: SearchText; item: ShelfItem } & (
+  | { kind: 'story' }
   | { kind: 'chinese'; work: ChineseWork }
   | { kind: 'podcast'; work: PodcastWork }
 );
@@ -43,11 +44,6 @@ interface Loaded {
   podcast: Entry[];
   /** Answers already worked out from this copy. */
   answers: Map<string, ShelfPage>;
-}
-
-function foldSearch(text: string): string {
-  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
 }
 
 const lowerOf = (list: string[]) => new Set(list.map((g) => g.toLocaleLowerCase('vi')));
@@ -81,7 +77,7 @@ function build(all: Story[]): Loaded {
       story,
       genres: story.genres,
       keys: lowerOf(story.genres),
-      text: foldSearch(`${story.title} ${story.synopsis ?? ''} ${storyAuthorHandle(story) ?? ''} ${story.genres.join(' ')}`),
+      text: searchText(story.title, storyAuthorHandle(story), `${story.synopsis ?? ''} ${story.genres.join(' ')}`),
       item: {
         ...card(story, {
           id: story.id,
@@ -105,6 +101,7 @@ function build(all: Story[]): Loaded {
       story,
       genres: work.genres,
       keys: lowerOf(work.genres),
+      text: searchText(work.title, work.authorName, `${work.genres.join(' ')} ${work.sourceName}`),
       item: card(story, {
         id: work.id,
         href: `/doc/${work.nativeStoryId}`,
@@ -126,6 +123,7 @@ function build(all: Story[]): Loaded {
       story,
       genres: work.genres,
       keys: lowerOf(work.genres),
+      text: searchText(work.title, work.hostName, work.genres.join(' ')),
       item: card(story, {
         id: work.id,
         href: `/doc/${work.nativeStoryId}`,
@@ -223,24 +221,21 @@ export async function shelfPage(ask: ShelfAsk): Promise<ShelfPage> {
 }
 
 function work(from: Loaded, { shelf, genres: picked, query, sort, page }: ShelfAsk): ShelfPage {
-  const words = foldSearch(query).split(/\s+/).filter(Boolean);
-  const matching: Entry[] = [
-    ...(shelf === 'all' || shelf === 'library'
-      ? from.own.filter((e) => e.kind === 'story' && words.every((w) => e.text.includes(w)))
-      : []),
-    ...(shelf === 'all' || shelf === 'chinese'
-      ? from.chinese.filter((e) => e.kind === 'chinese' && (!words.length || matchesChineseSearch(e.work, query)))
-      : []),
-    ...(shelf === 'podcast'
-      ? from.podcast.filter((e) => e.kind === 'podcast' && (!words.length || matchesPodcastSearch(e.work, query)))
-      : []),
+  const asked = fold(query);
+  const onShelf: Entry[] = [
+    ...(shelf === 'all' || shelf === 'library' ? from.own : []),
+    ...(shelf === 'all' || shelf === 'chinese' ? from.chinese : []),
+    ...(shelf === 'podcast' ? from.podcast : []),
   ];
+  const ranks = new Map(asked ? onShelf.map((e) => [e, rank(e.text, asked)]) : []);
+  // Only punctuation typed is a search that finds nothing, not everything.
+  const matching = query.trim() ? onShelf.filter((e) => ranks.get(e)) : onShelf;
   // Several genres narrow: a work must carry all of them.
   const shown = matching.filter((e) => picked.every((g) => e.keys.has(g)));
 
   // The lead story, and only while nothing is filtered - under a filter the
   // grid is the answer to the question that was asked.
-  const leads = shelf === 'all' && sort === 'popular' && !words.length && !picked.length && from.stories.length > 2;
+  const leads = shelf === 'all' && sort === 'popular' && !query.trim() && !picked.length && from.stories.length > 2;
   const pinned = leads ? from.own.find((e) => e.story.id === PINNED_FEATURE) : undefined;
   const lead = leads
     ? (pinned ?? [...from.own].sort((a, b) => b.story.viewCount - a.story.viewCount)[0])
@@ -248,8 +243,9 @@ function work(from: Loaded, { shelf, genres: picked, query, sort, page }: ShelfA
 
   const entries = shown.filter((e) => e !== lead);
   const keys = new Map(entries.map((e) => [e, sortKey(e.story, sort)]));
+  // The best answer to a search first, then the chosen order among equals.
   // Stable sort, so equal keys keep their shelf order.
-  entries.sort((x, y) => keys.get(y)! - keys.get(x)!);
+  entries.sort((x, y) => (ranks.get(y) ?? 0) - (ranks.get(x) ?? 0) || keys.get(y)! - keys.get(x)!);
 
   const start = (page - 1) * SHELF_PAGE;
   const answer: ShelfPage = {

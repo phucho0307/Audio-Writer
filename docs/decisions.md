@@ -913,6 +913,17 @@ một mã mới. Người thật không đều như vậy. Trình duyệt tự k
   bản model, nên file làm ở đâu cũng dùng chung được.
 - **Bảo mật:** máy thuê chỉ nhận chữ và trả audio, không có mật khẩu database hay kho lưu trữ. Không có khoá thì bị từ chối.
 
+## 11ii. Gõ đúng tên truyện mà nó đứng thứ ba (27/12/2026)
+
+- **Lỗi thấy được:** ở kệ "Tất cả", gõ đúng tên "Hồi Kết Cho Kẻ Phản Bội" thì hai truyện không liên quan hiện trước. Trên
+  điện thoại mỗi hàng có hai bìa, nên truyện cần tìm nằm ngoài màn hình và trông như tìm không ra.
+- **Nguyên nhân:** kết quả chỉ xếp theo lượt xem, và chữ khớp ở đâu cũng tính, kể cả rải rác trong phần giới thiệu.
+- **Sửa:** xếp theo độ khớp trước, lượt xem sau: đúng tên, rồi tên có cụm đó, rồi tên có đủ chữ, rồi tác giả, cuối cùng mới
+  tới phần giới thiệu. Chữ phải khớp từ đầu chữ, nên "ho" không còn khớp với "cho". Thử tên của cả 775 truyện, truyện nào
+  cũng ra đầu tiên.
+- **Lỗi thứ hai:** gõ chữ đầu tiên thì truyện nổi bật ở đầu trang biến mất, trang ngắn lại và ô tìm kiếm nhảy lên. Chrome tự
+  bù vị trí nên không thấy lỗi; trình duyệt không tự bù thì bị. Giờ truyện nổi bật đứng yên trong lúc tìm.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.
