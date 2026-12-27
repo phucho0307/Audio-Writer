@@ -906,6 +906,9 @@ một mã mới. Người thật không đều như vậy. Trình duyệt tự k
   12 phút trên server.
 - **Vấp phải:** lần thử đầu đứng chờ mãi vì hết card L4 trống. Giờ khai báo ba loại card theo thứ tự giá, loại này hết thì
   dùng loại kia.
+- **Mã khoá đúng mà vẫn bị từ chối:** Modal bắt cho phép từng mã ở từng môi trường, mã mới tạo thì chưa được phép ở đâu cả.
+  Mất gần một tiếng vì cứ nghĩ là dán sai. Bài học: xem mã có quyền gì trước khi bắt người khác tạo lại mã.
+- **Đo trên web thật:** 37 giây một chương khi GPU phải bật từ đầu, khoảng 15 đến 20 giây khi nó đang bật sẵn.
 - **Khi GPU hỏng hoặc hết tiền tháng:** server tự đọc như trước, và 10 phút sau mới thử lại GPU. Cùng một giọng, cùng một
   bản model, nên file làm ở đâu cũng dùng chung được.
 - **Bảo mật:** máy thuê chỉ nhận chữ và trả audio, không có mật khẩu database hay kho lưu trữ. Không có khoá thì bị từ chối.
