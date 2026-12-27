@@ -882,6 +882,18 @@ một mã mới. Người thật không đều như vậy. Trình duyệt tự k
 - **Chương đã có Trúc Ly thì luôn phát Trúc Ly**, dù yêu cầu ghi giọng nào. Nếu không, lúc máy tạo giọng khởi động lại,
   trang sẽ chuyển sang Edge và báo "chưa có giọng" cho những chương thật ra đã có sẵn.
 
+## 11gg. Giọng đọc hỏng ba ngày mà không ai biết (27/12/2026)
+
+- **Chuyện gì xảy ra:** từ 25/12 mọi lần tạo giọng trên server đều lỗi. Chương có sẵn audio vẫn nghe được, còn chương
+  chưa có thì người dùng chờ từ 6 đến 22 phút rồi nhận lỗi. Hai người gặp phải, một người vừa đăng ký.
+- **Nguyên nhân:** `requirements.txt` chỉ khoá phiên bản `vieneu`, còn `vieneu` tự xin "`tokenizers` từ 0.20 trở lên".
+  Lúc server cài lại, bản mới nhất là 1.0, bản này đã bỏ hàm `encode` mà `vieneu` gọi. Code không đổi dòng nào mà vẫn hỏng.
+- **Sửa:** khoá đúng phiên bản của cả 80 thư viện, lấy từ laptop vừa đọc xong 59 chương. Cài lại lúc nào cũng ra y như nhau.
+- **Vì sao không có báo động:** kiểm tra sức khoẻ chỉ hỏi "model nạp xong chưa", nên máy tạo giọng vẫn báo khoẻ trong khi
+  không đọc được chữ nào, và Edge không bao giờ được gọi vào thay. Giờ nó đọc thử một câu lúc khởi động; đọc không được
+  thì báo hỏng và Edge thay vào.
+- **Bài học:** kiểm tra sức khoẻ phải thử đúng việc người dùng cần, không chỉ thử xem tiến trình còn sống.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.

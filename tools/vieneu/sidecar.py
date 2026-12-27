@@ -16,7 +16,8 @@ its time loading a file it is about to throw away.
 
 Endpoints
 ---------
-  GET  /healthz            {ok, voices, fingerprint, sampleRate, queued}
+  GET  /healthz            {ok, voices, fingerprint, sampleRate, queued};
+                           503 {error} if it loaded but cannot speak
   POST /jobs?voice=...     UTF-8 text in; 202 {id} at once
   GET  /jobs/<id>          202 {state} while waiting or speaking;
                            200 raw signed 16-bit little-endian mono PCM when done
@@ -89,8 +90,20 @@ class Engine:
         self.jobs: dict[str, dict] = {}
         self.todo: queue.Queue[str] = queue.Queue()
         self.guard = threading.Lock()
+        self.broken = self._try_out()
         threading.Thread(target=self._work, daemon=True).start()
         log.info("loaded in %.1fs, %d voices", time.time() - started, len(self.voices))
+
+    def _try_out(self) -> str | None:
+        # Loading can succeed while speaking cannot (a library vieneu calls
+        # changed under it). Say so in /healthz, so the API lets Edge stand in
+        # instead of handing readers a voice that only fails.
+        try:
+            self._speak("Xin chào.", self.voices[0])
+            return None
+        except Exception as e:  # noqa: BLE001 - reported by /healthz
+            log.exception("loaded, but cannot speak")
+            return str(e)[:300] or type(e).__name__
 
     def submit(self, text: str, voice: str) -> str:
         if voice not in self.voices:
@@ -150,8 +163,10 @@ class Engine:
 def app_for(engine: Engine) -> FastAPI:
     app = FastAPI()
 
-    @app.get("/healthz")
-    def healthz() -> dict:
+    @app.get("/healthz", response_model=None)
+    def healthz() -> dict | JSONResponse:
+        if engine.broken:
+            return JSONResponse({"ok": False, "error": engine.broken}, status_code=503)
         return {
             "ok": True,
             "voices": engine.voices,
