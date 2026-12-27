@@ -65,6 +65,26 @@ export function vieneuPieces(text: string, max = PIECE_CHARS): string[] {
   return out;
 }
 
+/**
+ * The same voice on a rented GPU (`tools/vieneu/modal_app.py`): a chapter in
+ * seconds instead of minutes. It bills by the second and only while it runs,
+ * and stops for the month when its budget is spent, so the sidecar on this
+ * server stays the one that can always be fallen back to.
+ */
+export interface VieneuGpu {
+  url: string;
+  key: string;
+  secret: string;
+}
+
+/** What both of them run. The sidecar says so itself; needed when only the GPU is up. */
+const FINGERPRINT = 'vieneu:v3turbo:3.8.4';
+/** After the GPU fails, how long everything goes to the sidecar before it is tried again. */
+const GPU_REST_MS = 10 * 60_000;
+/** A whole chapter, the GPU's start-up and a chapter ahead of it in line included. */
+const GPU_TIMEOUT_MS = 8 * 60_000;
+const GPU_ESTIMATE_MS = 45_000;
+
 interface Health {
   ok: boolean;
   voices: string[];
@@ -98,11 +118,13 @@ export class VieneuTtsDriver implements TtsDriver {
   private readonly logger = new Logger(VieneuTtsDriver.name);
   private health: Health | null = null;
   private warned = false;
+  private gpuRestsUntil = 0;
 
   constructor(
     private readonly baseUrl: string,
     /** One piece, from submitting it to its audio, queue included. */
     private readonly timeoutMs = 30 * 60_000,
+    private readonly gpu: VieneuGpu | null = null,
   ) {}
 
   /**
@@ -145,7 +167,11 @@ export class VieneuTtsDriver implements TtsDriver {
   }
 
   isConfigured(): boolean {
-    return this.health !== null;
+    return this.health !== null || this.gpuUsable();
+  }
+
+  private gpuUsable(): boolean {
+    return this.gpu !== null && Date.now() >= this.gpuRestsUntil;
   }
 
   get voices(): readonly Voice[] {
@@ -153,19 +179,31 @@ export class VieneuTtsDriver implements TtsDriver {
   }
 
   get fingerprint(): string {
-    if (!this.health) throw new TtsError('vieneu sidecar is not available');
-    return this.health.fingerprint;
+    if (this.health) return this.health.fingerprint;
+    if (this.gpu) return FINGERPRINT;
+    throw new TtsError('vieneu sidecar is not available');
   }
 
-  /** About 19 characters per second of speech, made at ~1.3x realtime. */
+  /** About 19 characters per second of speech, made at ~1.3x realtime on the CPU. */
   estimateMs(text: string): number {
+    if (this.gpuUsable()) return GPU_ESTIMATE_MS;
     return Math.round(5_000 + text.length * 42);
   }
 
   async speak(text: string, voice: string): Promise<SpeechResult> {
-    if (!this.health) throw new TtsError('vieneu sidecar is not available');
     const v = VOICES.find((x) => x.id === voice);
     if (!v) throw new TtsError(`not a vieneu voice: ${voice}`);
+
+    if (this.gpu && this.gpuUsable() && text.trim()) {
+      try {
+        const { pcm, sampleRate } = await this.onGpu(this.gpu, text, v.name);
+        return this.result(pcm, sampleRate, voice);
+      } catch (err) {
+        this.gpuRestsUntil = Date.now() + GPU_REST_MS;
+        this.logger.warn(`GPU voice failed (${(err as Error).message}); using this server for ${GPU_REST_MS / 60_000} minutes`);
+      }
+    }
+    if (!this.health) throw new TtsError('vieneu sidecar is not available');
 
     const pieces = vieneuPieces(text);
     if (!pieces.length) throw new TtsError('nothing to speak');
@@ -178,13 +216,36 @@ export class VieneuTtsDriver implements TtsDriver {
       pcm.push(got.pcm);
     }
 
-    const all = Buffer.concat(pcm);
+    return this.result(Buffer.concat(pcm), sampleRate, voice);
+  }
+
+  private result(pcm: Buffer, sampleRate: number, voice: string): SpeechResult {
     return {
-      wav: pcmToWav(all, sampleRate),
-      durationMs: Math.round((all.length / 2 / sampleRate) * 1000),
+      wav: pcmToWav(pcm, sampleRate),
+      durationMs: Math.round((pcm.length / 2 / sampleRate) * 1000),
       voice,
       provider: this.name,
     };
+  }
+
+  /** The whole chapter in one request: the GPU is fastest speaking many sentences at once. */
+  private async onGpu(gpu: VieneuGpu, text: string, name: string): Promise<{ pcm: Buffer; sampleRate: number }> {
+    const url = new URL(gpu.url);
+    url.searchParams.set('voice', name);
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'text/plain; charset=utf-8', 'modal-key': gpu.key, 'modal-secret': gpu.secret },
+      body: Buffer.from(text, 'utf-8'),
+      signal: AbortSignal.timeout(GPU_TIMEOUT_MS),
+    });
+    if (!res.ok) throw new TtsError(`${res.status} ${(await res.text().catch(() => '')).slice(0, 200)}`, res.status);
+    const sampleRate = Number(res.headers.get('x-sample-rate'));
+    const pcm = Buffer.from(await res.arrayBuffer());
+    // Its own length, because a proxy on the way may re-chunk the response.
+    if (!sampleRate || !pcm.length || pcm.length !== Number(res.headers.get('x-pcm-bytes'))) {
+      throw new TtsError(`incomplete audio (${pcm.length} bytes)`);
+    }
+    return { pcm, sampleRate };
   }
 
   /** Submit one piece, then ask for it until it is ready. A sidecar restart in between loses the job, so it is resubmitted, once. */

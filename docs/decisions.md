@@ -894,6 +894,22 @@ một mã mới. Người thật không đều như vậy. Trình duyệt tự k
   thì báo hỏng và Edge thay vào.
 - **Bài học:** kiểm tra sức khoẻ phải thử đúng việc người dùng cần, không chỉ thử xem tiến trình còn sống.
 
+## 11hh. Thuê GPU theo giây để đọc truyện mới (27/12/2026)
+
+- **Vấn đề:** truyện cũ có thể làm sẵn, còn truyện vừa viết thì người viết muốn nghe liền. Trong 30 ngày, 19 người bấm
+  đọc 43 chương của chính họ và một nửa số lần phải chờ hơn 18 phút, vì server chỉ có CPU.
+- **Các cách đã cân nhắc:** server có GPU chạy cả tháng tốn khoảng 640 USD cho một việc chỉ cần vài phút mỗi ngày.
+  Google Cloud Run tự tắt nhưng có thể giữ máy thêm tới 10 phút sau mỗi lần dùng, phần đó cũng tính tiền.
+- **Chọn Modal:** tính tiền từng giây, tự tắt sau 20 giây không có việc, tặng 30 USD mỗi tháng. Đặt mức dùng tối đa bằng
+  đúng số được tặng, nên không thể bị trừ thẻ ngoài ý muốn.
+- **Đo được:** một chương dài 7 phút 33 giây đọc xong trong 6,4 giây. Kể cả bật máy từ đầu là khoảng 31 giây, so với gần
+  12 phút trên server.
+- **Vấp phải:** lần thử đầu đứng chờ mãi vì hết card L4 trống. Giờ khai báo ba loại card theo thứ tự giá, loại này hết thì
+  dùng loại kia.
+- **Khi GPU hỏng hoặc hết tiền tháng:** server tự đọc như trước, và 10 phút sau mới thử lại GPU. Cùng một giọng, cùng một
+  bản model, nên file làm ở đâu cũng dùng chung được.
+- **Bảo mật:** máy thuê chỉ nhận chữ và trả audio, không có mật khẩu database hay kho lưu trữ. Không có khoá thì bị từ chối.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.

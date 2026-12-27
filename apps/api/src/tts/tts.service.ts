@@ -18,7 +18,7 @@ import { DomainEvents } from '../events/domain-events';
 import { PRIORITY, type NarrationJob } from '../queue/queue.constants';
 import ffmpegStatic from 'ffmpeg-static';
 import { EdgeTtsDriver } from './edge-tts.driver';
-import { HOUSE_VOICE, VieneuTtsDriver } from './vieneu-tts.driver';
+import { HOUSE_VOICE, VieneuTtsDriver, type VieneuGpu } from './vieneu-tts.driver';
 import { GeminiTtsDriver } from './gemini-tts.driver';
 import type { TtsDriver } from './tts-driver';
 import { PiperTtsDriver } from './piper-tts.driver';
@@ -105,6 +105,7 @@ export class TtsService implements OnModuleInit {
         new VieneuTtsDriver(
           this.config.get<string>('VIENEU_URL', 'http://127.0.0.1:5063'),
           Number(this.config.get<string>('VIENEU_TIMEOUT_MS', String(30 * 60_000))),
+          this.vieneuGpu(),
         ),
       piper: () =>
         new PiperTtsDriver(
@@ -128,6 +129,14 @@ export class TtsService implements OnModuleInit {
       head.toLowerCase() === 'all'
         ? Number.POSITIVE_INFINITY
         : Math.max(0, Number(head) || 0);
+  }
+
+  /** All three or nothing: without its key the GPU only answers 401. */
+  private vieneuGpu(): VieneuGpu | null {
+    const url = this.config.get<string>('VIENEU_GPU_URL', '').trim();
+    const key = this.config.get<string>('VIENEU_GPU_KEY', '').trim();
+    const secret = this.config.get<string>('VIENEU_GPU_SECRET', '').trim();
+    return url && key && secret ? { url, key, secret } : null;
   }
 
   async onModuleInit(): Promise<void> {
