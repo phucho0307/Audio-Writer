@@ -1,4 +1,4 @@
-import { TRACKS } from '@/lib/background-music';
+import MusicPicker from '../MusicPicker';
 
 /**
  * What listening here is like, said once near the top of the shelf: no ads
@@ -19,7 +19,7 @@ const PERKS = [
   },
   {
     title: 'Tự chọn nhạc nền',
-    body: `${TRACKS.length} bản nhạc nền phát dưới giọng đọc. Đổi bài hoặc tắt trong nút Tuỳ chỉnh của trình phát.`,
+    body: <MusicPicker />,
     icon: (
       <>
         <path d="M9 18V5l11-2v13" />
@@ -43,7 +43,7 @@ const PERKS = [
 
 export default function ListeningPerks() {
   return (
-    <section aria-label="Nghe truyện trên trang này" className="grid gap-3 sm:grid-cols-3">
+    <section aria-label="Nghe truyện trên trang này" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
       {PERKS.map((p) => (
         <div
           key={p.title}
@@ -56,7 +56,7 @@ export default function ListeningPerks() {
           </span>
           <div className="flex min-w-0 flex-col gap-1">
             <h3 className="text-[14px] font-semibold text-[var(--color-ink)]">{p.title}</h3>
-            <p className="text-[12.5px] leading-relaxed text-[var(--color-muted)]">{p.body}</p>
+            <div className="text-[12.5px] leading-relaxed text-[var(--color-muted)]">{p.body}</div>
           </div>
         </div>
       ))}

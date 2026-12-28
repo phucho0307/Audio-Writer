@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { api, type BackgroundTrackOption } from './api';
 
 /**
  * Music under the narration: on by default with "Bóng lá rơi". Its level is
@@ -8,8 +9,8 @@ import { useEffect, useState } from 'react';
  * with it. The listener can pick another track or switch the music off;
  * switching it off keeps the chosen track for when it comes back on.
  *
- * The site owner's own tracks, stored on R2 (`background-music/`). Listed here
- * rather than fetched, so the picker shows at once and costs no request.
+ * These built-in tracks are available immediately. The catalogue also
+ * includes the additional recordings registered in the database.
  */
 export interface MusicTrack {
   id: string;
@@ -45,6 +46,18 @@ const ON_KEY = 'aw-music-on';
 /** What plays until the listener picks something else. */
 export const DEFAULT_TRACK_ID = 'zWbpgD8m4RM'; // Bóng lá rơi
 const EVENT = 'aw-music-change';
+let options: BackgroundTrackOption[] = TRACKS;
+let lastAdditions: BackgroundTrackOption[] | undefined;
+
+async function loadTrackOptions() {
+  const additions = await api.backgroundTracks();
+  if (additions === lastAdditions) return;
+  const byId = new Map<string, BackgroundTrackOption>(TRACKS.map((track) => [track.id, track]));
+  for (const track of additions) byId.set(track.id, track);
+  options = Array.from(byId.values()).sort((a, b) => a.title.localeCompare(b.title, 'vi'));
+  lastAdditions = additions;
+  window.dispatchEvent(new Event(EVENT));
+}
 /** Under a voice, music wants to be heard, not listened to: 15% of full level. */
 export const MUSIC_CEILING = 0.15;
 
@@ -57,6 +70,7 @@ export const quietUrl = (t: MusicTrack): string =>
   `${new URL(t.url).origin}/background-music/quiet-15/${t.id}.m4a`;
 
 export interface MusicChoice {
+  options: BackgroundTrackOption[];
   /** What is playing: the chosen track while music is on, otherwise null. */
   track: MusicTrack | null;
   /** The chosen track, kept while music is off. */
@@ -90,9 +104,9 @@ function read(): MusicChoice {
     id = localStorage.getItem(TRACK_KEY);
     on = localStorage.getItem(ON_KEY) !== '0';
   } catch {}
-  const chosen = TRACKS.find((t) => t.id === id) ?? fallback();
+  const chosen = options.find((track): track is MusicTrack => track.id === id && !!track.url) ?? fallback();
   const voice = voiceLevel ?? storedVoice();
-  return { track: on && chosen ? chosen : null, chosen, on, output: MUSIC_CEILING * voice };
+  return { options, track: on ? chosen : null, chosen, on, output: MUSIC_CEILING * voice };
 }
 
 function write(key: string, value: string | null) {
@@ -104,6 +118,7 @@ function write(key: string, value: string | null) {
 }
 
 export function chooseTrack(id: string): void {
+  if (!options.some((option) => option.id === id && option.url)) return;
   write(TRACK_KEY, id);
 }
 
@@ -125,12 +140,14 @@ export function followVoice(level: number): void {
 
 /** The current choice, kept in step across every component and tab that shows it. */
 export function useMusicChoice(): MusicChoice {
-  const [choice, setChoice] = useState<MusicChoice>(() => ({ track: null, chosen: fallback(), on: true, output: MUSIC_CEILING }));
+  const [choice, setChoice] = useState<MusicChoice>(() => ({ options: TRACKS, track: null, chosen: fallback(), on: true, output: MUSIC_CEILING }));
   useEffect(() => {
     const sync = () => setChoice(read());
     sync();
     window.addEventListener(EVENT, sync);
     window.addEventListener('storage', sync);
+    // The bundled library remains usable if the catalogue is unavailable.
+    void loadTrackOptions().catch(() => {});
     return () => {
       window.removeEventListener(EVENT, sync);
       window.removeEventListener('storage', sync);

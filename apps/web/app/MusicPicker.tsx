@@ -1,6 +1,6 @@
 'use client';
 
-import { chooseTrack, setMusicOn, TRACKS, useMusicChoice } from '@/lib/background-music';
+import { chooseTrack, setMusicOn, useMusicChoice } from '@/lib/background-music';
 
 /**
  * Music under the voice, in the player's settings: a switch and the
@@ -9,8 +9,7 @@ import { chooseTrack, setMusicOn, TRACKS, useMusicChoice } from '@/lib/backgroun
  * A list rather than chips for the track: there are too many to lay out.
  */
 export default function MusicPicker() {
-  const { chosen, on } = useMusicChoice();
-  if (!TRACKS.length) return null;
+  const { options, chosen, on } = useMusicChoice();
 
   return (
     <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 text-[12.5px] text-[var(--color-muted)]">
@@ -49,15 +48,15 @@ export default function MusicPicker() {
           // Picking a track is asking to hear it.
           if (!on) setMusicOn(true);
         }}
-        className={`min-w-[170px] cursor-pointer rounded-full border bg-[var(--color-ground)] px-3 py-1 text-[12px] outline-none transition-colors focus-visible:border-[var(--color-accent)] ${
+        className={`min-w-0 max-w-full cursor-pointer rounded-full border bg-[var(--color-ground)] px-3 py-1 text-[12px] outline-none transition-colors focus-visible:border-[var(--color-accent)] ${
           on
             ? 'border-[var(--color-accent)] text-[var(--color-accent)]'
             : 'border-[var(--color-line-strong)] text-[var(--color-faint)]'
         }`}
       >
-        {TRACKS.map((t) => (
-          <option key={t.id} value={t.id}>
-            {t.title}
+        {options.map((t) => (
+          <option key={t.id} value={t.id} disabled={!t.url}>
+            {t.title}{t.url ? '' : ' (chờ file audio)'}
           </option>
         ))}
       </select>

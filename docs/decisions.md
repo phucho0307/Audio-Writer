@@ -936,6 +936,15 @@ một mã mới. Người thật không đều như vậy. Trình duyệt tự k
   tốc độ đổi. Giờ chỉ nạp khi đổi chương hoặc đổi file.
 - **Cách thử:** chạy code cũ trước để thấy lỗi thật, sửa xong chạy lại trong Chrome ẩn với API giả, không đụng dữ liệu thật.
 
+## 11kk. Danh sách nhạc nền thêm được mà không cần deploy (28/12/2026)
+
+- **Codex viết:** các bài thêm sau nằm trong bảng `background_music_tracks`, trình phát hỏi qua API rồi gộp với 17 bài có sẵn trong
+  code. API hỏng thì 17 bài đó vẫn dùng được.
+- **Hai bài đầu tiên mới có tên, chưa có file nhạc**, nên hiện mờ và ghi "chờ file audio". Có file thì chỉ cần điền địa chỉ vào
+  bảng. Mỗi bài cần thêm một bản nhỏ tiếng cho iPhone, vì iPhone không cho trang web chỉnh âm lượng.
+- **Claude soát lại trước khi đẩy:** trên điện thoại, tên bài dài làm ô chọn nhạc đẩy ba khung giới thiệu tràn khỏi mép phải. Sửa
+  bằng cách cho cột lưới được phép co lại.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.

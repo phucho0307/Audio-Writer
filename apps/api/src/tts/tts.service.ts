@@ -147,6 +147,13 @@ export class TtsService implements OnModuleInit {
     return this.driver.isConfigured();
   }
 
+  backgroundTracks() {
+    return this.prisma.backgroundMusicTrack.findMany({
+      select: { id: true, title: true, url: true },
+      orderBy: { title: 'asc' },
+    });
+  }
+
   voices() {
     return { voices: this.driver.voices, default: this.driver.defaultVoice };
   }

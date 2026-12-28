@@ -283,6 +283,12 @@ export type Voice = {
   provider?: string;
 };
 
+export type BackgroundTrackOption = {
+  id: string;
+  title: string;
+  url: string | null;
+};
+
 export type ChapterAudio = {
   depth: number;
   contributionId: string;
@@ -941,6 +947,9 @@ export const api = {
     call<{ available: boolean; voices: Voice[]; default: string }>(
       '/audio/voices',
     ),
+
+  backgroundTracks: () =>
+    remembered('background-tracks', () => call<BackgroundTrackOption[]>('/audio/background-tracks')),
 
   chapterAudio: (branchId: string, voice: string, fresh = false) =>
     // Encoded: self-hosted voice ids carry `:`, `#` and `@`, and an unencoded

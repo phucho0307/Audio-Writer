@@ -45,6 +45,11 @@ export class TtsController {
     return { available: this.tts.available, ...this.tts.voices() };
   }
 
+  @Get('background-tracks')
+  backgroundTracks() {
+    return this.tts.backgroundTracks();
+  }
+
   /** Every chapter the reader may hear, and which already have narration. */
   @Get('branches/:id')
   list(@Param('id', ParseUUIDPipe) id: string, @Query('voice') voice?: string) {

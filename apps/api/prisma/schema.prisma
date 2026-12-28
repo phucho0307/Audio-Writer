@@ -484,6 +484,17 @@ model AudioClip {
   @@map("audio_clips")
 }
 
+/// Additional tracks for the story player. A source link identifies the
+/// recording; url is set once its audio and quiet iPhone copy are in storage.
+model BackgroundMusicTrack {
+  id        String  @id
+  title     String
+  sourceUrl String
+  url       String?
+
+  @@map("background_music_tracks")
+}
+
 // ---------------------------------------------------------------------------
 // Media pipeline
 // ---------------------------------------------------------------------------
