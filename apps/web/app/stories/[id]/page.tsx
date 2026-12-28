@@ -685,7 +685,9 @@ export default function StoryPage({
         )}
 
         {/* ---- narration ---- */}
-        {!empty && branchId && <AudioPlayer branchId={branchId} />}
+        {!empty && branchId && (
+          <AudioPlayer key={branchId} story={story} branchId={branchId} isMain={branchId === liveBranchId} />
+        )}
 
         {/* Settings, behind a toggle.
             These were below the story, which on an eight-chapter draft meant

@@ -6,12 +6,17 @@ import {
   api,
   type ChapterAudio,
   type RenderStatus,
+  type Story,
   type Voice,
 } from '@/lib/api';
 import { awaitNarration, NarrationFailed } from '@/lib/narration';
 import NarrationProgress from '@/app/NarrationProgress';
 import VoicePicker from '@/app/VoicePicker';
 import { setNarrating } from '@/lib/ambience';
+import { forgetProgress, progressOf, saveProgress, useProgress, type Progress } from '@/lib/progress';
+
+/** How much listening may be lost if the page goes away. */
+const SAVE_EVERY_SECONDS = 5;
 
 function mmss(ms: number | null): string {
   if (!ms) return '--:--';
@@ -30,8 +35,20 @@ function mmss(ms: number | null): string {
  * panel, with voice and speed folded away until asked for. This sits on a page
  * that already has a composer, an AI panel and branch controls competing for
  * attention.
+ *
+ * It keeps its place in the same note the reader's page uses, so a chapter
+ * half heard here carries on there, on this device or another.
  */
-export default function AudioPlayer({ branchId }: { branchId: string }) {
+export default function AudioPlayer({
+  story,
+  branchId,
+  isMain,
+}: {
+  story: Pick<Story, 'id' | 'title' | 'coverUrl' | 'contributionCount'>;
+  branchId: string;
+  /** The line readers land on, which the note leaves unnamed. */
+  isMain: boolean;
+}) {
   const [voices, setVoices] = useState<Voice[]>([]);
   // Empty until the server says which voice is the default. Guessing a name
   // here ties the page to one provider: under any other driver the guess is an
@@ -67,6 +84,43 @@ export default function AudioPlayer({ branchId }: { branchId: string }) {
   useEffect(() => () => setNarrating(ambienceId, false, true), [ambienceId]);
   const [at, setAt] = useState(0);
   const [length, setLength] = useState<number | null>(null);
+
+  /** The chapter in the element, which its events are about. */
+  const loaded = useRef<number | null>(null);
+  /** Where to go once the chapter's length is known. */
+  const resumeAt = useRef<number | null>(null);
+  const lastSaved = useRef(0);
+
+  const isHere = (p: Progress) => (p.branchId ?? (isMain ? branchId : null)) === branchId;
+  const place =
+    useProgress().find(
+      (p) =>
+        p.storyId === story.id &&
+        isHere(p) &&
+        (p.chapter > 1 || p.at > 3) &&
+        chapters?.some((c) => c.depth === p.chapter - 1),
+    ) ?? null;
+
+  function remember(depth: number, seconds: number) {
+    saveProgress({
+      storyId: story.id,
+      title: story.title,
+      coverUrl: story.coverUrl,
+      branchId: isMain ? null : branchId,
+      chapter: depth + 1,
+      totalChapters: story.contributionCount,
+      at: seconds,
+    });
+  }
+
+  /** Not while a resume is still pending: the element says 0:00 until then. */
+  function rememberNow() {
+    const el = audioRef.current;
+    if (el && loaded.current !== null && resumeAt.current === null) {
+      lastSaved.current = el.currentTime;
+      remember(loaded.current, el.currentTime);
+    }
+  }
 
   useEffect(() => {
     api
@@ -140,7 +194,8 @@ export default function AudioPlayer({ branchId }: { branchId: string }) {
     if (first) setPlaying(first.depth);
   }, [continuous, playing, chapters]);
 
-  async function playChapter(depth: number) {
+  /** False when the chapter could not be made. */
+  async function playChapter(depth: number): Promise<boolean> {
     setError(null);
     const chapter = chapters?.find((c) => c.depth === depth);
 
@@ -165,16 +220,19 @@ export default function AudioPlayer({ branchId }: { branchId: string }) {
         fail(e);
         setWorking(null);
         setJob(null);
-        return;
+        return false;
       }
       setWorking(null);
       setJob(null);
     }
     setPlaying(depth);
+    return true;
   }
 
-  async function playAll() {
+  /** From the chapter they stopped in, or from the first one there is. */
+  async function playAll(from: number | null) {
     setError(null);
+    if (from !== null && !(await playChapter(from))) return;
     setWorking('all');
     try {
       // Every missing chapter is queued at once and at bulk priority, so a
@@ -186,7 +244,7 @@ export default function AudioPlayer({ branchId }: { branchId: string }) {
       setContinuous(true);
       if (res.queued > 0) setWatching(true);
 
-      const first = res.chapters.find((c) => c.url);
+      const first = from === null ? res.chapters.find((c) => c.url) : null;
       if (first) setPlaying(first.depth);
     } catch (e) {
       fail(e);
@@ -195,15 +253,26 @@ export default function AudioPlayer({ branchId }: { branchId: string }) {
     }
   }
 
+  const url = chapters?.find((c) => c.depth === playing)?.url ?? null;
+
+  // Only a different chapter or file loads the element. The list is fetched
+  // again every few seconds while others are being made, and loading on that,
+  // or on a change of speed, sent the listener back to 0:00.
   useEffect(() => {
-    if (playing === null) return;
-    const track = chapters?.find((c) => c.depth === playing);
     const el = audioRef.current;
-    if (!track?.url || !el) return;
+    if (playing === null || !url || !el) return;
+
+    const kept = progressOf(story.id);
+    const back = kept && isHere(kept) && kept.chapter === playing + 1 && kept.at > 3 ? kept.at : null;
+    loaded.current = playing;
+    resumeAt.current = back;
+    lastSaved.current = back ?? 0;
+    setAt(back ?? 0);
+    setLength(null);
 
     // Relative on purpose: audio is written into the web app's public
     // directory and served by it, not by the API.
-    el.src = track.url;
+    el.src = url;
     // Loading a source resets the rate, so it is reapplied per track.
     el.defaultPlaybackRate = rate;
     el.playbackRate = rate;
@@ -212,7 +281,9 @@ export default function AudioPlayer({ branchId }: { branchId: string }) {
         setError(`Không phát được: ${err.message}`);
       }
     });
-  }, [playing, chapters, rate]);
+    // The rate has an effect of its own.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playing, url]);
 
   useEffect(() => {
     const el = audioRef.current;
@@ -221,7 +292,23 @@ export default function AudioPlayer({ branchId }: { branchId: string }) {
     el.playbackRate = rate;
   }, [rate]);
 
+  /** The sound goes with the strip: without it there is no way to stop it. */
+  function close() {
+    rememberNow();
+    loaded.current = null;
+    audioRef.current?.pause();
+    setContinuous(false);
+    setPlaying(null);
+  }
+
   function onEnded() {
+    // Finished: the place to come back to is the next chapter, or nowhere.
+    if (loaded.current !== null) {
+      const after = loaded.current + 1;
+      if (chapters?.some((c) => c.depth === after)) remember(after, 0);
+      else forgetProgress(story.id);
+      loaded.current = null;
+    }
     if (!continuous || playing === null || !chapters) {
       setPlaying(null);
       return;
@@ -234,6 +321,7 @@ export default function AudioPlayer({ branchId }: { branchId: string }) {
     }
   }
 
+  const resume = playing === null ? place : null;
   const ready = chapters?.filter((c) => c.url).length ?? 0;
   const total = chapters?.length ?? 0;
   const totalMs = chapters?.reduce((n, c) => n + (c.durationMs ?? 0), 0) ?? 0;
@@ -262,15 +350,23 @@ export default function AudioPlayer({ branchId }: { branchId: string }) {
         onPause={(e) => {
           setIsPlaying(false);
           setNarrating(ambienceId, false, e.currentTarget.ended);
+          rememberNow();
         }}
-        onTimeUpdate={(e) => setAt(e.currentTarget.currentTime)}
-        onLoadedMetadata={(e) =>
-          setLength(
-            Number.isFinite(e.currentTarget.duration)
-              ? e.currentTarget.duration
-              : null,
-          )
-        }
+        onTimeUpdate={(e) => {
+          const el = e.currentTarget;
+          if (resumeAt.current !== null) return;
+          setAt(el.currentTime);
+          if (!el.paused && Math.abs(el.currentTime - lastSaved.current) >= SAVE_EVERY_SECONDS) rememberNow();
+        }}
+        onLoadedMetadata={(e) => {
+          const el = e.currentTarget;
+          const d = Number.isFinite(el.duration) ? el.duration : null;
+          setLength(d);
+          // Its last seconds are as good as finished: start it over.
+          const back = resumeAt.current;
+          resumeAt.current = null;
+          if (back !== null && d !== null && back < d - 3) el.currentTime = back;
+        }}
         onError={() => setError('Không tải được file âm thanh.')}
         className="hidden"
         preload="none"
@@ -335,7 +431,7 @@ export default function AudioPlayer({ branchId }: { branchId: string }) {
           </div>
 
           <button
-            onClick={() => setPlaying(null)}
+            onClick={close}
             aria-label="Đóng trình phát"
             className="btn btn-quiet flex-none px-1.5 text-[11.5px]"
           >
@@ -346,15 +442,31 @@ export default function AudioPlayer({ branchId }: { branchId: string }) {
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <button
-          onClick={playAll}
+          onClick={() => void playAll(resume ? resume.chapter - 1 : null)}
           disabled={working !== null || total === 0}
           className="btn btn-primary btn-sm"
         >
           <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
             <path d="M8 5.5v13l11-6.5-11-6.5Z" />
           </svg>
-          {working === 'all' ? 'Đang tạo giọng đọc…' : 'Nghe cả truyện'}
+          {working === 'all'
+            ? 'Đang tạo giọng đọc…'
+            : resume
+              ? `Nghe tiếp chương ${resume.chapter}${resume.at > 3 ? ` từ ${mmss((resume.at / rate) * 1000)}` : ''}`
+              : 'Nghe cả truyện'}
         </button>
+        {resume && (
+          <button
+            onClick={() => {
+              forgetProgress(story.id);
+              void playAll(null);
+            }}
+            disabled={working !== null}
+            className="btn btn-quiet text-[11.5px]"
+          >
+            Nghe từ đầu
+          </button>
+        )}
 
         <span className="text-[12px] text-[var(--color-muted)]">
           {ready}/{total} chương
@@ -399,7 +511,7 @@ export default function AudioPlayer({ branchId }: { branchId: string }) {
           return (
             <li key={c.depth}>
               <button
-                onClick={() => playChapter(c.depth)}
+                onClick={() => void playChapter(c.depth)}
                 disabled={working !== null}
                 className={`flex w-full items-baseline gap-3 py-1.5 text-left disabled:opacity-40 ${
                   active ? 'text-[var(--color-accent)]' : ''

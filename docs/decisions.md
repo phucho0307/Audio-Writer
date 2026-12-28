@@ -924,6 +924,18 @@ một mã mới. Người thật không đều như vậy. Trình duyệt tự k
 - **Lỗi thứ hai:** gõ chữ đầu tiên thì truyện nổi bật ở đầu trang biến mất, trang ngắn lại và ô tìm kiếm nhảy lên. Chrome tự
   bù vị trí nên không thấy lỗi; trình duyệt không tự bù thì bị. Giờ truyện nổi bật đứng yên trong lúc tìm.
 
+## 11jj. Trang của tác giả quên mất chỗ đang nghe (28/12/2026)
+
+- **Phát hiện từ dữ liệu:** một tác giả mới nghe chương dài 18 phút của chính mình, nhưng bảng lưu chỗ nghe không có dòng nào.
+  Xem lại cả bảng thì chưa tác giả nào có dòng cho truyện riêng tư của mình. Lý do: trang đọc có lưu, còn trình phát ở trang
+  tác giả là một phần code khác và chưa bao giờ lưu.
+- **Sửa:** dùng chung một chỗ ghi với trang đọc, nên nghe dở ở trang này thì mở trang kia hoặc máy khác vẫn tiếp đúng chỗ. Nút
+  chính đổi thành "Nghe tiếp chương 2 từ 1:15", bên cạnh có "Nghe từ đầu".
+- **Ba lỗi cũ lộ ra khi thử:** đổi tốc độ là phát lại từ 0:00; nghe cả truyện khi còn chương đang tạo thì cứ 3 giây lại về 0:00;
+  bấm "Đóng" thì thanh phát mất nhưng tiếng vẫn chạy. Hai lỗi đầu cùng một gốc: file được nạp lại mỗi khi danh sách chương hay
+  tốc độ đổi. Giờ chỉ nạp khi đổi chương hoặc đổi file.
+- **Cách thử:** chạy code cũ trước để thấy lỗi thật, sửa xong chạy lại trong Chrome ẩn với API giả, không đụng dữ liệu thật.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.
