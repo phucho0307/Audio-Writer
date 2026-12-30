@@ -62,12 +62,25 @@ async function loadTrackOptions() {
 export const MUSIC_CEILING = 0.15;
 
 /**
- * The same track already turned down to MUSIC_CEILING, for iPhone, which
- * ignores a page's volume. Made by apps/api/scripts/quiet-music.ts: run it
- * after adding a track or changing the level.
+ * Recordings made much quieter than the rest, and the level that brings them
+ * up to "Bóng lá rơi" (-9.5 LUFS). Turned up here rather than in the file,
+ * whose loudest notes are already at the top and would distort.
+ */
+const TRACK_LEVELS: Record<string, number> = {
+  'g-d2uxyqJ18': 0.29, // Thằng Điên Piano, -15.1 LUFS
+  'uZNV1o7yLys': 0.34, // Âm Thầm Bên Em Piano, -16.5 LUFS
+};
+
+const levelOf = (t: MusicTrack): number => TRACK_LEVELS[t.id] ?? MUSIC_CEILING;
+
+/**
+ * The same track already turned down to its level, for iPhone, which ignores
+ * a page's volume. Made by apps/api/scripts/quiet-music.ts: run it after
+ * adding a track or changing a level. The level is in the address because
+ * browsers keep these files for a year.
  */
 export const quietUrl = (t: MusicTrack): string =>
-  `${new URL(t.url).origin}/background-music/quiet-15/${t.id}.m4a`;
+  `${new URL(t.url).origin}/background-music/quiet-${Math.round(levelOf(t) * 100)}/${t.id}.m4a`;
 
 export interface MusicChoice {
   options: BackgroundTrackOption[];
@@ -76,7 +89,7 @@ export interface MusicChoice {
   /** The chosen track, kept while music is off. */
   chosen: MusicTrack;
   on: boolean;
-  /** What the music element is actually set to: ceiling x voice. */
+  /** What the music element is actually set to: the track's level x voice. */
   output: number;
 }
 
@@ -106,7 +119,7 @@ function read(): MusicChoice {
   } catch {}
   const chosen = options.find((track): track is MusicTrack => track.id === id && !!track.url) ?? fallback();
   const voice = voiceLevel ?? storedVoice();
-  return { options, track: on ? chosen : null, chosen, on, output: MUSIC_CEILING * voice };
+  return { options, track: on ? chosen : null, chosen, on, output: levelOf(chosen) * voice };
 }
 
 function write(key: string, value: string | null) {

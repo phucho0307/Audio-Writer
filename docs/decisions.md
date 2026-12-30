@@ -983,6 +983,17 @@ một mã mới. Người thật không đều như vậy. Trình duyệt tự k
 - **Chi tiết dễ sai:** app cần địa chỉ ảnh đầy đủ. Có trang được tạo sẵn lúc build, khi đó chưa có biến `SITE_URL`, nên địa chỉ
   thật được dùng làm mặc định thay cho localhost.
 
+## 11oo. Hai bài piano nhỏ hơn các bài khác (30/12/2026)
+
+- **Đo được:** "Bóng lá rơi" (bài mặc định) ở -9,5 LUFS, "Thằng Điên" -15,1 và "Âm Thầm Bên Em" -16,5. Cùng phát ở mức 15% nên
+  hai bài này nghe nhỏ hẳn dưới giọng đọc.
+- **Sửa ở trình phát, không sửa file nhạc:** nốt to nhất trong file đã sát mức tối đa, khuếch đại file sẽ bị rè. Trình phát chỉ
+  dùng 15% âm lượng nên còn dư chỗ: đặt riêng 29% và 34% cho hai bài, ra ngang "Bóng lá rơi".
+- **iPhone** không cho trang web chỉnh âm lượng nên cần file nhỏ tiếng làm sẵn. Trình duyệt nhớ file đó một năm, chép đè thì máy cũ
+  vẫn nghe bản nhỏ, nên mức âm lượng nằm luôn trong địa chỉ (`quiet-29/`, `quiet-34/`).
+- **Script tạo bản iPhone** trước đây chỉ đọc 17 bài trong code, giờ đọc cả bài trong bảng và lấy mức âm lượng từ cùng một chỗ
+  với trình phát.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.
