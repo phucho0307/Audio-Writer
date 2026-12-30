@@ -995,6 +995,16 @@ một mã mới. Người thật không đều như vậy. Trình duyệt tự k
   với trình phát.
 - **"Asphyxia" (-15,4) và "Shiverr" (-14,0)** cũng nhỏ gần như vậy, lộ ra khi đo cả 19 bài. Nâng lên 30% và 25% theo cùng cách.
 
+## 11pp. Sang truyện khác thì nhạc nền bắt đầu lại (30/12/2026)
+
+- **Lỗi:** nghe truyện A tới giây 40 của bài nhạc rồi mở truyện B, nhạc phát tiếp từ giây 40.
+- **Nguyên nhân:** trình phát nhạc nằm ở khung chung của web để sang chương sau nhạc không bị ngắt. Nó chỉ biết "có truyện đang
+  đọc", không biết là truyện nào.
+- **Sửa:** mỗi lần giọng đọc bắt đầu, nhạc xem mã truyện trên địa chỉ trang. Khác truyện lần trước thì tua về đầu và vào nhẹ dần.
+  Tạm dừng hoặc sang chương khác trong cùng truyện thì vẫn phát tiếp.
+- **Kiểm tra:** chạy cùng một bài thử trên web thật (bản cũ, lỗi hiện ra) và trên bản mới (hết lỗi), kể cả khi đổi truyện trong
+  vài giây, lúc nhạc cũ còn chưa kịp tắt.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.

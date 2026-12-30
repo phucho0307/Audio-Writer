@@ -12,7 +12,8 @@ import { silentWav } from '@/lib/silence';
  * Mounted once in the layout rather than in each player, for two reasons:
  * there are two players (the chapter strip and the whole-story playlist) and
  * either can be the one talking; and the layout outlives a page, so moving to
- * the next chapter does not restart the song.
+ * the next chapter does not restart the song. Another story does: its music
+ * starts from the top, not from where the last story left off.
  *
  * It follows narration through the same signal the fog does. When the
  * listener pauses, the music goes with the voice at once. Only when a chapter
@@ -25,16 +26,25 @@ const FADE_OUT_MS = 1_200;
 /** Out on a pause: quick enough to feel like the same button, not a cut. */
 const PAUSE_FADE_MS = 200;
 
-/** Whether a story is being read aloud, and how gently to stop when it ends. */
+/** The story this page belongs to: both players live under one of these. */
+const storyHere = () => location.pathname.match(/^\/(?:doc|stories)\/([^/]+)/)?.[1] ?? null;
+
+/** Whether a story is being read aloud, which one, and how gently to stop when it ends. */
 function useLive() {
   const [live, setLive] = useState(false);
+  /** The story last read aloud. Kept through pauses; changes when another one starts. */
+  const [story, setStory] = useState<string | null>(null);
   const fadeOut = useRef(FADE_OUT_MS);
   useEffect(() => {
-    setLive(isNarrating());
+    const begin = () => {
+      setStory((last) => storyHere() ?? last);
+      setLive(true);
+    };
+    if (isNarrating()) begin();
     let linger: ReturnType<typeof setTimeout> | undefined;
     const stop = onNarrating((on, gap) => {
       clearTimeout(linger);
-      if (on) setLive(true);
+      if (on) begin();
       else if (gap) {
         linger = setTimeout(() => {
           fadeOut.current = FADE_OUT_MS;
@@ -62,7 +72,7 @@ function useLive() {
       window.removeEventListener('pageshow', wake);
     };
   }, []);
-  return { live, fadeOut };
+  return { live, story, fadeOut };
 }
 
 /**
@@ -113,13 +123,15 @@ export default function BackgroundMusic() {
 function Music() {
   const { track, output: level } = useMusicChoice();
   const ref = useRef<HTMLAudioElement>(null);
-  const { live, fadeOut } = useLive();
+  const { live, story, fadeOut } = useLive();
   // How much of the music level is let through: ramps to 0 before a pause and back up after a play.
   const gain = useRef(0);
   const ramp = useRef(0);
   const wanted = useRef(false);
   /** True while fading out: still sounding, on purpose. */
   const fading = useRef(false);
+  /** The story the song was last playing under. */
+  const under = useRef<string | null>(null);
   useStayQuiet(ref, wanted, fading);
 
   useEffect(() => {
@@ -130,9 +142,12 @@ function Music() {
     wanted.current = want;
     fading.current = !want && !el.paused;
     clearInterval(ramp.current);
-    if (want && el.paused) {
+    const another = want && under.current !== story;
+    if (want && (el.paused || another)) {
       gain.current = 0;
       el.volume = 0;
+      if (another) el.currentTime = 0;
+      under.current = story;
       void el.play().catch(() => {});
     }
     const from = gain.current;
@@ -153,7 +168,7 @@ function Music() {
     ramp.current = window.setInterval(step, 30);
     step();
     return () => clearInterval(ramp.current);
-  }, [live, track, level, fadeOut]);
+  }, [live, story, track, level, fadeOut]);
 
   if (!track) return null;
   return <audio ref={ref} src={track.url} loop preload="none" aria-hidden />;
@@ -172,8 +187,10 @@ function Music() {
 function QuietMusic() {
   const { track, output: level } = useMusicChoice();
   const ref = useRef<HTMLAudioElement>(null);
-  const { live } = useLive();
+  const { live, story } = useLive();
   const wanted = useRef(false);
+  /** The story the song was last playing under. */
+  const under = useRef<string | null>(null);
   /** True during the moment of silence that unlocks the element. */
   const unlocking = useRef(false);
   useStayQuiet(ref, wanted, unlocking);
@@ -211,8 +228,10 @@ function QuietMusic() {
       return;
     }
     if (el.src !== url) el.src = url;
+    else if (under.current !== story) el.currentTime = 0;
+    under.current = story;
     void el.play().catch(() => {});
-  }, [url]);
+  }, [url, story]);
 
   return <audio ref={ref} loop preload="none" aria-hidden />;
 }
