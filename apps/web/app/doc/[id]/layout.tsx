@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { BRAND } from '@/lib/brand';
+import { SHARE_IMAGE, SITE } from '@/lib/site';
 import { thumbUrl } from '@/lib/thumb';
 
 /**
@@ -12,7 +13,6 @@ import { thumbUrl } from '@/lib/thumb';
  * so it gets the site's defaults and nothing about it leaks.
  */
 const API = process.env.API_URL ?? 'http://localhost:4000';
-const SITE = (process.env.SITE_URL ?? 'http://localhost:3000').replace(/\/+$/, '');
 
 type StoryMeta = {
   title: string;
@@ -58,7 +58,6 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const image = story.coverUrl ? absolute(thumbUrl(story.coverUrl)) : undefined;
 
   return {
-    metadataBase: new URL(SITE),
     title: story.title,
     description,
     alternates: { canonical: `/doc/${id}` },
@@ -69,14 +68,14 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       title: story.title,
       description,
       url: `/doc/${id}`,
-      ...(image ? { images: [{ url: image, width: 480, height: 640, alt: story.title }] } : {}),
+      images: [image ? { url: image, width: 480, height: 640, alt: story.title } : SHARE_IMAGE],
       ...(author ? { authors: [author] } : {}),
     },
     twitter: {
-      card: image ? 'summary_large_image' : 'summary',
+      card: 'summary_large_image',
       title: story.title,
       description,
-      ...(image ? { images: [image] } : {}),
+      images: [image ?? SHARE_IMAGE.url],
     },
   };
 }

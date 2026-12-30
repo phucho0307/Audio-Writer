@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Nav from './Nav';
 import { BRAND } from '@/lib/brand';
+import { SHARE_IMAGE, SITE } from '@/lib/site';
 import ThemeToggle from './ThemeToggle';
 import Atmosphere from './Atmosphere';
 import BackgroundMusic from './BackgroundMusic';
@@ -22,12 +23,15 @@ const CF_BEACON = process.env.NEXT_PUBLIC_CF_BEACON_TOKEN;
 export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' as const };
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
   title: {
     default: BRAND,
     template: `%s · ${BRAND}`,
   },
   description:
     'Đọc, nghe và viết truyện. Khám phá truyện bạn thích, tạo nhánh mới và viết cùng bạn bè.',
+  // No title here: each page's own is used.
+  openGraph: { type: 'website', siteName: BRAND, locale: 'vi_VN', images: [SHARE_IMAGE] },
 };
 
 /**

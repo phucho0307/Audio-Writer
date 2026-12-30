@@ -968,6 +968,16 @@ một mã mới. Người thật không đều như vậy. Trình duyệt tự k
 - **Trường hợp khó:** nghe hết chương cuối thì truyện bị bỏ khỏi danh sách đang nghe, nên server tưởng khách chưa nghe. Trình phát
   gửi kèm chương vừa nghe để server ghi nhận trước khi chấm.
 
+## 11nn. Gửi link trang chủ thì hiện ảnh phòng họp (30/12/2026)
+
+- **Lỗi thấy được:** gửi nhipbut.com cho bạn bè thì khung xem trước hiện ảnh một phòng họp, trông như web của công ty nào đó.
+- **Nguyên nhân:** chỉ trang của từng truyện có khai báo ảnh chia sẻ. Trang chủ thì không, nên app nhắn tin tự lấy ảnh đầu tiên
+  trên trang, là bìa truyện "Phòng Họp Có Mười Một Bóng Người".
+- **Sửa:** khai báo ảnh logo cho cả web. Truyện có bìa vẫn dùng bìa của nó, truyện chưa có bìa thì dùng logo. Logo nằm giữa ảnh
+  1200x630 để app nào cắt vuông cũng không mất.
+- **Chi tiết dễ sai:** app cần địa chỉ ảnh đầy đủ. Có trang được tạo sẵn lúc build, khi đó chưa có biến `SITE_URL`, nên địa chỉ
+  thật được dùng làm mặc định thay cho localhost.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.
