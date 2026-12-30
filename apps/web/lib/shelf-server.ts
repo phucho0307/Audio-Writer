@@ -6,7 +6,7 @@ import { CHINESE_WORKS, type ChineseWork } from './chinese-catalog';
 import { PODCASTS, type PodcastWork } from './podcast-catalog';
 import { fold, rank, searchText, type SearchText } from './shelf-search';
 import { postedAt } from './posted';
-import { storyRating } from './ratings';
+import { realRatingsOnly, storyRating } from './ratings';
 import { blurb, SHELF_PAGE, type Shelf, type ShelfFeature, type ShelfItem, type ShelfPage, type SortBy } from './shelf';
 
 /**
@@ -191,13 +191,40 @@ export async function latestStories(n = 6): Promise<ShelfItem[]> {
 }
 
 /** The numbers a sort reads. Catalogue works sort by the story they are read as. */
-function sortKey(story: Story, by: SortBy): number {
+function sortKey(story: Story, by: Exclude<SortBy, 'mixed'>): number {
   if (by === 'popular') return story.viewCount;
   if (by === 'latest') return postedAt(story) ?? 0;
   // The score the card shows, so the order matches the stars on screen;
   // the count breaks ties, so 4.8 from 300 readers leads 4.8 from 6.
   const r = storyRating(story);
   return r ? r.score * 1e6 + r.count : 0;
+}
+
+/** In "Đề xuất", the 2nd card and every 3rd after it: on a phone that is one in the first row. */
+const FRESH_EVERY = 3;
+
+/**
+ * "Đề xuất": the most read, with what people wrote here lately in between.
+ *
+ * By views alone a new story starts at the bottom of hundreds and is never
+ * seen, so it never gets the views to climb. Here it has a place of its own,
+ * newest first, until newer ones take it. Returned as sort keys, so a search
+ * still puts its best answers first.
+ */
+function mixed(entries: Entry[]): Map<Entry, number> {
+  const fresh = entries
+    .filter((e) => realRatingsOnly(e.story) && e.story.wordCount > LATEST_OVER_WORDS)
+    .sort((a, b) => sortKey(b.story, 'latest') - sortKey(a.story, 'latest'));
+  const isFresh = new Set(fresh);
+  const popular = entries
+    .filter((e) => !isFresh.has(e))
+    .sort((a, b) => sortKey(b.story, 'popular') - sortKey(a.story, 'popular'));
+  const keys = new Map<Entry, number>();
+  for (let i = 0; i < entries.length; i++) {
+    const next = (i % FRESH_EVERY === 1 ? fresh.shift() : undefined) ?? popular.shift() ?? fresh.shift()!;
+    keys.set(next, -i);
+  }
+  return keys;
 }
 
 export interface ShelfAsk {
@@ -242,7 +269,7 @@ function work(from: Loaded, { shelf, genres: picked, query, sort, page }: ShelfA
     : undefined;
 
   const entries = shown.filter((e) => e !== lead);
-  const keys = new Map(entries.map((e) => [e, sortKey(e.story, sort)]));
+  const keys = sort === 'mixed' ? mixed(entries) : new Map(entries.map((e) => [e, sortKey(e.story, sort)]));
   // The best answer to a search first, then the chosen order among equals.
   // Stable sort, so equal keys keep their shelf order.
   entries.sort((x, y) => (ranks.get(y) ?? 0) - (ranks.get(x) ?? 0) || keys.get(y)! - keys.get(x)!);

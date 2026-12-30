@@ -3,7 +3,8 @@ import type { Rating } from './ratings';
 
 /** What Khám phá asks its own server for, and what comes back. */
 export type Shelf = 'all' | 'library' | 'chinese' | 'podcast';
-export type SortBy = 'popular' | 'latest' | 'liked';
+/** `mixed`: the most read, with stories people have just written here among them. */
+export type SortBy = 'popular' | 'mixed' | 'latest' | 'liked';
 
 /**
  * Each shelf's name in the address (?ke=), so the address alone says which

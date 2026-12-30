@@ -20,6 +20,7 @@ import Handle from '@/app/Handle';
 import ShelfCard from './ShelfCard';
 import { shelfFromParams, shelfParam, type Shelf, type ShelfFeature, type ShelfItem, type ShelfPage, type SortBy } from '@/lib/shelf';
 import { BRAND } from '@/lib/brand';
+import { reach } from '@/lib/net';
 
 const AiFinder = dynamic(() => import('./AiFinder'));
 
@@ -32,12 +33,13 @@ const TYPING_MS = 250;
 
 const SORTS: { id: SortBy; label: string }[] = [
   { id: 'popular', label: 'Phổ biến nhất' },
+  { id: 'mixed', label: 'Đề xuất' },
   { id: 'latest', label: 'Mới nhất' },
   { id: 'liked', label: 'Được thích nhất' },
 ];
 
 async function fetchShelf(params: URLSearchParams, signal: AbortSignal): Promise<ShelfPage> {
-  const res = await fetch(`/du-lieu/kham-pha?${params}`, { signal });
+  const res = await reach(`/du-lieu/kham-pha?${params}`, { signal });
   const body = await res.json().catch(() => null);
   if (!res.ok || !body) throw new Error(body?.message ?? 'Chưa tải được truyện. Thử lại sau ít phút.');
   return body as ShelfPage;
@@ -306,7 +308,8 @@ export default function Explore({
           </label>
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Sắp xếp">
             <span className="label text-[10px]">Sắp xếp</span>
-            {SORTS.map((o) => (
+            {/* Only where stories written here are: elsewhere it is "Phổ biến nhất" again. */}
+            {SORTS.filter((o) => o.id !== 'mixed' || shelf === 'all' || shelf === 'library').map((o) => (
               <button key={o.id} type="button" onClick={() => setSortBy(o.id)} aria-pressed={sortBy === o.id} className={`chip ${sortBy === o.id ? 'chip-on' : ''}`}>
                 {o.label}
               </button>

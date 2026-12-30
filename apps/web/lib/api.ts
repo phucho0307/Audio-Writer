@@ -1,5 +1,6 @@
 import { API } from './env';
 import { ensureSession, getSnapshot, getToken, refresh } from './auth';
+import { OFFLINE, reach, whyFailed } from './net';
 
 export { API };
 
@@ -455,7 +456,7 @@ async function call<T>(
   // read cache every minute.
   if (method !== 'GET' && path !== '/presence') forgetChangedBy(path);
   await ensureSession();
-  const res = await fetch(API + path, {
+  const res = await reach(API + path, {
     ...init,
     headers: authHeaders(init?.headers, init?.body instanceof FormData),
     credentials: 'include',
@@ -474,7 +475,7 @@ async function call<T>(
     const body = await res.json().catch(() => ({}));
     throw new ApiError(
       res.status,
-      body.message ?? res.statusText,
+      whyFailed(res, body),
       body.code,
     );
   }
@@ -987,7 +988,7 @@ export async function streamProse(
   retry = true,
 ): Promise<void> {
   await ensureSession();
-  const res = await fetch(API + path, {
+  const res = await reach(API + path, {
     method: 'POST',
     headers: authHeaders(),
     credentials: 'include',
@@ -1003,7 +1004,7 @@ export async function streamProse(
 
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new ApiError(res.status, err.message ?? res.statusText, err.code);
+    throw new ApiError(res.status, whyFailed(res, err), err.code);
   }
   if (!res.body) throw new ApiError(500, 'no response body');
 
@@ -1012,7 +1013,9 @@ export async function streamProse(
   let buffer = '';
 
   while (true) {
-    const { done, value } = await reader.read();
+    const { done, value } = await reader.read().catch(() => {
+      throw new Error(OFFLINE); // cut off part way
+    });
     if (done) break;
 
     buffer += decoder.decode(value, { stream: true });

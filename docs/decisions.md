@@ -945,6 +945,17 @@ một mã mới. Người thật không đều như vậy. Trình duyệt tự k
 - **Claude soát lại trước khi đẩy:** trên điện thoại, tên bài dài làm ô chọn nhạc đẩy ba khung giới thiệu tràn khỏi mép phải. Sửa
   bằng cách cho cột lưới được phép co lại.
 
+## 11ll. "Đề xuất": cho truyện mới một chỗ để được thấy (29/12/2026)
+
+- **Số liệu:** truyện công khai của thành viên mỗi truyện chỉ có 0 đến 1 lượt xem. Xếp theo lượt xem thì truyện mới nằm dưới hơn
+  500 truyện khác, không ai thấy nên không bao giờ có lượt xem để leo lên.
+- **Sửa:** thêm kiểu xếp "Đề xuất" ở kệ "Tất cả" và "Truyện trên Nhịp Bút". Thẻ thứ 2 rồi cứ cách 3 thẻ là một truyện thành viên
+  mới đăng, mới nhất trước; còn lại là truyện nhiều lượt xem nhất. Trên điện thoại, hàng đầu tiên đã có một truyện mới.
+- **Chi tiết:** truyện dưới 100 chữ không được xếp chỗ riêng. Khi đang tìm kiếm, truyện khớp nhất vẫn đứng đầu. Truyện của thành
+  viên vẫn chỉ hiện đánh giá thật.
+- **Câu báo lỗi:** mất mạng trước đây hiện "Failed to fetch"; server đang khởi động lại thì có thể không hiện gì. Giờ cả hai đều
+  có câu tiếng Việt, đặt ở một chỗ (`lib/net.ts`) cho mọi lệnh gọi.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.
