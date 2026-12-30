@@ -18,7 +18,7 @@ import { calm, gsap, lowPower, useGSAP } from '@/lib/motion';
 import AuthorByline from '@/app/AuthorByline';
 import Handle from '@/app/Handle';
 import ShelfCard from './ShelfCard';
-import { shelfFromParams, shelfParam, type Shelf, type ShelfFeature, type ShelfItem, type ShelfPage, type SortBy } from '@/lib/shelf';
+import { defaultSort, recommends, shelfFromParams, shelfParam, type Shelf, type ShelfFeature, type ShelfItem, type ShelfPage, type SortBy } from '@/lib/shelf';
 import { BRAND } from '@/lib/brand';
 import { reach } from '@/lib/net';
 
@@ -32,8 +32,8 @@ const CHINESE_SHELF_NAME = 'Truyện Trung · Drama & Trùng sinh';
 const TYPING_MS = 250;
 
 const SORTS: { id: SortBy; label: string }[] = [
-  { id: 'popular', label: 'Phổ biến nhất' },
   { id: 'mixed', label: 'Đề xuất' },
+  { id: 'popular', label: 'Phổ biến nhất' },
   { id: 'latest', label: 'Mới nhất' },
   { id: 'liked', label: 'Được thích nhất' },
 ];
@@ -78,7 +78,7 @@ export default function Explore({
   const page = useRef(1);
   /** Dropped when the filters change, so a late answer is ignored. */
   const asking = useRef<AbortController | null>(null);
-  const [sortBy, setSortBy] = useState<SortBy>('popular');
+  const [sortBy, setSortBy] = useState<SortBy>(defaultSort(initial.shelf));
   const [mode, setMode] = useState<SearchMode>(initial.mode);
 
   // The address leads. Choosing a shelf here writes it there (chooseShelf),
@@ -92,7 +92,7 @@ export default function Explore({
     if (want === shelf) return;
     setShelf(want);
     setPicked([]);
-    setSortBy('popular');
+    setSortBy(defaultSort(want));
     if (want === 'all') {
       setTyped('');
       setMode('plain');
@@ -176,12 +176,13 @@ export default function Explore({
     return () => io.disconnect();
   }, [more, loading, loadingMore, loadMore, items.length]);
 
-  // Every shelf opens on its most read: that is what someone arriving wants
-  // to see first, whatever order they last chose somewhere else.
+  // Every shelf opens in its own usual order, whatever was last chosen
+  // somewhere else: recommended where stories are written here, most read
+  // on the others.
   function chooseShelf(next: Shelf) {
     setShelf(next);
     setPicked([]);
-    setSortBy('popular');
+    setSortBy(defaultSort(next));
     const url = new URL(window.location.href);
     url.searchParams.delete('tacgia');
     const ke = shelfParam(next);
@@ -308,8 +309,7 @@ export default function Explore({
           </label>
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Sắp xếp">
             <span className="label text-[10px]">Sắp xếp</span>
-            {/* Only where stories written here are: elsewhere it is "Phổ biến nhất" again. */}
-            {SORTS.filter((o) => o.id !== 'mixed' || shelf === 'all' || shelf === 'library').map((o) => (
+            {SORTS.filter((o) => o.id !== 'mixed' || recommends(shelf)).map((o) => (
               <button key={o.id} type="button" onClick={() => setSortBy(o.id)} aria-pressed={sortBy === o.id} className={`chip ${sortBy === o.id ? 'chip-on' : ''}`}>
                 {o.label}
               </button>

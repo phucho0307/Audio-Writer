@@ -6,6 +6,12 @@ export type Shelf = 'all' | 'library' | 'chinese' | 'podcast';
 /** `mixed`: the most read, with stories people have just written here among them. */
 export type SortBy = 'popular' | 'mixed' | 'latest' | 'liked';
 
+/** Whether a shelf holds stories written here. Without any, `mixed` is only `popular` again. */
+export const recommends = (shelf: Shelf): boolean => shelf === 'all' || shelf === 'library';
+
+/** The order a shelf opens in, before the reader picks one. */
+export const defaultSort = (shelf: Shelf): SortBy => (recommends(shelf) ? 'mixed' : 'popular');
+
 /**
  * Each shelf's name in the address (?ke=), so the address alone says which
  * shelf is open: a shared link opens the same one, and the Khám phá button

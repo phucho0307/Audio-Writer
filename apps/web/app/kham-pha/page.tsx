@@ -1,7 +1,7 @@
 import Explore from './Explore';
 import { within } from '@/lib/home-server';
 import { shelfPage } from '@/lib/shelf-server';
-import { shelfFromParams } from '@/lib/shelf';
+import { defaultSort, shelfFromParams } from '@/lib/shelf';
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -9,7 +9,7 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 export default async function Page({ searchParams }: Props) {
   const q = await searchParams;
   const shelf = shelfFromParams(typeof q.ke === 'string' ? q.ke : null);
-  const first = await within(shelfPage({ shelf, genres: [], query: '', sort: 'popular', page: 1 }));
+  const first = await within(shelfPage({ shelf, genres: [], query: '', sort: defaultSort(shelf), page: 1 }));
   return (
     <Explore
       key={shelf}

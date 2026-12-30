@@ -262,7 +262,7 @@ function work(from: Loaded, { shelf, genres: picked, query, sort, page }: ShelfA
 
   // The lead story, and only while nothing is filtered - under a filter the
   // grid is the answer to the question that was asked.
-  const leads = shelf === 'all' && sort === 'popular' && !query.trim() && !picked.length && from.stories.length > 2;
+  const leads = shelf === 'all' && (sort === 'mixed' || sort === 'popular') && !query.trim() && !picked.length && from.stories.length > 2;
   const pinned = leads ? from.own.find((e) => e.story.id === PINNED_FEATURE) : undefined;
   const lead = leads
     ? (pinned ?? [...from.own].sort((a, b) => b.story.viewCount - a.story.viewCount)[0])

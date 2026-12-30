@@ -957,6 +957,9 @@ một mã mới. Người thật không đều như vậy. Trình duyệt tự k
   viên vẫn chỉ hiện đánh giá thật.
 - **Câu báo lỗi:** mất mạng trước đây hiện "Failed to fetch"; server đang khởi động lại thì có thể không hiện gì. Giờ cả hai đều
   có câu tiếng Việt, đặt ở một chỗ (`lib/net.ts`) cho mọi lệnh gọi.
+- **30/12/2026, thành mặc định:** "Đề xuất" là kiểu xếp mở sẵn ở "Tất cả" và "Truyện trên Nhịp Bút", vì ít ai tự bấm vào bộ lọc.
+  "Truyện Trung" và "Tâm sự" không có truyện thành viên nên vẫn mở bằng "Phổ biến nhất". Truyện nổi bật ở đầu trang trước đây chỉ
+  hiện khi xếp theo phổ biến, nên phải cho hiện cả ở "Đề xuất", nếu không nó sẽ biến mất.
 
 ## 11mm. Mời chấm sao đúng lúc vừa nghe xong (30/12/2026)
 
