@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { isNarrating, onNarrating } from '@/lib/ambience';
-import { quietUrl, useMusicChoice } from '@/lib/background-music';
+import { playUrl, quietUrl, useMusicChoice } from '@/lib/background-music';
 import { pageVolumeIgnored } from '@/lib/page-volume';
 import { silentWav } from '@/lib/silence';
 
@@ -171,7 +171,7 @@ function Music() {
   }, [live, story, track, level, fadeOut]);
 
   if (!track) return null;
-  return <audio ref={ref} src={track.url} loop preload="none" aria-hidden />;
+  return <audio ref={ref} src={playUrl(track)} loop preload="none" aria-hidden />;
 }
 
 /**

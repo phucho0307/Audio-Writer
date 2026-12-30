@@ -1005,6 +1005,15 @@ một mã mới. Người thật không đều như vậy. Trình duyệt tự k
 - **Kiểm tra:** chạy cùng một bài thử trên web thật (bản cũ, lỗi hiện ra) và trên bản mới (hết lỗi), kể cả khi đổi truyện trong
   vài giây, lúc nhạc cũ còn chưa kịp tắt.
 
+## 11qq. Cắt 6 giây im lặng đầu bài "Thằng Điên" (30/12/2026)
+
+- **Đo được:** file gốc có đúng 7 giây im lặng rồi mới tới nốt đầu, nên giọng đọc chạy một lúc mới nghe thấy nhạc.
+- **Cắt 6 giây, chừa 1 giây:** trên PC nhạc vào nhẹ dần trong 1,2 giây, cắt sát quá thì nốt đầu bị mất tiếng.
+- **Cắt file chứ không cho trình phát nhảy tới giây 6:** bài nhạc tự lặp lại, mỗi lần lặp sẽ lại gặp đoạn im lặng. File trên PC
+  chỉ bỏ phần đầu, không nén lại nên chất lượng giữ nguyên.
+- **Số giây cắt nằm trong code** cạnh mức âm lượng, và nằm trong địa chỉ file (`cut-6/`). Đổi số rồi chạy lại script là có file
+  mới ở địa chỉ mới, không vướng bản cũ trình duyệt đang nhớ. File gốc và dữ liệu trong bảng không bị đụng tới.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.

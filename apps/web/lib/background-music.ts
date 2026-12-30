@@ -75,14 +75,30 @@ const TRACK_LEVELS: Record<string, number> = {
 
 const levelOf = (t: MusicTrack): number => TRACK_LEVELS[t.id] ?? MUSIC_CEILING;
 
+/** Seconds cut off the front of recordings that open with a long silence. */
+const TRACK_CUTS: Record<string, number> = {
+  'g-d2uxyqJ18': 6, // Thằng Điên Piano: the first note is at 7 s
+};
+
 /**
- * The same track already turned down to its level, for iPhone, which ignores
- * a page's volume. Made by apps/api/scripts/quiet-music.ts: run it after
- * adding a track or changing a level. The level is in the address because
- * browsers keep these files for a year.
+ * The files below are made by apps/api/scripts/quiet-music.ts: run it after
+ * adding a track or changing a level or a cut. Both are in the address
+ * because browsers keep these files for a year.
  */
-export const quietUrl = (t: MusicTrack): string =>
-  `${new URL(t.url).origin}/background-music/quiet-${Math.round(levelOf(t) * 100)}/${t.id}.m4a`;
+const made = (t: MusicTrack, folder: string): string =>
+  `${new URL(t.url).origin}/background-music/${folder}/${t.id}.m4a`;
+
+/** The recording to play: the shortened copy, where there is one. */
+export const playUrl = (t: MusicTrack): string => {
+  const cut = TRACK_CUTS[t.id];
+  return cut ? made(t, `cut-${cut}`) : t.url;
+};
+
+/** The same, already turned down to its level, for iPhone, which ignores a page's volume. */
+export const quietUrl = (t: MusicTrack): string => {
+  const cut = TRACK_CUTS[t.id];
+  return made(t, `quiet-${Math.round(levelOf(t) * 100)}${cut ? `/cut-${cut}` : ''}`);
+};
 
 export interface MusicChoice {
   options: BackgroundTrackOption[];
