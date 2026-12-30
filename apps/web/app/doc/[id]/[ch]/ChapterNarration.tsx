@@ -14,6 +14,8 @@ import { followVoice } from '@/lib/background-music';
 import { forgetProgress, progressOf, saveProgress } from '@/lib/progress';
 import { thumbUrl } from '@/lib/thumb';
 import { BRAND } from '@/lib/brand';
+import { heldStar } from '@/lib/held-star';
+import RateStory from '../RateStory';
 
 /** Remembered per browser: a listener who turns it on wants it on tomorrow. */
 const AUTO_KEY = 'aw-auto-next';
@@ -23,6 +25,8 @@ const VOLUME_KEY = 'aw-volume';
 /** Set just before moving on, read by the next chapter's player. */
 const PLAY_ON_ARRIVAL = 'aw-play-on-arrival';
 const COUNTDOWN = 5;
+/** Stories whose "Để sau" was pressed on this visit. */
+const LATER_KEY = 'aw-rate-later';
 /** How many chapters after this one the server makes ahead (AHEAD_CHAPTERS in tts.service.ts). */
 const AHEAD_CHAPTERS = 3;
 const SKIP_SECONDS = 15;
@@ -55,6 +59,14 @@ function save(key: string, value: string) {
   try {
     localStorage.setItem(key, value);
   } catch {}
+}
+
+function putOff(): string[] {
+  try {
+    return JSON.parse(sessionStorage.getItem(LATER_KEY) ?? '[]') as string[];
+  } catch {
+    return [];
+  }
 }
 
 function loadSleep(): Sleep | null {
@@ -179,6 +191,12 @@ export default function ChapterNarration({
   const [slept, setSlept] = useState(false);
   /** Where this chapter was picked back up from, shown until it plays. */
   const [resumedFrom, setResumedFrom] = useState<number | null>(null);
+  /** Heard to the end, with nothing following: the moment to ask for stars. */
+  const [heard, setHeard] = useState(false);
+  // Back from signing in with stars already chosen: open it, and it gives them.
+  useEffect(() => {
+    if (heldStar(story.id)) setHeard(true);
+  }, [story.id]);
   /** The player has scrolled out of sight: show the small one. */
   const [offscreen, setOffscreen] = useState(false);
 
@@ -679,6 +697,7 @@ export default function ChapterNarration({
       stopped.current = false;
       setPlaying(true);
       setSlept(false);
+      setHeard(false);
       setResumedFrom(null);
       if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
       reportPosition(el);
@@ -696,6 +715,9 @@ export default function ChapterNarration({
       if (next) remember(depth + 2, 0);
       else if (depth + 1 >= story.totalChapters) forgetProgress(story.id);
       else remember(depth + 1, 0);
+      // Not on the way into the next chapter: it would be gone before it was read.
+      const goesOn = autoNext && next && sleep?.kind !== 'chapter';
+      if (!goesOn && !putOff().includes(story.id)) setHeard(true);
       if (sleep?.kind === 'chapter') {
         chooseSleep(null);
         setSlept(true);
@@ -756,51 +778,71 @@ export default function ChapterNarration({
   const sleepLabel =
     sleep?.kind === 'chapter' ? 'hết chương' : sleepLeft !== null ? mmss(sleepLeft) : null;
 
+  function rateLater() {
+    setHeard(false);
+    try {
+      sessionStorage.setItem(LATER_KEY, JSON.stringify([...putOff(), story.id]));
+    } catch {}
+  }
+
+  const small = Boolean(url) && offscreen && (playing || at > 0);
+  // One place at the foot of the screen for both, so the question is seen
+  // whether the listener stayed at the player or read down the page.
   const mini =
-    url && offscreen && (playing || at > 0) && typeof document !== 'undefined'
+    (small || heard) && typeof document !== 'undefined'
       ? createPortal(
-          <div
-            role="region"
-            aria-label="Trình phát thu gọn"
-            className="mini-player fixed inset-x-0 bottom-[calc(58px+env(safe-area-inset-bottom))] z-40 px-3 sm:bottom-4 sm:px-5"
-          >
-            <div className="relative mx-auto flex max-w-[42rem] items-center gap-3 overflow-hidden rounded-[10px] border border-[var(--color-line-strong)] bg-[color-mix(in_oklab,var(--color-surface)_94%,transparent)] px-3 py-2 shadow-[0_8px_30px_rgb(0_0_0/0.35)] backdrop-blur-xl">
-              <span
-                aria-hidden
-                className="absolute inset-x-0 top-0 h-[2px] origin-left bg-[var(--color-accent)]"
-                style={{ transform: `scaleX(${length ? at / length : 0})` }}
+          <div className="mini-player fixed inset-x-0 bottom-[calc(58px+env(safe-area-inset-bottom))] z-40 flex flex-col gap-2 px-3 sm:bottom-4 sm:px-5">
+            {heard && (
+              <RateStory
+                storyId={story.id}
+                invite={{
+                  heard: { branchId: branchParam, depth },
+                  onClose: rateLater,
+                }}
               />
-              <button
-                onClick={toggle}
-                aria-label={playing ? 'Tạm dừng' : 'Phát'}
-                className="grid h-9 w-9 flex-none place-items-center rounded-full bg-[var(--color-accent)] text-[var(--color-on-accent)] transition-transform active:scale-95"
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden className={playing ? '' : 'ml-0.5'}>
-                  {playing ? PAUSE : PLAY}
-                </svg>
-              </button>
-              <button
-                type="button"
-                onClick={() => sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
-                className="flex min-w-0 flex-1 flex-col text-left"
-                title="Về trình phát"
-              >
-                <span className="truncate text-[13px] font-medium">{chapterTitle}</span>
-                <span className="truncate text-[11px] text-[var(--color-muted)]">
-                  {story.title}
-                  {sleepLabel ? ` · tắt sau ${sleepLabel}` : ''}
+            )}
+            {small && (
+              <div
+                role="region"
+                aria-label="Trình phát thu gọn"
+                className="relative mx-auto flex w-full max-w-[42rem] items-center gap-3 overflow-hidden rounded-[10px] border border-[var(--color-line-strong)] bg-[color-mix(in_oklab,var(--color-surface)_94%,transparent)] px-3 py-2 shadow-[0_8px_30px_rgb(0_0_0/0.35)] backdrop-blur-xl">
+                <span
+                  aria-hidden
+                  className="absolute inset-x-0 top-0 h-[2px] origin-left bg-[var(--color-accent)]"
+                  style={{ transform: `scaleX(${length ? at / length : 0})` }}
+                />
+                <button
+                  onClick={toggle}
+                  aria-label={playing ? 'Tạm dừng' : 'Phát'}
+                  className="grid h-9 w-9 flex-none place-items-center rounded-full bg-[var(--color-accent)] text-[var(--color-on-accent)] transition-transform active:scale-95"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden className={playing ? '' : 'ml-0.5'}>
+                    {playing ? PAUSE : PLAY}
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+                  className="flex min-w-0 flex-1 flex-col text-left"
+                  title="Về trình phát"
+                >
+                  <span className="truncate text-[13px] font-medium">{chapterTitle}</span>
+                  <span className="truncate text-[11px] text-[var(--color-muted)]">
+                    {story.title}
+                    {sleepLabel ? ` · tắt sau ${sleepLabel}` : ''}
+                  </span>
+                </button>
+                <span className="flex-none text-[11.5px] tabular-nums text-[var(--color-muted)]">
+                  {mmss(heardAt)} / {mmss(heardLength)}
                 </span>
-              </button>
-              <span className="flex-none text-[11.5px] tabular-nums text-[var(--color-muted)]">
-                {mmss(heardAt)} / {mmss(heardLength)}
-              </span>
-              <button onClick={() => skip(-SKIP_SECONDS)} aria-label="Lùi 15 giây" className="btn btn-quiet !hidden px-1.5 text-[11.5px] sm:!inline-flex">
-                −15s
-              </button>
-              <button onClick={() => skip(SKIP_SECONDS)} aria-label="Tới 15 giây" className="btn btn-quiet !hidden px-1.5 text-[11.5px] sm:!inline-flex">
-                +15s
-              </button>
-            </div>
+                <button onClick={() => skip(-SKIP_SECONDS)} aria-label="Lùi 15 giây" className="btn btn-quiet !hidden px-1.5 text-[11.5px] sm:!inline-flex">
+                  −15s
+                </button>
+                <button onClick={() => skip(SKIP_SECONDS)} aria-label="Tới 15 giây" className="btn btn-quiet !hidden px-1.5 text-[11.5px] sm:!inline-flex">
+                  +15s
+                </button>
+              </div>
+            )}
           </div>,
           document.body,
         )

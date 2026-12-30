@@ -956,6 +956,18 @@ một mã mới. Người thật không đều như vậy. Trình duyệt tự k
 - **Câu báo lỗi:** mất mạng trước đây hiện "Failed to fetch"; server đang khởi động lại thì có thể không hiện gì. Giờ cả hai đều
   có câu tiếng Việt, đặt ở một chỗ (`lib/net.ts`) cho mọi lệnh gọi.
 
+## 11mm. Mời chấm sao đúng lúc vừa nghe xong (30/12/2026)
+
+- **Số liệu:** cả web chưa có đánh giá thật nào. Chỗ chấm sao chỉ nằm ở trang giới thiệu truyện, còn người nghe thì ở trang
+  chương, nên nghe xong không thấy nó.
+- **Sửa:** nghe hết một chương thì cuối màn hình hiện "Nghe hết chương rồi. Bạn thấy truyện này thế nào?" kèm 5 sao. Dùng lại
+  đúng ô chấm sao cũ, nên luật không đổi: phải nghe rồi mới được chấm, tác giả không tự chấm truyện của mình.
+- **Không làm phiền:** không hiện khi sắp tự chuyển sang chương sau, khi đã chấm rồi, hoặc khi đã bấm "Để sau" trong lần ghé này.
+- **Khách chưa đăng nhập:** đăng nhập Google rời khỏi trang rồi quay lại trang mới, nên số sao vừa bấm bị mất. Giờ số sao được
+  giữ trong tab 15 phút và tự gửi khi quay lại.
+- **Trường hợp khó:** nghe hết chương cuối thì truyện bị bỏ khỏi danh sách đang nghe, nên server tưởng khách chưa nghe. Trình phát
+  gửi kèm chương vừa nghe để server ghi nhận trước khi chấm.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.
