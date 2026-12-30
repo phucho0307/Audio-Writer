@@ -69,6 +69,8 @@ export const MUSIC_CEILING = 0.15;
 const TRACK_LEVELS: Record<string, number> = {
   'g-d2uxyqJ18': 0.29, // Thằng Điên Piano, -15.1 LUFS
   'uZNV1o7yLys': 0.34, // Âm Thầm Bên Em Piano, -16.5 LUFS
+  'LNJOOOfa88A': 0.3, // Asphyxia, -15.4 LUFS
+  'BgASlEX40B8': 0.25, // Shiverr, -14.0 LUFS
 };
 
 const levelOf = (t: MusicTrack): number => TRACK_LEVELS[t.id] ?? MUSIC_CEILING;

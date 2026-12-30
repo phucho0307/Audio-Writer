@@ -993,6 +993,7 @@ một mã mới. Người thật không đều như vậy. Trình duyệt tự k
   vẫn nghe bản nhỏ, nên mức âm lượng nằm luôn trong địa chỉ (`quiet-29/`, `quiet-34/`).
 - **Script tạo bản iPhone** trước đây chỉ đọc 17 bài trong code, giờ đọc cả bài trong bảng và lấy mức âm lượng từ cùng một chỗ
   với trình phát.
+- **"Asphyxia" (-15,4) và "Shiverr" (-14,0)** cũng nhỏ gần như vậy, lộ ra khi đo cả 19 bài. Nâng lên 30% và 25% theo cùng cách.
 
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
