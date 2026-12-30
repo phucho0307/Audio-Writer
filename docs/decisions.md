@@ -944,6 +944,8 @@ một mã mới. Người thật không đều như vậy. Trình duyệt tự k
   bảng. Mỗi bài cần thêm một bản nhỏ tiếng cho iPhone, vì iPhone không cho trang web chỉnh âm lượng.
 - **Claude soát lại trước khi đẩy:** trên điện thoại, tên bài dài làm ô chọn nhạc đẩy ba khung giới thiệu tràn khỏi mép phải. Sửa
   bằng cách cho cột lưới được phép co lại.
+- **30/12/2026:** hai bài đã có file, kèm bản nhỏ tiếng cho iPhone. Chỉ sửa dữ liệu trong bảng là web thật có nhạc ngay, không cần
+  sửa code hay deploy, đúng như mục đích ban đầu. Đã thử trên web thật bằng Chrome giả lập PC và iPhone.
 
 ## 11ll. "Đề xuất": cho truyện mới một chỗ để được thấy (29/12/2026)
 
