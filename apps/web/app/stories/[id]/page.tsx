@@ -137,6 +137,7 @@ export default function StoryPage({
     if (!branchId || !draft.trim()) return;
     setBusy("commit");
     setError(null);
+    api.wakeVoice();
     try {
       if (forking) {
         // The branch and its first chapter are created together, so this is
@@ -380,6 +381,7 @@ export default function StoryPage({
     if (!canAppend || !lastChapter || !draft.trim() || busy !== null) return;
     setBusy("append");
     setError(null);
+    api.wakeVoice();
     try {
       await api.editChapter(lastChapter.id, {
         textPlain: `${lastChapter.textPlain.trimEnd()}\n\n${draft.trim()}`,

@@ -63,6 +63,17 @@ export class TtsController {
   }
 
   /**
+   * A writer opened the composer or is saving a chapter: start the voice engine
+   * now, so it is not cold when they ask to hear it. Answers at once.
+   */
+  @Post('wake')
+  @Throttle(COSTLY_TIER)
+  @HttpCode(HttpStatus.ACCEPTED)
+  wake() {
+    return this.tts.wake();
+  }
+
+  /**
    * Mode one: narrate a single chapter.
    *
    * 202, not 200 - the work has been accepted, not done. A chapter that was

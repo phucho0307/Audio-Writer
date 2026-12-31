@@ -415,7 +415,7 @@ const READ_MS = 5 * 60_000;
  * every few seconds and narrating the next chapter is a POST: clearing
  * everything on those would throw away exactly the copies kept for moving on.
  */
-const UNRELATED_WRITE = /^\/(me\/progress|me\/activity|comments|(chapters|stories)\/[^/]+\/comments)|\/(view|follow|follow\/seen)$/;
+const UNRELATED_WRITE = /^\/(me\/progress|me\/activity|audio\/wake|comments|(chapters|stories)\/[^/]+\/comments)|\/(view|follow|follow\/seen)$/;
 
 function forgetChangedBy(path: string): void {
   if (UNRELATED_WRITE.test(path)) return;
@@ -958,6 +958,13 @@ export const api = {
     remembered(`audio:${branchId}:${voice}`, () =>
       call<ChapterAudio[]>(`/audio/branches/${branchId}?voice=${encodeURIComponent(voice)}`),
     fresh),
+
+  /**
+   * The writer will soon want to hear this: have the voice engine started by
+   * then. It sleeps between chapters, and starting it is most of the wait.
+   * Nothing depends on the answer, so a failure is not shown.
+   */
+  wakeVoice: () => void call('/audio/wake', { method: 'POST' }).catch(() => {}),
 
   /** Mode one: queue a single chapter. Returns a job, not a clip. */
   narrateChapter: (branchId: string, depth: number, voice: string) =>

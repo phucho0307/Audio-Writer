@@ -69,6 +69,13 @@ export interface TtsDriver {
    * throw: an unreachable synthesiser should disable narration, not the app.
    */
   init?(): Promise<void>;
+  /**
+   * For an engine that sleeps between chapters: start it ahead of the request
+   * a writer is about to make. `canWake` is false when it is already up, or
+   * there is nothing to start, so that a wake is only counted when it happens.
+   */
+  canWake?(): boolean;
+  wake?(): Promise<void>;
 }
 
 /**

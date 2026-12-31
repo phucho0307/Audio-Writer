@@ -1,7 +1,8 @@
 'use client';
 
-import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import RichEditor, { type RichEditorHandle } from '@/app/RichEditor';
+import { api } from '@/lib/api';
 import { keptDraft, savedLabel, useAutosave } from '@/lib/autosave';
 import type { PMDoc } from '@/lib/prose';
 
@@ -19,6 +20,11 @@ const DraftBox = forwardRef<
   const { saved, keep, forget } = useAutosave(keepAs);
   // What the editor opened with: reporting that is not typing.
   const last = useRef<string | null>(null);
+
+  // Many paste a finished chapter and ask to hear it within half a minute.
+  useEffect(() => {
+    if (keepAs) api.wakeVoice();
+  }, [keepAs]);
 
   useImperativeHandle(ref, () => ({
     setText: (t) => editor.current?.setText(t),

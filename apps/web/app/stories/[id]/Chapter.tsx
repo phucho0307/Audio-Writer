@@ -87,6 +87,7 @@ export default function Chapter({
   async function save() {
     setBusy(true);
     setError(null);
+    api.wakeVoice();
     try {
       await api.editChapter(chapter.id, {
         textPlain: draft,

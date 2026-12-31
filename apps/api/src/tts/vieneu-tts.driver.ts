@@ -119,6 +119,8 @@ export class VieneuTtsDriver implements TtsDriver {
   private health: Health | null = null;
   private warned = false;
   private gpuRestsUntil = 0;
+  /** Requests at the GPU right now. While there is one it is up, or starting. */
+  private gpuCalls = 0;
 
   constructor(
     private readonly baseUrl: string,
@@ -174,6 +176,30 @@ export class VieneuTtsDriver implements TtsDriver {
     return this.gpu !== null && Date.now() >= this.gpuRestsUntil;
   }
 
+  canWake(): boolean {
+    return this.gpuUsable() && this.gpuCalls === 0;
+  }
+
+  /**
+   * Start the GPU before there is anything to speak. A request with no text is
+   * enough: it starts, answers 400, and stays up for its idle time
+   * (IDLE_SECONDS in `modal_app.py`). A wake that fails decides nothing; the
+   * next chapter finds out for itself whether the GPU works.
+   */
+  async wake(): Promise<void> {
+    if (!this.gpu || !this.canWake()) return;
+    this.gpuCalls++;
+    try {
+      const res = await this.askGpu(this.gpu, '', VOICES[0].name);
+      await res.body?.cancel();
+      if (res.status !== 400) this.logger.warn(`waking the GPU answered ${res.status}`);
+    } catch (err) {
+      this.logger.warn(`could not wake the GPU (${(err as Error).message})`);
+    } finally {
+      this.gpuCalls--;
+    }
+  }
+
   get voices(): readonly Voice[] {
     return VOICES.map(({ id, label }) => ({ id, label, provider: 'vieneu' }));
   }
@@ -195,12 +221,15 @@ export class VieneuTtsDriver implements TtsDriver {
     if (!v) throw new TtsError(`not a vieneu voice: ${voice}`);
 
     if (this.gpu && this.gpuUsable() && text.trim()) {
+      this.gpuCalls++;
       try {
         const { pcm, sampleRate } = await this.onGpu(this.gpu, text, v.name);
         return this.result(pcm, sampleRate, voice);
       } catch (err) {
         this.gpuRestsUntil = Date.now() + GPU_REST_MS;
         this.logger.warn(`GPU voice failed (${(err as Error).message}); using this server for ${GPU_REST_MS / 60_000} minutes`);
+      } finally {
+        this.gpuCalls--;
       }
     }
     if (!this.health) throw new TtsError('vieneu sidecar is not available');
@@ -228,16 +257,20 @@ export class VieneuTtsDriver implements TtsDriver {
     };
   }
 
-  /** The whole chapter in one request: the GPU is fastest speaking many sentences at once. */
-  private async onGpu(gpu: VieneuGpu, text: string, name: string): Promise<{ pcm: Buffer; sampleRate: number }> {
+  private askGpu(gpu: VieneuGpu, text: string, name: string): Promise<Response> {
     const url = new URL(gpu.url);
     url.searchParams.set('voice', name);
-    const res = await fetch(url, {
+    return fetch(url, {
       method: 'POST',
       headers: { 'content-type': 'text/plain; charset=utf-8', 'modal-key': gpu.key, 'modal-secret': gpu.secret },
       body: Buffer.from(text, 'utf-8'),
       signal: AbortSignal.timeout(GPU_TIMEOUT_MS),
     });
+  }
+
+  /** The whole chapter in one request: the GPU is fastest speaking many sentences at once. */
+  private async onGpu(gpu: VieneuGpu, text: string, name: string): Promise<{ pcm: Buffer; sampleRate: number }> {
+    const res = await this.askGpu(gpu, text, name);
     if (!res.ok) throw new TtsError(`${res.status} ${(await res.text().catch(() => '')).slice(0, 200)}`, res.status);
     const sampleRate = Number(res.headers.get('x-sample-rate'));
     const pcm = Buffer.from(await res.arrayBuffer());

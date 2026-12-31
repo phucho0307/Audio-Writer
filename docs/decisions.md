@@ -1014,6 +1014,23 @@ một mã mới. Người thật không đều như vậy. Trình duyệt tự k
 - **Số giây cắt nằm trong code** cạnh mức âm lượng, và nằm trong địa chỉ file (`cut-6/`). Đổi số rồi chạy lại script là có file
   mới ở địa chỉ mới, không vướng bản cũ trình duyệt đang nhớ. File gốc và dữ liệu trong bảng không bị đụng tới.
 
+## 11rr. Bật GPU sẵn khi có người đang viết (31/12/2026)
+
+- **Vấn đề:** một người mới viết xong, bấm tạo giọng đọc, đợi 13 giây rồi thoát. 21 giây sau thì giọng đọc xong. Phần lớn
+  thời gian đó là GPU khởi động, không phải đọc.
+- **Cách làm:** web báo cho server lúc mở ô viết và lúc bấm lưu chương, server gửi cho GPU một yêu cầu không có chữ. GPU phải
+  bật lên mới trả lời được "không có chữ", rồi ở lại thêm một lúc. Không phải sửa hay cài lại gì bên máy GPU.
+- **Vì sao hai lúc đó:** nhiều người dán cả chương vào rồi bấm nghe trong vòng nửa phút, nên mở trang là phải bật. Người gõ lâu
+  thì GPU đã tắt lại, nên bật lần nữa lúc lưu, vì họ bấm nghe sau đó 3 đến 17 giây.
+- **Không để GPU chạy suốt lúc viết:** mỗi lượt viết 30 phút thì khoảng 20 USD một tháng, mà gần như không nhanh hơn.
+- **Đo trên GPU thật, cùng một chương 170 giây:** tắt hẳn 17,6 giây; bật trước 30 giây còn 3,4 giây; bật trước 10 giây còn 6 giây.
+  Lần đo đầu cho số sai vì laptop đang build web cùng lúc và GPU chưa kịp tắt. Phải chờ nó tắt hẳn rồi mới đo lại.
+- **Tiền:** khoảng 2 xu Mỹ mỗi lần bật. Cấu hình là tắt sau 20 giây, thực tế nó ở lại 40 đến 50 giây. Với lượng người viết hiện
+  giờ là 1 đến 3 USD một tháng.
+- **Chặn trên:** mỗi người 20 lần một ngày, cả site 300 lần một tháng (khoảng 5 USD). GPU đang chạy thì không bật và không đếm.
+  Không đếm được thì không bật. Khách chưa đăng nhập không bật được.
+- **Hỏng cũng không sao:** bật không được thì bài vẫn lưu, giọng đọc vẫn làm như trước, chỉ là đợi lâu hơn.
+
 ## 12. Làm việc với hai AI agent trong cùng một repo
 
 Claude Code và Codex sửa code song song trong cùng thư mục.

@@ -12,6 +12,7 @@ import { Inject } from '@nestjs/common';
 import { clipHash } from './clip-hash';
 import { PrismaService } from '../prisma/prisma.service';
 import { CurrentUserService } from '../auth/current-user.service';
+import { RedisService } from '../redis/redis.service';
 import { StoriesService } from '../stories/stories.service';
 import { NarrationQueue } from '../queue/narration.queue';
 import { DomainEvents } from '../events/domain-events';
@@ -64,6 +65,15 @@ export interface NarrationTicket {
  */
 export const AHEAD_CHAPTERS = 3;
 
+/**
+ * Starting the GPU for a chapter nobody has asked for yet costs about 2 US cents
+ * each time: 14 s to start, then the 40 s or so it stays up. The month's ceiling
+ * keeps that near 5 USD however many people write; past it, a chapter simply
+ * waits for a cold start.
+ */
+export const WAKES_PER_WRITER_DAY = 20;
+export const WAKES_PER_MONTH = 300;
+
 @Injectable()
 export class TtsService implements OnModuleInit {
   private readonly logger = new Logger(TtsService.name);
@@ -80,6 +90,7 @@ export class TtsService implements OnModuleInit {
     private readonly events: DomainEvents,
     private readonly encoder: AudioEncoder,
     @Inject(AUDIO_STORAGE) private readonly storage: StorageDriver,
+    private readonly redis: RedisService,
   ) {
     const timeout = Number(this.config.get<string>('TTS_TIMEOUT_MS', '300000'));
 
@@ -145,6 +156,23 @@ export class TtsService implements OnModuleInit {
 
   get available(): boolean {
     return this.driver.isConfigured();
+  }
+
+  /** Members only, and never an error over it: without a wake the narration still works, just later. */
+  async wake(): Promise<{ waking: boolean }> {
+    const user = await this.currentUser.current();
+    if (!this.driver.canWake?.()) return { waking: false };
+    try {
+      const mine = await this.redis.incrementWindow(`gpuwake:day:${user.id}`, 86_400);
+      if (mine > WAKES_PER_WRITER_DAY) return { waking: false };
+      const all = await this.redis.incrementWindow(`gpuwake:month:${new Date().toISOString().slice(0, 7)}`, 32 * 86_400);
+      if (all > WAKES_PER_MONTH) return { waking: false };
+    } catch (err) {
+      this.logger.warn(`wake not counted, so not sent: ${(err as Error).message}`);
+      return { waking: false };
+    }
+    void this.driver.wake?.();
+    return { waking: true };
   }
 
   backgroundTracks() {

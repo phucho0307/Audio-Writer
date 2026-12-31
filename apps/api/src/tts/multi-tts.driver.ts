@@ -29,6 +29,14 @@ export class MultiTtsDriver implements TtsDriver {
     await Promise.all(this.drivers.map((d) => d.init?.()));
   }
 
+  canWake(): boolean {
+    return this.drivers.some((d) => d.canWake?.());
+  }
+
+  async wake(): Promise<void> {
+    await Promise.all(this.drivers.map((d) => d.wake?.()));
+  }
+
   private configured(): TtsDriver[] {
     return this.drivers.filter((d) => d.isConfigured());
   }

@@ -65,3 +65,43 @@ test('the voice is offered while either of them works, and both name a clip the 
   assert.equal(only.isConfigured(), false);
   assert.equal(new VieneuTtsDriver('http://nowhere').isConfigured(), false);
 });
+
+test('waking sends the GPU an empty request, once, and not while it is already busy', async () => {
+  const asked = []; let release;
+  const held = new Promise((r) => { release = r; });
+  const gpu = await serve(async (req, res, body) => {
+    asked.push({ key: req.headers['modal-key'], body });
+    await held;
+    if (body) res.writeHead(200, good).end(PCM); else res.writeHead(400).end('no text');
+  });
+  const d = new VieneuTtsDriver('http://nowhere', 5000, { url: gpu.url, key: 'k', secret: 's' });
+  const first = d.wake();
+  assert.equal(d.canWake(), false);
+  await d.wake();
+  release(); await first;
+  assert.deepEqual(asked, [{ key: 'k', body: '' }]);
+  assert.equal(d.canWake(), true);
+  const speaking = d.speak('Xin chào.', HOUSE_VOICE);
+  assert.equal(d.canWake(), false);
+  await d.wake(); await speaking;
+  assert.equal(asked.length, 2);
+  assert.equal(d.canWake(), true);
+  gpu.close();
+});
+
+test('a wake that fails is quiet, and the next chapter still tries the GPU', async () => {
+  const gpu = await serve((_q, res, body) => (body ? res.writeHead(200, good).end(PCM) : res.writeHead(500).end('x')));
+  const d = new VieneuTtsDriver('http://nowhere', 5000, { url: gpu.url, key: 'k', secret: 's' });
+  await d.wake();
+  assert.equal((await d.speak('Xin chào.', HOUSE_VOICE)).durationMs, 1000);
+  gpu.close();
+  await d.wake(); // nobody there any more
+  assert.equal(d.canWake(), true);
+});
+
+test('nothing to wake without a GPU, or while it is resting after a failure', async () => {
+  assert.equal(new VieneuTtsDriver('http://nowhere').canWake(), false);
+  const d = new VieneuTtsDriver('http://nowhere', 5000, { url: 'http://nowhere', key: 'k', secret: 's' });
+  d.gpuRestsUntil = Date.now() + 1000;
+  assert.equal(d.canWake(), false);
+});

@@ -78,6 +78,7 @@ class Voice:
     async def http(self, request: Request, voice: str = "Trúc Ly") -> Response:
         """Text in, raw signed 16-bit mono PCM out. Only with the site's proxy token."""
         text = (await request.body()).decode("utf-8").strip()
+        # The site sends this on purpose, to have the GPU up before a chapter is asked for.
         if not text:
             return Response("no text", status_code=400)
         data, took = self._speak(text, voice)
